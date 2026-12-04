@@ -1,0 +1,1854 @@
+{
+  "_note1": "KEEP THIS FILE! Check it into a version control system (VCS) like git.",
+  "_note2": "ObjectBox manages crucial IDs for your object model. See docs for details.",
+  "_note3": "If you have VCS merge conflicts, you must resolve them according to ObjectBox docs.",
+  "entities": [
+    {
+      "id": "1:6553725407911162075",
+      "lastPropertyId": "17:1531733857136682301",
+      "name": "AccountOb",
+      "properties": [
+        {
+          "id": "1:7212834681157493574",
+          "name": "id",
+          "type": 6,
+          "flags": 1
+        },
+        {
+          "id": "2:1793912465650950195",
+          "name": "uid",
+          "indexId": "1:6258932627208896885",
+          "type": 9,
+          "flags": 2080
+        },
+        {
+          "id": "3:8113598326534462066",
+          "name": "userId",
+          "type": 9
+        },
+        {
+          "id": "4:5089723505401840768",
+          "name": "createdAtMs",
+          "type": 6
+        },
+        {
+          "id": "5:904478675896600295",
+          "name": "updatedAtMs",
+          "type": 6
+        },
+        {
+          "id": "6:3535831310753113147",
+          "name": "deletedAtMs",
+          "type": 6
+        },
+        {
+          "id": "7:8686386186971508279",
+          "name": "syncStatus",
+          "type": 9
+        },
+        {
+          "id": "8:138230803435979537",
+          "name": "version",
+          "type": 6
+        },
+        {
+          "id": "9:9050083451859639618",
+          "name": "deviceId",
+          "type": 9
+        },
+        {
+          "id": "10:7836502666802727850",
+          "name": "name",
+          "type": 9
+        },
+        {
+          "id": "11:874784244556680651",
+          "name": "bankName",
+          "type": 9
+        },
+        {
+          "id": "12:2803769510056138403",
+          "name": "type",
+          "type": 9
+        },
+        {
+          "id": "13:2886295712778190518",
+          "name": "currency",
+          "type": 9
+        },
+        {
+          "id": "14:3958769497764686727",
+          "name": "openingBalanceMinor",
+          "type": 6
+        },
+        {
+          "id": "15:3321405046095830463",
+          "name": "colorValue",
+          "type": 6
+        },
+        {
+          "id": "16:6888396304819230403",
+          "name": "isArchived",
+          "type": 1
+        },
+        {
+          "id": "17:1531733857136682301",
+          "name": "profileUid",
+          "indexId": "21:3920326265190117262",
+          "type": 9,
+          "flags": 2048
+        }
+      ],
+      "relations": []
+    },
+    {
+      "id": "2:9095160923602586285",
+      "lastPropertyId": "19:7557929389353838520",
+      "name": "BankProfileOb",
+      "properties": [
+        {
+          "id": "1:2372460076774756363",
+          "name": "id",
+          "type": 6,
+          "flags": 1
+        },
+        {
+          "id": "2:6296705784648699531",
+          "name": "uid",
+          "indexId": "2:6001056013872220747",
+          "type": 9,
+          "flags": 2080
+        },
+        {
+          "id": "3:6977013822569540837",
+          "name": "userId",
+          "type": 9
+        },
+        {
+          "id": "4:3881450780858480902",
+          "name": "createdAtMs",
+          "type": 6
+        },
+        {
+          "id": "5:292084152068278218",
+          "name": "updatedAtMs",
+          "type": 6
+        },
+        {
+          "id": "6:1446269087357696093",
+          "name": "deletedAtMs",
+          "type": 6
+        },
+        {
+          "id": "7:5448817397686707719",
+          "name": "syncStatus",
+          "type": 9
+        },
+        {
+          "id": "8:1680293519722125681",
+          "name": "version",
+          "type": 6
+        },
+        {
+          "id": "9:3040144808259612288",
+          "name": "deviceId",
+          "type": 9
+        },
+        {
+          "id": "10:2245023287524970959",
+          "name": "name",
+          "type": 9
+        },
+        {
+          "id": "11:4355242039264015048",
+          "name": "dateColumn",
+          "type": 6
+        },
+        {
+          "id": "12:6847052262195950417",
+          "name": "narrationColumn",
+          "type": 6
+        },
+        {
+          "id": "13:1711378316672650173",
+          "name": "debitColumn",
+          "type": 6
+        },
+        {
+          "id": "14:3136257532406349656",
+          "name": "creditColumn",
+          "type": 6
+        },
+        {
+          "id": "15:269992187716774921",
+          "name": "amountColumn",
+          "type": 6
+        },
+        {
+          "id": "16:3585965954229301618",
+          "name": "balanceColumn",
+          "type": 6
+        },
+        {
+          "id": "17:8139483017867460833",
+          "name": "dateFormat",
+          "type": 9
+        },
+        {
+          "id": "18:1226997169877707821",
+          "name": "skipHeaderRows",
+          "type": 6
+        },
+        {
+          "id": "19:7557929389353838520",
+          "name": "delimiter",
+          "type": 9
+        }
+      ],
+      "relations": []
+    },
+    {
+      "id": "3:8227782675402756530",
+      "lastPropertyId": "18:3674097630630615460",
+      "name": "BudgetOb",
+      "properties": [
+        {
+          "id": "1:5104447361902892280",
+          "name": "id",
+          "type": 6,
+          "flags": 1
+        },
+        {
+          "id": "2:5837339992660300705",
+          "name": "uid",
+          "indexId": "3:5347498230035932817",
+          "type": 9,
+          "flags": 2080
+        },
+        {
+          "id": "3:6862310752218324158",
+          "name": "userId",
+          "type": 9
+        },
+        {
+          "id": "4:6623071371735101048",
+          "name": "createdAtMs",
+          "type": 6
+        },
+        {
+          "id": "5:2933728067284562471",
+          "name": "updatedAtMs",
+          "type": 6
+        },
+        {
+          "id": "6:9097028778225980377",
+          "name": "deletedAtMs",
+          "type": 6
+        },
+        {
+          "id": "7:2611854552178549521",
+          "name": "syncStatus",
+          "type": 9
+        },
+        {
+          "id": "8:2024843076145394883",
+          "name": "version",
+          "type": 6
+        },
+        {
+          "id": "9:4591803232028365570",
+          "name": "deviceId",
+          "type": 9
+        },
+        {
+          "id": "10:1150992115532456854",
+          "name": "name",
+          "type": 9
+        },
+        {
+          "id": "11:6578246117360704954",
+          "name": "categoryUid",
+          "indexId": "4:7138412872825226626",
+          "type": 9,
+          "flags": 2048
+        },
+        {
+          "id": "12:3513656419344643630",
+          "name": "limitMinor",
+          "type": 6
+        },
+        {
+          "id": "13:6471993785533129209",
+          "name": "period",
+          "type": 9
+        },
+        {
+          "id": "14:1680923357538385861",
+          "name": "startDateMs",
+          "type": 6
+        },
+        {
+          "id": "15:7833743532069727944",
+          "name": "endDateMs",
+          "type": 6
+        },
+        {
+          "id": "16:699943291995901010",
+          "name": "alertThresholdPercent",
+          "type": 6
+        },
+        {
+          "id": "17:8715481966045205404",
+          "name": "rolloverEnabled",
+          "type": 1
+        },
+        {
+          "id": "18:3674097630630615460",
+          "name": "profileUid",
+          "indexId": "23:5282120409402418317",
+          "type": 9,
+          "flags": 2048
+        }
+      ],
+      "relations": []
+    },
+    {
+      "id": "4:4094020623076009288",
+      "lastPropertyId": "17:8495262728775616469",
+      "name": "CategoryOb",
+      "properties": [
+        {
+          "id": "1:8459715541282516673",
+          "name": "id",
+          "type": 6,
+          "flags": 1
+        },
+        {
+          "id": "2:7392021927314705127",
+          "name": "uid",
+          "indexId": "5:7819601439896372489",
+          "type": 9,
+          "flags": 2080
+        },
+        {
+          "id": "3:7977650622052274993",
+          "name": "userId",
+          "type": 9
+        },
+        {
+          "id": "4:4638254700977584662",
+          "name": "createdAtMs",
+          "type": 6
+        },
+        {
+          "id": "5:7790197320296853697",
+          "name": "updatedAtMs",
+          "type": 6
+        },
+        {
+          "id": "6:5889845130417850419",
+          "name": "deletedAtMs",
+          "type": 6
+        },
+        {
+          "id": "7:8710491298201237440",
+          "name": "syncStatus",
+          "type": 9
+        },
+        {
+          "id": "8:5200644745055078251",
+          "name": "version",
+          "type": 6
+        },
+        {
+          "id": "9:2080489896346829086",
+          "name": "deviceId",
+          "type": 9
+        },
+        {
+          "id": "10:6252377875355486888",
+          "name": "name",
+          "type": 9
+        },
+        {
+          "id": "11:8969120456965483907",
+          "name": "type",
+          "type": 9
+        },
+        {
+          "id": "12:2195676471138322162",
+          "name": "iconName",
+          "type": 9
+        },
+        {
+          "id": "13:2120341942402869540",
+          "name": "colorValue",
+          "type": 6
+        },
+        {
+          "id": "14:9153122196707967482",
+          "name": "isDefault",
+          "type": 1
+        },
+        {
+          "id": "15:7991404854905659639",
+          "name": "keywords",
+          "type": 30
+        },
+        {
+          "id": "16:6677297357235583658",
+          "name": "profileUid",
+          "indexId": "24:5687475508558295636",
+          "type": 9,
+          "flags": 2048
+        },
+        {
+          "id": "17:8495262728775616469",
+          "name": "parentUid",
+          "type": 9
+        }
+      ],
+      "relations": []
+    },
+    {
+      "id": "5:2335046086593180719",
+      "lastPropertyId": "17:5489400256605037876",
+      "name": "ImportBatchOb",
+      "properties": [
+        {
+          "id": "1:5750113054144250811",
+          "name": "id",
+          "type": 6,
+          "flags": 1
+        },
+        {
+          "id": "2:648595574478461929",
+          "name": "uid",
+          "indexId": "6:6450923881961049169",
+          "type": 9,
+          "flags": 2080
+        },
+        {
+          "id": "3:6908661327745277859",
+          "name": "userId",
+          "type": 9
+        },
+        {
+          "id": "4:2235843388841681287",
+          "name": "createdAtMs",
+          "type": 6
+        },
+        {
+          "id": "5:468661686227001192",
+          "name": "updatedAtMs",
+          "type": 6
+        },
+        {
+          "id": "6:8037521459724575967",
+          "name": "deletedAtMs",
+          "type": 6
+        },
+        {
+          "id": "7:6322575517437793954",
+          "name": "syncStatus",
+          "type": 9
+        },
+        {
+          "id": "8:6919379369483943659",
+          "name": "version",
+          "type": 6
+        },
+        {
+          "id": "9:1885978884705339907",
+          "name": "deviceId",
+          "type": 9
+        },
+        {
+          "id": "10:173042274471506036",
+          "name": "accountUid",
+          "indexId": "7:2981484917668066107",
+          "type": 9,
+          "flags": 2048
+        },
+        {
+          "id": "11:1636037271256090742",
+          "name": "bankProfileUid",
+          "type": 9
+        },
+        {
+          "id": "12:7456474226231183337",
+          "name": "fileName",
+          "type": 9
+        },
+        {
+          "id": "13:4993688757931458452",
+          "name": "fileType",
+          "type": 9
+        },
+        {
+          "id": "14:4323870660824235418",
+          "name": "importedCount",
+          "type": 6
+        },
+        {
+          "id": "15:8765115802742386071",
+          "name": "skippedDuplicateCount",
+          "type": 6
+        },
+        {
+          "id": "16:7702841971403875995",
+          "name": "errorCount",
+          "type": 6
+        },
+        {
+          "id": "17:5489400256605037876",
+          "name": "importedAtMs",
+          "type": 6
+        }
+      ],
+      "relations": []
+    },
+    {
+      "id": "6:5184889683101712045",
+      "lastPropertyId": "19:8682663841272452236",
+      "name": "LoanOb",
+      "properties": [
+        {
+          "id": "1:4304483821900312108",
+          "name": "id",
+          "type": 6,
+          "flags": 1
+        },
+        {
+          "id": "2:8267034850373657466",
+          "name": "uid",
+          "indexId": "8:4181022992549476040",
+          "type": 9,
+          "flags": 2080
+        },
+        {
+          "id": "3:6813030225118945511",
+          "name": "userId",
+          "type": 9
+        },
+        {
+          "id": "4:7663825158865544964",
+          "name": "createdAtMs",
+          "type": 6
+        },
+        {
+          "id": "5:6569933460356903039",
+          "name": "updatedAtMs",
+          "type": 6
+        },
+        {
+          "id": "6:8197867803021032833",
+          "name": "deletedAtMs",
+          "type": 6
+        },
+        {
+          "id": "7:4454836919752302901",
+          "name": "syncStatus",
+          "type": 9
+        },
+        {
+          "id": "8:3044871189585776996",
+          "name": "version",
+          "type": 6
+        },
+        {
+          "id": "9:1703380882979438886",
+          "name": "deviceId",
+          "type": 9
+        },
+        {
+          "id": "10:3631242132251599719",
+          "name": "name",
+          "type": 9
+        },
+        {
+          "id": "11:6145272595895243689",
+          "name": "direction",
+          "type": 9
+        },
+        {
+          "id": "12:4411861215483906654",
+          "name": "principalMinor",
+          "type": 6
+        },
+        {
+          "id": "13:2634921364466666655",
+          "name": "interestRateBps",
+          "type": 6
+        },
+        {
+          "id": "14:3117724243113815398",
+          "name": "tenureMonths",
+          "type": 6
+        },
+        {
+          "id": "15:4480143930313089260",
+          "name": "emiMinor",
+          "type": 6
+        },
+        {
+          "id": "16:7474181061680432958",
+          "name": "startDateMs",
+          "type": 6
+        },
+        {
+          "id": "17:2897103407631331184",
+          "name": "linkedAccountUid",
+          "indexId": "9:695641143867191719",
+          "type": 9,
+          "flags": 2048
+        },
+        {
+          "id": "18:2649324526036794855",
+          "name": "status",
+          "type": 9
+        },
+        {
+          "id": "19:8682663841272452236",
+          "name": "profileUid",
+          "indexId": "28:4326069351887072072",
+          "type": 9,
+          "flags": 2048
+        }
+      ],
+      "relations": []
+    },
+    {
+      "id": "7:964373229466567333",
+      "lastPropertyId": "18:8856541191854454195",
+      "name": "LoanPaymentOb",
+      "properties": [
+        {
+          "id": "1:3376836506276368293",
+          "name": "id",
+          "type": 6,
+          "flags": 1
+        },
+        {
+          "id": "2:1988056626371205684",
+          "name": "uid",
+          "indexId": "10:4054795104517792213",
+          "type": 9,
+          "flags": 2080
+        },
+        {
+          "id": "3:8134238565545628281",
+          "name": "userId",
+          "type": 9
+        },
+        {
+          "id": "4:6762984597879014072",
+          "name": "createdAtMs",
+          "type": 6
+        },
+        {
+          "id": "5:1122659286553553218",
+          "name": "updatedAtMs",
+          "type": 6
+        },
+        {
+          "id": "6:3998197705090332165",
+          "name": "deletedAtMs",
+          "type": 6
+        },
+        {
+          "id": "7:4263664927780807813",
+          "name": "syncStatus",
+          "type": 9
+        },
+        {
+          "id": "8:6758971566064536997",
+          "name": "version",
+          "type": 6
+        },
+        {
+          "id": "9:8247743524118233061",
+          "name": "deviceId",
+          "type": 9
+        },
+        {
+          "id": "10:5322908078031545388",
+          "name": "loanUid",
+          "indexId": "11:1908692606869857627",
+          "type": 9,
+          "flags": 2048
+        },
+        {
+          "id": "11:7323948378896536563",
+          "name": "installmentNumber",
+          "type": 6
+        },
+        {
+          "id": "12:6968079624174162212",
+          "name": "dueDateMs",
+          "type": 6
+        },
+        {
+          "id": "13:8948881759889135276",
+          "name": "paidDateMs",
+          "type": 6
+        },
+        {
+          "id": "14:3906014274293986888",
+          "name": "totalMinor",
+          "type": 6
+        },
+        {
+          "id": "15:3184934517855281009",
+          "name": "principalMinor",
+          "type": 6
+        },
+        {
+          "id": "16:2247502628166539898",
+          "name": "interestMinor",
+          "type": 6
+        },
+        {
+          "id": "17:297488933509272002",
+          "name": "linkedTransactionUid",
+          "type": 9
+        },
+        {
+          "id": "18:8856541191854454195",
+          "name": "isPaid",
+          "type": 1
+        }
+      ],
+      "relations": []
+    },
+    {
+      "id": "8:8386396303426899142",
+      "lastPropertyId": "15:470525510309102077",
+      "name": "SyncQueueItemOb",
+      "properties": [
+        {
+          "id": "1:5601748886662691857",
+          "name": "id",
+          "type": 6,
+          "flags": 1
+        },
+        {
+          "id": "2:999525053633708737",
+          "name": "uid",
+          "indexId": "12:7226536456417425060",
+          "type": 9,
+          "flags": 2080
+        },
+        {
+          "id": "3:1313419713717815884",
+          "name": "userId",
+          "type": 9
+        },
+        {
+          "id": "4:4236746919108187710",
+          "name": "createdAtMs",
+          "type": 6
+        },
+        {
+          "id": "5:1499946476177393095",
+          "name": "updatedAtMs",
+          "type": 6
+        },
+        {
+          "id": "6:4685711574600619318",
+          "name": "deletedAtMs",
+          "type": 6
+        },
+        {
+          "id": "7:2888798508994515426",
+          "name": "syncStatus",
+          "indexId": "13:3473805941055922256",
+          "type": 9,
+          "flags": 2048
+        },
+        {
+          "id": "8:6865865185038481861",
+          "name": "version",
+          "type": 6
+        },
+        {
+          "id": "9:2478460588820684782",
+          "name": "deviceId",
+          "type": 9
+        },
+        {
+          "id": "10:8183584463051705225",
+          "name": "entityType",
+          "type": 9
+        },
+        {
+          "id": "11:1508468840689611252",
+          "name": "entityUid",
+          "indexId": "14:5072826212745880525",
+          "type": 9,
+          "flags": 2048
+        },
+        {
+          "id": "12:267054201058206765",
+          "name": "operation",
+          "type": 9
+        },
+        {
+          "id": "13:3780075498417666854",
+          "name": "payloadJson",
+          "type": 9
+        },
+        {
+          "id": "14:750786470674051194",
+          "name": "retryCount",
+          "type": 6
+        },
+        {
+          "id": "15:470525510309102077",
+          "name": "lastError",
+          "type": 9
+        }
+      ],
+      "relations": []
+    },
+    {
+      "id": "9:4467679380690981750",
+      "lastPropertyId": "24:787865107927472846",
+      "name": "TransactionOb",
+      "properties": [
+        {
+          "id": "1:4892315490584308498",
+          "name": "id",
+          "type": 6,
+          "flags": 1
+        },
+        {
+          "id": "2:6727106905567870464",
+          "name": "uid",
+          "indexId": "15:3455087148282637268",
+          "type": 9,
+          "flags": 2080
+        },
+        {
+          "id": "3:7474256767428653588",
+          "name": "userId",
+          "type": 9
+        },
+        {
+          "id": "4:6005086351499765267",
+          "name": "createdAtMs",
+          "type": 6
+        },
+        {
+          "id": "5:4307586914596078495",
+          "name": "updatedAtMs",
+          "type": 6
+        },
+        {
+          "id": "6:117904290129894729",
+          "name": "deletedAtMs",
+          "type": 6
+        },
+        {
+          "id": "7:3196243825704149781",
+          "name": "syncStatus",
+          "type": 9
+        },
+        {
+          "id": "8:7809674233526780275",
+          "name": "version",
+          "type": 6
+        },
+        {
+          "id": "9:48489411059781669",
+          "name": "deviceId",
+          "type": 9
+        },
+        {
+          "id": "10:4219111330848380865",
+          "name": "accountUid",
+          "indexId": "16:2823030190395870447",
+          "type": 9,
+          "flags": 2048
+        },
+        {
+          "id": "11:6768405487840889326",
+          "name": "toAccountUid",
+          "type": 9
+        },
+        {
+          "id": "12:7837785633507671710",
+          "name": "categoryUid",
+          "indexId": "17:7276606424622741815",
+          "type": 9,
+          "flags": 2048
+        },
+        {
+          "id": "13:2078815010650920128",
+          "name": "type",
+          "type": 9
+        },
+        {
+          "id": "14:8564965086176565134",
+          "name": "amountMinor",
+          "type": 6
+        },
+        {
+          "id": "15:4834377294332714705",
+          "name": "payee",
+          "type": 9
+        },
+        {
+          "id": "16:250119743521215427",
+          "name": "note",
+          "type": 9
+        },
+        {
+          "id": "17:6007063820029637461",
+          "name": "dateMs",
+          "indexId": "18:4101271064225540634",
+          "type": 6,
+          "flags": 8
+        },
+        {
+          "id": "18:7132389381010223828",
+          "name": "dedupeHash",
+          "indexId": "19:4438962350087241482",
+          "type": 9,
+          "flags": 2048
+        },
+        {
+          "id": "19:3109157585091167873",
+          "name": "importBatchUid",
+          "indexId": "20:8606893074577955801",
+          "type": 9,
+          "flags": 2048
+        },
+        {
+          "id": "20:7168227305091599628",
+          "name": "transferPairUid",
+          "type": 9
+        },
+        {
+          "id": "21:6446731852430174181",
+          "name": "profileUid",
+          "indexId": "34:8755785843761487313",
+          "type": 9,
+          "flags": 2048
+        },
+        {
+          "id": "22:7065588167372845666",
+          "name": "tagUids",
+          "type": 30
+        },
+        {
+          "id": "23:6371611423730509676",
+          "name": "placeUid",
+          "type": 9
+        },
+        {
+          "id": "24:787865107927472846",
+          "name": "personUid",
+          "type": 9
+        }
+      ],
+      "relations": []
+    },
+    {
+      "id": "10:517783352284463962",
+      "lastPropertyId": "14:5981955527514314499",
+      "name": "AttachmentOb",
+      "properties": [
+        {
+          "id": "1:5726508667065793064",
+          "name": "id",
+          "type": 6,
+          "flags": 1
+        },
+        {
+          "id": "2:4344455648001671847",
+          "name": "uid",
+          "indexId": "22:7892097951570976275",
+          "type": 9,
+          "flags": 2080
+        },
+        {
+          "id": "3:4407426377899345386",
+          "name": "userId",
+          "type": 9
+        },
+        {
+          "id": "4:8126947859131912375",
+          "name": "createdAtMs",
+          "type": 6
+        },
+        {
+          "id": "5:2709373745426314247",
+          "name": "updatedAtMs",
+          "type": 6
+        },
+        {
+          "id": "6:7862698595422318086",
+          "name": "deletedAtMs",
+          "type": 6
+        },
+        {
+          "id": "7:5432528867131890119",
+          "name": "syncStatus",
+          "type": 9
+        },
+        {
+          "id": "8:3034679153972129511",
+          "name": "version",
+          "type": 6
+        },
+        {
+          "id": "9:6294350645820620355",
+          "name": "deviceId",
+          "type": 9
+        },
+        {
+          "id": "10:1709690904171142398",
+          "name": "profileUid",
+          "type": 9
+        },
+        {
+          "id": "11:9106275696348587059",
+          "name": "transactionUid",
+          "type": 9
+        },
+        {
+          "id": "12:5862064540042423926",
+          "name": "filePath",
+          "type": 9
+        },
+        {
+          "id": "13:4963879804697421051",
+          "name": "mimeType",
+          "type": 9
+        },
+        {
+          "id": "14:5981955527514314499",
+          "name": "sizeBytes",
+          "type": 6
+        }
+      ],
+      "relations": []
+    },
+    {
+      "id": "11:258681058165571009",
+      "lastPropertyId": "17:642404884626761099",
+      "name": "GoalContributionOb",
+      "properties": [
+        {
+          "id": "1:6491769054850462327",
+          "name": "id",
+          "type": 6,
+          "flags": 1
+        },
+        {
+          "id": "2:9221703734191382993",
+          "name": "uid",
+          "indexId": "25:3768865986696157974",
+          "type": 9,
+          "flags": 2080
+        },
+        {
+          "id": "3:2127077783728572223",
+          "name": "userId",
+          "type": 9
+        },
+        {
+          "id": "4:7558177277365092783",
+          "name": "createdAtMs",
+          "type": 6
+        },
+        {
+          "id": "5:6311848102998032916",
+          "name": "updatedAtMs",
+          "type": 6
+        },
+        {
+          "id": "6:1287972131103817056",
+          "name": "deletedAtMs",
+          "type": 6
+        },
+        {
+          "id": "7:1491965078991280318",
+          "name": "syncStatus",
+          "type": 9
+        },
+        {
+          "id": "8:3284246529554291535",
+          "name": "version",
+          "type": 6
+        },
+        {
+          "id": "9:2107777819466840276",
+          "name": "deviceId",
+          "type": 9
+        },
+        {
+          "id": "10:4142578203017482972",
+          "name": "profileUid",
+          "type": 9
+        },
+        {
+          "id": "11:4965140744019355683",
+          "name": "goalUid",
+          "type": 9
+        },
+        {
+          "id": "12:8817862940689602800",
+          "name": "accountUid",
+          "type": 9
+        },
+        {
+          "id": "13:2638030384874956697",
+          "name": "amountMinor",
+          "type": 6
+        },
+        {
+          "id": "14:5255095446702490667",
+          "name": "isWithdrawal",
+          "type": 1
+        },
+        {
+          "id": "15:8519870470002085561",
+          "name": "dateUtcMs",
+          "type": 6
+        },
+        {
+          "id": "16:1773254036237764453",
+          "name": "note",
+          "type": 9
+        },
+        {
+          "id": "17:642404884626761099",
+          "name": "linkedTransactionUid",
+          "type": 9
+        }
+      ],
+      "relations": []
+    },
+    {
+      "id": "12:5401226271347294705",
+      "lastPropertyId": "17:5582416856696852262",
+      "name": "GoalOb",
+      "properties": [
+        {
+          "id": "1:1059185552507045852",
+          "name": "id",
+          "type": 6,
+          "flags": 1
+        },
+        {
+          "id": "2:5698250520836739308",
+          "name": "uid",
+          "indexId": "26:6365150136920271134",
+          "type": 9,
+          "flags": 2080
+        },
+        {
+          "id": "3:7737204118002617373",
+          "name": "userId",
+          "type": 9
+        },
+        {
+          "id": "4:5106540827571933158",
+          "name": "createdAtMs",
+          "type": 6
+        },
+        {
+          "id": "5:6224715389043565211",
+          "name": "updatedAtMs",
+          "type": 6
+        },
+        {
+          "id": "6:1052996048371147229",
+          "name": "deletedAtMs",
+          "type": 6
+        },
+        {
+          "id": "7:6863190326121900499",
+          "name": "syncStatus",
+          "type": 9
+        },
+        {
+          "id": "8:1630872550595247548",
+          "name": "version",
+          "type": 6
+        },
+        {
+          "id": "9:3884750394775354145",
+          "name": "deviceId",
+          "type": 9
+        },
+        {
+          "id": "10:1640551695363997703",
+          "name": "profileUid",
+          "type": 9
+        },
+        {
+          "id": "11:3116808838696316341",
+          "name": "name",
+          "type": 9
+        },
+        {
+          "id": "12:8941744479688673665",
+          "name": "iconName",
+          "type": 9
+        },
+        {
+          "id": "13:4057190248991421719",
+          "name": "targetAmountMinor",
+          "type": 6
+        },
+        {
+          "id": "14:7953696065119955665",
+          "name": "deadlineMs",
+          "type": 6
+        },
+        {
+          "id": "15:4616765202883285801",
+          "name": "defaultAccountUid",
+          "type": 9
+        },
+        {
+          "id": "16:2722453060985485987",
+          "name": "colorValue",
+          "type": 6
+        },
+        {
+          "id": "17:5582416856696852262",
+          "name": "isAchieved",
+          "type": 1
+        }
+      ],
+      "relations": []
+    },
+    {
+      "id": "13:2768492422249253178",
+      "lastPropertyId": "16:8051169612126189573",
+      "name": "LedgerEntryOb",
+      "properties": [
+        {
+          "id": "1:6425264891491882253",
+          "name": "id",
+          "type": 6,
+          "flags": 1
+        },
+        {
+          "id": "2:6959381638029065195",
+          "name": "uid",
+          "indexId": "27:4431780798223108458",
+          "type": 9,
+          "flags": 2080
+        },
+        {
+          "id": "3:6438143982305486628",
+          "name": "userId",
+          "type": 9
+        },
+        {
+          "id": "4:678499383156860365",
+          "name": "createdAtMs",
+          "type": 6
+        },
+        {
+          "id": "5:1443640659324346324",
+          "name": "updatedAtMs",
+          "type": 6
+        },
+        {
+          "id": "6:8743339868295079130",
+          "name": "deletedAtMs",
+          "type": 6
+        },
+        {
+          "id": "7:660412742099253984",
+          "name": "syncStatus",
+          "type": 9
+        },
+        {
+          "id": "8:569092711869888457",
+          "name": "version",
+          "type": 6
+        },
+        {
+          "id": "9:7969420829597130457",
+          "name": "deviceId",
+          "type": 9
+        },
+        {
+          "id": "10:3179535257626458852",
+          "name": "profileUid",
+          "type": 9
+        },
+        {
+          "id": "11:8539881296505447843",
+          "name": "personUid",
+          "type": 9
+        },
+        {
+          "id": "12:6256158809488871148",
+          "name": "type",
+          "type": 9
+        },
+        {
+          "id": "13:2713768717696402425",
+          "name": "amountMinor",
+          "type": 6
+        },
+        {
+          "id": "14:7055109414373296779",
+          "name": "dateUtcMs",
+          "type": 6
+        },
+        {
+          "id": "15:6836548817433855645",
+          "name": "note",
+          "type": 9
+        },
+        {
+          "id": "16:8051169612126189573",
+          "name": "linkedTransactionUid",
+          "type": 9
+        }
+      ],
+      "relations": []
+    },
+    {
+      "id": "14:2724024679158431055",
+      "lastPropertyId": "14:2674527476404861467",
+      "name": "PersonOb",
+      "properties": [
+        {
+          "id": "1:8925922259001953987",
+          "name": "id",
+          "type": 6,
+          "flags": 1
+        },
+        {
+          "id": "2:8794215527171406672",
+          "name": "uid",
+          "indexId": "29:7950608370744418235",
+          "type": 9,
+          "flags": 2080
+        },
+        {
+          "id": "3:139736252980689430",
+          "name": "userId",
+          "type": 9
+        },
+        {
+          "id": "4:3177692063065115164",
+          "name": "createdAtMs",
+          "type": 6
+        },
+        {
+          "id": "5:7624256592219132613",
+          "name": "updatedAtMs",
+          "type": 6
+        },
+        {
+          "id": "6:3495559067392429916",
+          "name": "deletedAtMs",
+          "type": 6
+        },
+        {
+          "id": "7:2858706447884860930",
+          "name": "syncStatus",
+          "type": 9
+        },
+        {
+          "id": "8:7162698308514162169",
+          "name": "version",
+          "type": 6
+        },
+        {
+          "id": "9:3641123940898842583",
+          "name": "deviceId",
+          "type": 9
+        },
+        {
+          "id": "10:110856708001855514",
+          "name": "profileUid",
+          "type": 9
+        },
+        {
+          "id": "11:3286319249956275490",
+          "name": "name",
+          "type": 9
+        },
+        {
+          "id": "12:3282604822913170661",
+          "name": "phone",
+          "type": 9
+        },
+        {
+          "id": "13:7843826893744102960",
+          "name": "note",
+          "type": 9
+        },
+        {
+          "id": "14:2674527476404861467",
+          "name": "colorValue",
+          "type": 6
+        }
+      ],
+      "relations": []
+    },
+    {
+      "id": "15:2916136331601971667",
+      "lastPropertyId": "12:419313648192711989",
+      "name": "PlaceOb",
+      "properties": [
+        {
+          "id": "1:7021213489835240599",
+          "name": "id",
+          "type": 6,
+          "flags": 1
+        },
+        {
+          "id": "2:2478188473762522670",
+          "name": "uid",
+          "indexId": "30:8005698878432921509",
+          "type": 9,
+          "flags": 2080
+        },
+        {
+          "id": "3:8771612695783896769",
+          "name": "userId",
+          "type": 9
+        },
+        {
+          "id": "4:7360351978968907646",
+          "name": "createdAtMs",
+          "type": 6
+        },
+        {
+          "id": "5:6137155713005245107",
+          "name": "updatedAtMs",
+          "type": 6
+        },
+        {
+          "id": "6:8723026422387500720",
+          "name": "deletedAtMs",
+          "type": 6
+        },
+        {
+          "id": "7:4412916001245273492",
+          "name": "syncStatus",
+          "type": 9
+        },
+        {
+          "id": "8:5543516389900669799",
+          "name": "version",
+          "type": 6
+        },
+        {
+          "id": "9:9040506750196445743",
+          "name": "deviceId",
+          "type": 9
+        },
+        {
+          "id": "10:8525480620934253302",
+          "name": "profileUid",
+          "type": 9
+        },
+        {
+          "id": "11:3478993766295863636",
+          "name": "name",
+          "type": 9
+        },
+        {
+          "id": "12:419313648192711989",
+          "name": "address",
+          "type": 9
+        }
+      ],
+      "relations": []
+    },
+    {
+      "id": "16:6464891573100001199",
+      "lastPropertyId": "13:8995691140407621359",
+      "name": "ProfileOb",
+      "properties": [
+        {
+          "id": "1:5460920944767763915",
+          "name": "id",
+          "type": 6,
+          "flags": 1
+        },
+        {
+          "id": "2:8073514983510739396",
+          "name": "uid",
+          "indexId": "31:886123210608271127",
+          "type": 9,
+          "flags": 2080
+        },
+        {
+          "id": "3:3496381004781643548",
+          "name": "userId",
+          "type": 9
+        },
+        {
+          "id": "4:6512818503130281971",
+          "name": "createdAtMs",
+          "type": 6
+        },
+        {
+          "id": "5:6527620481688818754",
+          "name": "updatedAtMs",
+          "type": 6
+        },
+        {
+          "id": "6:4632603115550327151",
+          "name": "deletedAtMs",
+          "type": 6
+        },
+        {
+          "id": "7:7320616844033138384",
+          "name": "syncStatus",
+          "type": 9
+        },
+        {
+          "id": "8:2289406190597301673",
+          "name": "version",
+          "type": 6
+        },
+        {
+          "id": "9:1098087942383059652",
+          "name": "deviceId",
+          "type": 9
+        },
+        {
+          "id": "10:2014668659077329102",
+          "name": "name",
+          "type": 9
+        },
+        {
+          "id": "11:5632418194644212378",
+          "name": "type",
+          "type": 9
+        },
+        {
+          "id": "12:5492386300003095009",
+          "name": "mainCurrency",
+          "type": 9
+        },
+        {
+          "id": "13:8995691140407621359",
+          "name": "colorValue",
+          "type": 6
+        }
+      ],
+      "relations": []
+    },
+    {
+      "id": "17:7599297398273384932",
+      "lastPropertyId": "22:2648048285916782990",
+      "name": "RecurringRuleOb",
+      "properties": [
+        {
+          "id": "1:8976422959851945801",
+          "name": "id",
+          "type": 6,
+          "flags": 1
+        },
+        {
+          "id": "2:77581751179216491",
+          "name": "uid",
+          "indexId": "32:1217107309962172815",
+          "type": 9,
+          "flags": 2080
+        },
+        {
+          "id": "3:6523949869005764374",
+          "name": "userId",
+          "type": 9
+        },
+        {
+          "id": "4:548130935244566203",
+          "name": "createdAtMs",
+          "type": 6
+        },
+        {
+          "id": "5:750643858961785784",
+          "name": "updatedAtMs",
+          "type": 6
+        },
+        {
+          "id": "6:1806991418035257359",
+          "name": "deletedAtMs",
+          "type": 6
+        },
+        {
+          "id": "7:3795344717459622691",
+          "name": "syncStatus",
+          "type": 9
+        },
+        {
+          "id": "8:9084222372450713717",
+          "name": "version",
+          "type": 6
+        },
+        {
+          "id": "9:440424644734289426",
+          "name": "deviceId",
+          "type": 9
+        },
+        {
+          "id": "10:2996572104181720816",
+          "name": "profileUid",
+          "type": 9
+        },
+        {
+          "id": "11:4521168602358071462",
+          "name": "accountUid",
+          "type": 9
+        },
+        {
+          "id": "12:2391396916914191131",
+          "name": "toAccountUid",
+          "type": 9
+        },
+        {
+          "id": "13:8173371616749307921",
+          "name": "categoryUid",
+          "type": 9
+        },
+        {
+          "id": "14:312510686782678498",
+          "name": "type",
+          "type": 9
+        },
+        {
+          "id": "15:7431125093774192032",
+          "name": "amountMinor",
+          "type": 6
+        },
+        {
+          "id": "16:1549973371114513634",
+          "name": "payee",
+          "type": 9
+        },
+        {
+          "id": "17:8984644001677294702",
+          "name": "note",
+          "type": 9
+        },
+        {
+          "id": "18:3388814693935476362",
+          "name": "frequency",
+          "type": 9
+        },
+        {
+          "id": "19:4976966636181235898",
+          "name": "startDateUtcMs",
+          "type": 6
+        },
+        {
+          "id": "20:6916351512445162342",
+          "name": "endDateUtcMs",
+          "type": 6
+        },
+        {
+          "id": "21:5838769201376791561",
+          "name": "nextRunDateUtcMs",
+          "type": 6
+        },
+        {
+          "id": "22:2648048285916782990",
+          "name": "isActive",
+          "type": 1
+        }
+      ],
+      "relations": []
+    },
+    {
+      "id": "18:6777197381259379745",
+      "lastPropertyId": "12:5722928132464406401",
+      "name": "TagOb",
+      "properties": [
+        {
+          "id": "1:531075188359584022",
+          "name": "id",
+          "type": 6,
+          "flags": 1
+        },
+        {
+          "id": "2:6316327623537888506",
+          "name": "uid",
+          "indexId": "33:7129237356394287291",
+          "type": 9,
+          "flags": 2080
+        },
+        {
+          "id": "3:9120117870248339846",
+          "name": "userId",
+          "type": 9
+        },
+        {
+          "id": "4:3715939801880820",
+          "name": "createdAtMs",
+          "type": 6
+        },
+        {
+          "id": "5:4515112863011277640",
+          "name": "updatedAtMs",
+          "type": 6
+        },
+        {
+          "id": "6:7784904241963387490",
+          "name": "deletedAtMs",
+          "type": 6
+        },
+        {
+          "id": "7:3858119487173309318",
+          "name": "syncStatus",
+          "type": 9
+        },
+        {
+          "id": "8:2744474327850990942",
+          "name": "version",
+          "type": 6
+        },
+        {
+          "id": "9:8546224417811151593",
+          "name": "deviceId",
+          "type": 9
+        },
+        {
+          "id": "10:3382589786150501070",
+          "name": "profileUid",
+          "type": 9
+        },
+        {
+          "id": "11:8593404356422038165",
+          "name": "name",
+          "type": 9
+        },
+        {
+          "id": "12:5722928132464406401",
+          "name": "colorValue",
+          "type": 6
+        }
+      ],
+      "relations": []
+    },
+    {
+      "id": "19:5277570249591236004",
+      "lastPropertyId": "18:7039660791066641730",
+      "name": "TransactionTemplateOb",
+      "properties": [
+        {
+          "id": "1:3826168842072145137",
+          "name": "id",
+          "type": 6,
+          "flags": 1
+        },
+        {
+          "id": "2:7728487061298196132",
+          "name": "uid",
+          "indexId": "35:8000169415474305539",
+          "type": 9,
+          "flags": 2080
+        },
+        {
+          "id": "3:7852482031270903558",
+          "name": "userId",
+          "type": 9
+        },
+        {
+          "id": "4:4791831223253282865",
+          "name": "createdAtMs",
+          "type": 6
+        },
+        {
+          "id": "5:6827879468416264998",
+          "name": "updatedAtMs",
+          "type": 6
+        },
+        {
+          "id": "6:2271609333177404476",
+          "name": "deletedAtMs",
+          "type": 6
+        },
+        {
+          "id": "7:6568304429912103636",
+          "name": "syncStatus",
+          "type": 9
+        },
+        {
+          "id": "8:7454839905562125634",
+          "name": "version",
+          "type": 6
+        },
+        {
+          "id": "9:2920461043399394872",
+          "name": "deviceId",
+          "type": 9
+        },
+        {
+          "id": "10:6245935428350405806",
+          "name": "profileUid",
+          "type": 9
+        },
+        {
+          "id": "11:3501404479166689053",
+          "name": "name",
+          "type": 9
+        },
+        {
+          "id": "12:2814690753667044000",
+          "name": "accountUid",
+          "type": 9
+        },
+        {
+          "id": "13:4829030767640906212",
+          "name": "toAccountUid",
+          "type": 9
+        },
+        {
+          "id": "14:845000487112287132",
+          "name": "categoryUid",
+          "type": 9
+        },
+        {
+          "id": "15:3788604857378583552",
+          "name": "type",
+          "type": 9
+        },
+        {
+          "id": "16:5218451688484457340",
+          "name": "amountMinor",
+          "type": 6
+        },
+        {
+          "id": "17:7546511963854669262",
+          "name": "payee",
+          "type": 9
+        },
+        {
+          "id": "18:7039660791066641730",
+          "name": "note",
+          "type": 9
+        }
+      ],
+      "relations": []
+    }
+  ],
+  "lastEntityId": "19:5277570249591236004",
+  "lastIndexId": "35:8000169415474305539",
+  "lastRelationId": "0:0",
+  "lastSequenceId": "0:0",
+  "modelVersion": 5,
+  "modelVersionParserMinimum": 5,
+  "retiredEntityUids": [],
+  "retiredIndexUids": [],
+  "retiredPropertyUids": [],
+  "retiredRelationUids": [],
+  "version": 1
+}

@@ -1,0 +1,149 @@
+import 'package:expens_manage/core/sync/sync_entity.dart';
+import 'package:expens_manage/core/sync/sync_status.dart';
+import 'package:expens_manage/core/utils/date_utils.dart';
+
+/// Supported financial account types.
+enum AccountType {
+  savings,
+  current,
+  credit,
+  cash,
+  wallet;
+
+  /// Parses [value] into an [AccountType], defaulting to [AccountType.savings].
+  static AccountType fromString(String value) {
+    return switch (value) {
+      'current' => AccountType.current,
+      'credit' => AccountType.credit,
+      'cash' => AccountType.cash,
+      'wallet' => AccountType.wallet,
+      _ => AccountType.savings,
+    };
+  }
+}
+
+/// Domain entity representing a user account (bank, credit, cash, or wallet).
+class Account extends SyncEntity {
+  /// Creates an [Account].
+  const Account({
+    required super.uid,
+    super.userId,
+    required super.createdAt,
+    required super.updatedAt,
+    super.deletedAt,
+    required super.syncStatus,
+    required super.version,
+    required super.deviceId,
+    this.profileUid = '',
+    required this.name,
+    required this.bankName,
+    required this.type,
+    required this.currency,
+    required this.openingBalanceMinor,
+    required this.colorValue,
+    this.isArchived = false,
+  });
+
+  /// Owning `Profile.uid`.
+  final String profileUid;
+
+  /// Display name for the account.
+  final String name;
+
+  /// Bank or institution name.
+  final String bankName;
+
+  /// Account classification.
+  final AccountType type;
+
+  /// ISO-4217 currency code (e.g. `'USD'`, `'INR'`).
+  final String currency;
+
+  /// Opening balance in integer minor units.
+  final int openingBalanceMinor;
+
+  /// ARGB color integer for UI badge/carousel tinting.
+  final int colorValue;
+
+  /// Whether the account is archived from active selection.
+  final bool isArchived;
+
+  /// Returns a copy with updated fields.
+  Account copyWith({
+    String? profileUid,
+    String? name,
+    String? bankName,
+    AccountType? type,
+    String? currency,
+    int? openingBalanceMinor,
+    int? colorValue,
+    bool? isArchived,
+    DateTime? updatedAt,
+    DateTime? deletedAt,
+    bool clearDeletedAt = false,
+    SyncStatus? syncStatus,
+    int? version,
+    String? deviceId,
+  }) {
+    return Account(
+      uid: uid,
+      userId: userId,
+      createdAt: createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: clearDeletedAt ? null : (deletedAt ?? this.deletedAt),
+      syncStatus: syncStatus ?? this.syncStatus,
+      version: version ?? this.version,
+      deviceId: deviceId ?? this.deviceId,
+      profileUid: profileUid ?? this.profileUid,
+      name: name ?? this.name,
+      bankName: bankName ?? this.bankName,
+      type: type ?? this.type,
+      currency: currency ?? this.currency,
+      openingBalanceMinor: openingBalanceMinor ?? this.openingBalanceMinor,
+      colorValue: colorValue ?? this.colorValue,
+      isArchived: isArchived ?? this.isArchived,
+    );
+  }
+
+  /// Serializes this [Account] to JSON for outbox/backup payloads.
+  Map<String, Object?> toJson() => <String, Object?>{
+    'uid': uid,
+    'userId': userId,
+    'createdAt': AppDateUtils.toIsoUtcString(createdAt),
+    'updatedAt': AppDateUtils.toIsoUtcString(updatedAt),
+    'deletedAt': deletedAt == null
+        ? null
+        : AppDateUtils.toIsoUtcString(deletedAt!),
+    'syncStatus': syncStatus.name,
+    'version': version,
+    'deviceId': deviceId,
+    'profileUid': profileUid,
+    'name': name,
+    'bankName': bankName,
+    'type': type.name,
+    'currency': currency,
+    'openingBalanceMinor': openingBalanceMinor,
+    'colorValue': colorValue,
+    'isArchived': isArchived,
+  };
+
+  @override
+  List<Object?> get props => <Object?>[
+    uid,
+    userId,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    syncStatus,
+    version,
+    deviceId,
+    profileUid,
+    name,
+    bankName,
+    type,
+    currency,
+    openingBalanceMinor,
+    colorValue,
+    isArchived,
+  ];
+}

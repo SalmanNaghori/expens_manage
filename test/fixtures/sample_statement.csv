@@ -1,0 +1,7 @@
+Account Statement - Demo Bank
+Date,Narration,Debit,Credit,Balance
+01/03/2026,"SWIGGY ORDER #1234","1,250.50","","48,749.50"
+,"LUNCH DELIVERY",,,
+02-Mar-26,"ACME PAYROLL SALARY","","50,000.00","98,749.50"
+03/03/2026,"UBER TRIP BANGALORE","345.00","","98,404.50"
+End of Statement

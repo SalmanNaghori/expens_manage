@@ -1,0 +1,83 @@
+import 'package:expens_manage/core/notifications/notification_service.dart';
+import 'package:expens_manage/features/accounts/data/services/account_seeder.dart';
+import 'package:expens_manage/features/categories/data/services/category_seeder.dart';
+import 'package:expens_manage/features/permissions/presentation/controller/permission_cubit.dart';
+import 'package:expens_manage/features/profiles/data/services/profile_migration_service.dart';
+import 'package:expens_manage/features/profiles/presentation/controller/active_profile_cubit.dart';
+import 'package:expens_manage/features/settings/presentation/controller/currency_cubit.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:talker_flutter/talker_flutter.dart';
+
+/// Idempotent first-launch and upgrade initializer that establishes sensible
+/// INR defaults, personal profile, Cash wallet, and default categories without
+/// blocking the user behind a mandatory onboarding wizard.
+class AppInitializer {
+  /// Creates an [AppInitializer].
+  const AppInitializer({
+    required SharedPreferences preferences,
+    required ProfileMigrationService profileMigrationService,
+    required ActiveProfileCubit activeProfileCubit,
+    required AccountSeeder accountSeeder,
+    required CategorySeeder categorySeeder,
+    NotificationService? notificationService,
+    PermissionCubit? permissionCubit,
+    required Talker talker,
+  }) : _preferences = preferences,
+       _profileMigrationService = profileMigrationService,
+       _activeProfileCubit = activeProfileCubit,
+       _accountSeeder = accountSeeder,
+       _categorySeeder = categorySeeder,
+       _notificationService = notificationService,
+       _permissionCubit = permissionCubit,
+       _talker = talker;
+
+  /// SharedPreferences key marking that initial defaults were applied.
+  static const String initializedKey = 'expens_manage_app_initialized_v1';
+
+  /// Default ISO-4217 currency code for fresh installs.
+  static const String defaultCurrencyCode = 'INR';
+
+  final SharedPreferences _preferences;
+  final ProfileMigrationService _profileMigrationService;
+  final ActiveProfileCubit _activeProfileCubit;
+  final AccountSeeder _accountSeeder;
+  final CategorySeeder _categorySeeder;
+  final NotificationService? _notificationService;
+  final PermissionCubit? _permissionCubit;
+  final Talker _talker;
+
+  /// Runs idempotent initialization steps in order.
+  ///
+  /// Existing user data and preferences are never overwritten.
+  Future<void> initialize() async {
+    // 1. Seed default currency preference only if unset.
+    if (!_preferences.containsKey(CurrencyCubit.defaultCurrencyKey)) {
+      await _preferences.setString(
+        CurrencyCubit.defaultCurrencyKey,
+        defaultCurrencyCode,
+      );
+    }
+
+    // 2. Ensure default Personal profile exists and migrate legacy records.
+    await _profileMigrationService.migrateIfNeeded();
+
+    // 3. Load active profile into ProfileScope and ActiveProfileCubit.
+    await _activeProfileCubit.load();
+
+    // 4. Ensure default Cash account exists (₹0 starting balance, INR).
+    await _accountSeeder.seedIfNeeded();
+
+    // 5. Ensure default income & expense categories are seeded.
+    await _categorySeeder.seedIfNeeded();
+
+    // 6. Initialize notifications & permission status without requesting OS permissions.
+    await _notificationService?.initialize();
+    await _permissionCubit?.refreshStatus();
+
+    // 7. Mark initialization complete only after all steps succeed.
+    if (!(_preferences.getBool(initializedKey) ?? false)) {
+      await _preferences.setBool(initializedKey, true);
+    }
+    _talker.info('AppInitializer completed successfully');
+  }
+}

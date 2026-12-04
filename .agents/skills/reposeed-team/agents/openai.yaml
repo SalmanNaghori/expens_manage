@@ -1,0 +1,6 @@
+interface:
+  display_name: "RepoSeed Team"
+  short_description: "Coordinate workers for an explicitly tagged request"
+  default_prompt: "Use $reposeed-team to complete this request with the relevant specialist workers."
+policy:
+  allow_implicit_invocation: false

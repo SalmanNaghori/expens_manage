@@ -1,0 +1,239 @@
+import 'dart:math' as math;
+
+import 'package:expens_manage/core/sync/sync_status.dart';
+import 'package:expens_manage/core/utils/date_utils.dart';
+import 'package:expens_manage/core/utils/uuid_utils.dart';
+import 'package:expens_manage/features/loans/domain/entities/loan.dart';
+import 'package:expens_manage/features/loans/domain/entities/loan_payment.dart';
+
+/// Pure amortization math in integer minor units.
+abstract final class AmortizationCalculator {
+  /// Computes the standard monthly EMI in minor units for [principalMinor],
+  /// annual [interestRateBps] (basis points, e.g. `850` = `8.50%`), and
+  /// [tenureMonths].
+  static int calculateEmiMinor({
+    required int principalMinor,
+    required int interestRateBps,
+    required int tenureMonths,
+  }) {
+    if (principalMinor <= 0 || tenureMonths <= 0) {
+      return 0;
+    }
+    if (interestRateBps <= 0) {
+      return (principalMinor / tenureMonths).round();
+    }
+    final monthlyRate = interestRateBps / 10000.0 / 12.0;
+    final factor = math.pow(1 + monthlyRate, tenureMonths).toDouble();
+    final emi = (principalMinor * monthlyRate * factor) / (factor - 1);
+    return emi.round();
+  }
+
+  /// Generates a full reducing-balance (or zero-interest) amortization schedule
+  /// of [LoanPayment] rows whose `principalMinor` values sum exactly to
+  /// [loan.principalMinor].
+  static List<LoanPayment> generateSchedule({
+    required Loan loan,
+    required String deviceId,
+  }) {
+    if (loan.principalMinor <= 0 || loan.tenureMonths <= 0) {
+      return const <LoanPayment>[];
+    }
+
+    final now = AppDateUtils.nowUtc();
+    final emi = loan.emiMinor > 0
+        ? loan.emiMinor
+        : calculateEmiMinor(
+            principalMinor: loan.principalMinor,
+            interestRateBps: loan.interestRateBps,
+            tenureMonths: loan.tenureMonths,
+          );
+
+    if (loan.interestRateBps <= 0) {
+      return _generateZeroInterestSchedule(
+        loan: loan,
+        deviceId: deviceId,
+        now: now,
+      );
+    }
+
+    final monthlyRate = loan.interestRateBps / 10000.0 / 12.0;
+    var remainingPrincipal = loan.principalMinor;
+    final payments = <LoanPayment>[];
+
+    for (var i = 1; i <= loan.tenureMonths; i++) {
+      if (remainingPrincipal <= 0) {
+        break;
+      }
+      final dueDate = _addMonthsUtc(loan.startDateUtc, i);
+      final interest = (remainingPrincipal * monthlyRate).round();
+      final isLast = i == loan.tenureMonths;
+
+      var principal = isLast ? remainingPrincipal : (emi - interest);
+      if (principal <= 0) {
+        principal = remainingPrincipal < emi ? remainingPrincipal : 1;
+      }
+      if (principal > remainingPrincipal) {
+        principal = remainingPrincipal;
+      }
+
+      remainingPrincipal -= principal;
+      final total = principal + interest;
+
+      payments.add(
+        LoanPayment(
+          uid: UuidUtils.generateV4(),
+          createdAt: now,
+          updatedAt: now,
+          syncStatus: SyncStatus.pending,
+          version: 1,
+          deviceId: deviceId,
+          loanUid: loan.uid,
+          installmentNumber: i,
+          dueDateUtc: dueDate,
+          totalMinor: total,
+          principalMinor: principal,
+          interestMinor: interest,
+        ),
+      );
+    }
+
+    return payments;
+  }
+
+  /// Applies a [prepaymentMinor] to unpaid installments of [existingSchedule],
+  /// recalculating remaining principal and interest while keeping paid rows
+  /// intact.
+  static List<LoanPayment> applyPrepayment({
+    required Loan loan,
+    required List<LoanPayment> existingSchedule,
+    required int prepaymentMinor,
+    required String deviceId,
+  }) {
+    if (prepaymentMinor <= 0) {
+      return existingSchedule;
+    }
+
+    final paidRows =
+        existingSchedule.where((LoanPayment p) => p.isPaid).toList()..sort(
+          (LoanPayment a, LoanPayment b) =>
+              a.installmentNumber.compareTo(b.installmentNumber),
+        );
+    final unpaidRows =
+        existingSchedule.where((LoanPayment p) => !p.isPaid).toList()..sort(
+          (LoanPayment a, LoanPayment b) =>
+              a.installmentNumber.compareTo(b.installmentNumber),
+        );
+
+    if (unpaidRows.isEmpty) {
+      return existingSchedule;
+    }
+
+    final unpaidPrincipal = unpaidRows.fold<int>(
+      0,
+      (int sum, LoanPayment p) => sum + p.principalMinor,
+    );
+    var remainingPrincipal = (unpaidPrincipal - prepaymentMinor).clamp(
+      0,
+      unpaidPrincipal,
+    );
+
+    if (remainingPrincipal == 0) {
+      return paidRows;
+    }
+
+    final now = AppDateUtils.nowUtc();
+    final monthlyRate = loan.interestRateBps / 10000.0 / 12.0;
+    final emi = loan.emiMinor > 0
+        ? loan.emiMinor
+        : calculateEmiMinor(
+            principalMinor: loan.principalMinor,
+            interestRateBps: loan.interestRateBps,
+            tenureMonths: loan.tenureMonths,
+          );
+
+    final recalculated = <LoanPayment>[...paidRows];
+    var nextInstallment = paidRows.isEmpty
+        ? 1
+        : paidRows.last.installmentNumber + 1;
+
+    for (var i = 0; i < unpaidRows.length && remainingPrincipal > 0; i++) {
+      final template = unpaidRows[i];
+      final interest = loan.interestRateBps <= 0
+          ? 0
+          : (remainingPrincipal * monthlyRate).round();
+      final isLast = i == unpaidRows.length - 1;
+
+      var principal = isLast ? remainingPrincipal : (emi - interest);
+      if (principal <= 0) {
+        principal = remainingPrincipal < emi ? remainingPrincipal : 1;
+      }
+      if (principal > remainingPrincipal) {
+        principal = remainingPrincipal;
+      }
+      remainingPrincipal -= principal;
+
+      recalculated.add(
+        LoanPayment(
+          uid: UuidUtils.generateV4(),
+          createdAt: now,
+          updatedAt: now,
+          syncStatus: SyncStatus.pending,
+          version: 1,
+          deviceId: deviceId,
+          loanUid: loan.uid,
+          installmentNumber: nextInstallment++,
+          dueDateUtc: template.dueDateUtc,
+          totalMinor: principal + interest,
+          principalMinor: principal,
+          interestMinor: interest,
+        ),
+      );
+    }
+
+    return recalculated;
+  }
+
+  static List<LoanPayment> _generateZeroInterestSchedule({
+    required Loan loan,
+    required String deviceId,
+    required DateTime now,
+  }) {
+    final baseInstallment = loan.principalMinor ~/ loan.tenureMonths;
+    var remaining = loan.principalMinor;
+    final payments = <LoanPayment>[];
+
+    for (var i = 1; i <= loan.tenureMonths; i++) {
+      final isLast = i == loan.tenureMonths;
+      final principal = isLast ? remaining : baseInstallment;
+      remaining -= principal;
+
+      payments.add(
+        LoanPayment(
+          uid: UuidUtils.generateV4(),
+          createdAt: now,
+          updatedAt: now,
+          syncStatus: SyncStatus.pending,
+          version: 1,
+          deviceId: deviceId,
+          loanUid: loan.uid,
+          installmentNumber: i,
+          dueDateUtc: _addMonthsUtc(loan.startDateUtc, i),
+          totalMinor: principal,
+          principalMinor: principal,
+          interestMinor: 0,
+        ),
+      );
+    }
+    return payments;
+  }
+
+  static DateTime _addMonthsUtc(DateTime date, int monthsToAdd) {
+    final utc = AppDateUtils.toUtc(date);
+    final totalMonths = (utc.year * 12 + (utc.month - 1)) + monthsToAdd;
+    final targetYear = totalMonths ~/ 12;
+    final targetMonth = (totalMonths % 12) + 1;
+    final maxDay = DateTime.utc(targetYear, targetMonth + 1, 0).day;
+    final targetDay = utc.day > maxDay ? maxDay : utc.day;
+    return DateTime.utc(targetYear, targetMonth, targetDay);
+  }
+}
