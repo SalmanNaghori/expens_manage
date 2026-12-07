@@ -7,7 +7,6 @@ import 'package:expens_manage/features/reports/data/services/pdf/pdf_report_serv
 import 'package:expens_manage/features/reports/domain/entities/pdf_report_config.dart';
 import 'package:expens_manage/features/reports/domain/usecases/build_pdf_report_data_usecase.dart';
 import 'package:expens_manage/features/reports/presentation/controller/pdf_export_state.dart';
-import 'package:expens_manage/features/tags/domain/repositories/tag_repository.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:talker_flutter/talker_flutter.dart';
 
@@ -21,7 +20,6 @@ class PdfExportCubit extends Cubit<PdfExportState> {
     required PdfFileService pdfFileService,
     required AccountRepository accountRepository,
     required CategoryRepository categoryRepository,
-    required TagRepository tagRepository,
     required ActiveProfileCubit activeProfileCubit,
     required Talker talker,
   }) : _buildReportData = buildReportData,
@@ -29,7 +27,6 @@ class PdfExportCubit extends Cubit<PdfExportState> {
        _pdfFileService = pdfFileService,
        _accountRepository = accountRepository,
        _categoryRepository = categoryRepository,
-       _tagRepository = tagRepository,
        _activeProfileCubit = activeProfileCubit,
        _talker = talker,
        super(
@@ -49,7 +46,6 @@ class PdfExportCubit extends Cubit<PdfExportState> {
   final PdfFileService _pdfFileService;
   final AccountRepository _accountRepository;
   final CategoryRepository _categoryRepository;
-  final TagRepository _tagRepository;
   final ActiveProfileCubit _activeProfileCubit;
   final Talker _talker;
 
@@ -60,12 +56,11 @@ class PdfExportCubit extends Cubit<PdfExportState> {
     return DateTime.utc(now.year, now.month, 1);
   }
 
-  /// Loads accounts, categories, and tags for filter controls.
+  /// Loads accounts and categories for filter controls.
   Future<void> loadOptions() async {
     try {
       final accounts = await _accountRepository.getAll();
       final categories = await _categoryRepository.getAll();
-      final tags = await _tagRepository.getAll();
       final profileName =
           _activeProfileCubit.state.activeProfile?.name ?? 'Personal';
       if (!isClosed) {
@@ -73,7 +68,6 @@ class PdfExportCubit extends Cubit<PdfExportState> {
           state.copyWith(
             accounts: accounts,
             categories: categories,
-            tags: tags,
             config: state.config.copyWith(profileName: profileName),
             isLoadingOptions: false,
           ),

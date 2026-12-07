@@ -8,7 +8,7 @@ import 'package:material_ui/material_ui.dart';
 
 void main() {
   testWidgets(
-    'DashboardFeatureGrid expands, collapses, and navigates to Custom Tags',
+    'DashboardFeatureGrid expands, collapses, and navigates to Accounts',
     (WidgetTester tester) async {
       String? navigatedTo;
       final router = GoRouter(
@@ -38,10 +38,10 @@ void main() {
             },
           ),
           GoRoute(
-            path: AppRoutes.tags,
+            path: AppRoutes.accounts,
             builder: (BuildContext context, GoRouterState state) {
-              navigatedTo = AppRoutes.tags;
-              return const Scaffold(body: Text('Tags Route'));
+              navigatedTo = AppRoutes.accounts;
+              return const Scaffold(body: Text('Accounts Route'));
             },
           ),
         ],
@@ -57,21 +57,20 @@ void main() {
       expect(find.text('Loans'), findsOneWidget);
       expect(find.text('Savings Goals'), findsOneWidget);
       expect(find.text('Categories'), findsOneWidget);
-      expect(find.text('Custom Tags'), findsNothing);
+      expect(find.text('Accounts'), findsNothing);
 
-      await tester.tap(find.text('All (8)'));
+      await tester.tap(find.text('All (7)'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Custom Tags'), findsOneWidget);
       expect(find.text('Accounts'), findsOneWidget);
       expect(find.text('Reports'), findsOneWidget);
       expect(find.text('Import & Export'), findsOneWidget);
 
-      await tester.tap(find.text('Custom Tags'));
+      await tester.tap(find.text('Accounts'));
       await tester.pumpAndSettle();
 
-      expect(navigatedTo, AppRoutes.tags);
-      expect(find.text('Tags Route'), findsOneWidget);
+      expect(navigatedTo, AppRoutes.accounts);
+      expect(find.text('Accounts Route'), findsOneWidget);
     },
   );
 }

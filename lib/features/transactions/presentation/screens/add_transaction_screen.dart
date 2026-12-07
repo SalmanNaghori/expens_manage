@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:expens_manage/core/l10n/app_strings.dart';
 import 'package:expens_manage/core/router/app_router.dart';
 import 'package:expens_manage/core/theme/app_colors.dart';
@@ -15,12 +13,9 @@ import 'package:expens_manage/features/accounts/domain/entities/account.dart';
 import 'package:expens_manage/features/categories/domain/entities/category.dart';
 import 'package:expens_manage/features/categories/presentation/controller/categories_cubit.dart';
 import 'package:expens_manage/features/categories/presentation/screens/categories_screen.dart';
-import 'package:expens_manage/features/tags/domain/entities/tag.dart';
-import 'package:expens_manage/features/tags/presentation/controller/tags_cubit.dart';
-import 'package:expens_manage/features/tags/presentation/controller/tags_state.dart';
-import 'package:expens_manage/features/tags/presentation/screens/tags_screen.dart';
 import 'package:expens_manage/features/transactions/domain/entities/transaction_entry.dart';
 import 'package:expens_manage/features/transactions/presentation/controller/transactions_cubit.dart';
+import 'package:expens_manage/shared/widgets/app_card.dart';
 import 'package:expens_manage/shared/widgets/category_selector.dart';
 import 'package:expens_manage/shared/widgets/staggered_entrance.dart';
 import 'package:flutter/services.dart';
@@ -81,13 +76,13 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
   String? _toAccountUid;
   late String _categoryUid;
   late List<Category> _categories;
-  late List<String> _tagUids;
   late DateTime _dateUtc;
   late String _expression;
   late final TextEditingController _keyboardAmountController;
   late final TextEditingController _payeeController;
   late final TextEditingController _noteController;
   bool _useKeyboard = false;
+  bool _keypadExpanded = true;
   String? _errorText;
   bool _submitting = false;
   bool _savedAny = false;
@@ -105,7 +100,6 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
         (widget.accounts.length > 1 ? widget.accounts[1].uid : null);
     _categoryUid = existing?.categoryUid ?? '';
     _categories = List<Category>.from(widget.categories);
-    _tagUids = List<String>.from(existing?.tagUids ?? const <String>[]);
     _dateUtc = existing?.dateUtc ?? AppDateUtils.nowUtc();
     _expression = existing == null
         ? '0'
@@ -115,6 +109,9 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
     );
     _payeeController = TextEditingController(text: existing?.payee ?? '');
     _noteController = TextEditingController(text: existing?.note ?? '');
+    if (existing != null) {
+      _keypadExpanded = false;
+    }
   }
 
   @override
@@ -166,6 +163,7 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
       if (_useKeyboard) {
         final typed = _keyboardAmountController.text.trim();
         _expression = typed.isEmpty ? '0' : typed;
+        _keypadExpanded = true;
       } else {
         final evaluated = _evaluateExpression(_expression);
         _keyboardAmountController.text = evaluated == '0' ? '' : evaluated;
@@ -200,6 +198,19 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
     return MoneyUtils.toDecimalString(minor);
   }
 
+  void _swapTransferAccounts() {
+    if (_toAccountUid == null || _toAccountUid!.isEmpty) {
+      return;
+    }
+    HapticFeedback.selectionClick();
+    setState(() {
+      final previousFrom = _accountUid;
+      _accountUid = _toAccountUid!;
+      _toAccountUid = previousFrom;
+      _errorText = null;
+    });
+  }
+
   Future<void> _submit({required bool addAnother}) async {
     if (_submitting) {
       return;
@@ -210,7 +221,7 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
     }
     if (_type != TransactionType.transfer &&
         _categoryUid.isEmpty &&
-        widget.categories.isNotEmpty) {
+        _categories.isNotEmpty) {
       setState(() => _errorText = 'Please select a category.');
       return;
     }
@@ -257,7 +268,6 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
       payee: _payeeController.text,
       note: _noteController.text,
       dateUtc: _dateUtc,
-      tagUids: _tagUids,
     );
 
     if (!mounted) {
@@ -276,7 +286,6 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
           _keyboardAmountController.clear();
           _payeeController.clear();
           _noteController.clear();
-          _tagUids.clear();
           _submitting = false;
         });
         ScaffoldMessenger.of(context)
@@ -337,18 +346,20 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
       return c.type == CategoryType.expense;
     }).toList();
 
-    TagsCubit? tagsCubit;
-    try {
-      tagsCubit = context.read<TagsCubit>();
-    } catch (_) {
-      tagsCubit = null;
-    }
     CategoriesCubit? categoriesCubit;
     try {
       categoriesCubit = context.read<CategoriesCubit>();
     } catch (_) {
       categoriesCubit = null;
     }
+
+    final saveLabel = widget.existing != null
+        ? 'Update'
+        : switch (_type) {
+            TransactionType.expense => 'Save Expense',
+            TransactionType.income => 'Save Income',
+            TransactionType.transfer => 'Save Transfer',
+          };
 
     return PopScope(
       canPop: false,
@@ -359,9 +370,8 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
       },
       child: Scaffold(
         appBar: AppBar(
-          centerTitle: true,
           leading: IconButton(
-            tooltip: 'Close',
+            tooltip: AppStrings.cancelLabel,
             icon: const Icon(Icons.close_rounded),
             onPressed: () => Navigator.of(context).pop(_savedAny),
           ),
@@ -373,7 +383,13 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
         ),
         bottomNavigationBar: SafeArea(
           top: false,
-          child: Padding(
+          child: Container(
+            decoration: BoxDecoration(
+              color: colorScheme.surface,
+              border: Border(
+                top: BorderSide(color: colorScheme.outlineVariant),
+              ),
+            ),
             padding: EdgeInsets.fromLTRB(
               AppSpacing.md,
               AppSpacing.sm,
@@ -409,12 +425,14 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                 ],
                 Expanded(
                   child: FilledButton(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: typeAccent,
+                      foregroundColor: AppColors.onColor(typeAccent),
+                    ),
                     onPressed: _submitting
                         ? null
                         : () => _submit(addAnother: false),
-                    child: Text(
-                      _submitting ? 'Saving...' : AppStrings.saveLabel,
-                    ),
+                    child: Text(_submitting ? 'Saving...' : saveLabel),
                   ),
                 ),
               ],
@@ -453,6 +471,7 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                     index: 0,
                     child: _AmountHeroCard(
                       useKeyboard: _useKeyboard,
+                      keypadExpanded: _keypadExpanded,
                       hasOperator: _hasOperator,
                       expression: _expression,
                       currencySymbol: currencySymbol,
@@ -463,178 +482,240 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                       onEvaluate: () => _onKeypadTap('='),
                       onClear: _onClearAll,
                       onToggleKeyboard: _toggleKeyboard,
+                      onToggleKeypadExpanded: () {
+                        HapticFeedback.selectionClick();
+                        setState(() => _keypadExpanded = !_keypadExpanded);
+                      },
                     ),
                   ),
-                  if (!_useKeyboard) ...<Widget>[
-                    const SizedBox(height: AppSpacing.sm),
+                  AnimatedSize(
+                    duration: disableAnimations
+                        ? AppDurations.zero
+                        : AppDurations.normal,
+                    curve: AppCurves.emphasized,
+                    child: (!_useKeyboard && _keypadExpanded)
+                        ? Padding(
+                            padding: const EdgeInsets.only(top: AppSpacing.sm),
+                            child: _KeypadGrid(
+                              onKeyTap: _onKeypadTap,
+                              onClearAll: _onClearAll,
+                            ),
+                          )
+                        : const SizedBox.shrink(),
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  if (widget.accounts.isEmpty)
+                    AppCard(
+                      child: OutlinedButton.icon(
+                        onPressed: () {
+                          Navigator.of(context).pop(false);
+                          context.push(AppRoutes.accounts);
+                        },
+                        icon: const Icon(Icons.account_balance_wallet_outlined),
+                        label: const Text(AppStrings.addAccount),
+                      ),
+                    )
+                  else
                     StaggeredEntrance(
                       index: 1,
-                      child: _KeypadGrid(
-                        onKeyTap: _onKeypadTap,
-                        onClearAll: _onClearAll,
+                      child: AppCard(
+                        padding: const EdgeInsets.all(AppSpacing.md),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: <Widget>[
+                            _AccountSelector(
+                              label: _type == TransactionType.transfer
+                                  ? AppStrings.fromAccountLabel
+                                  : 'Account',
+                              accounts: widget.accounts,
+                              selectedUid: _accountUid,
+                              onSelected: (String uid) {
+                                HapticFeedback.selectionClick();
+                                setState(() {
+                                  _accountUid = uid;
+                                  _errorText = null;
+                                });
+                              },
+                            ),
+                            if (_type == TransactionType.transfer) ...<Widget>[
+                              const SizedBox(height: AppSpacing.xs),
+                              Center(
+                                child: IconButton.filledTonal(
+                                  tooltip: 'Swap accounts',
+                                  onPressed: _swapTransferAccounts,
+                                  icon: const Icon(Icons.swap_vert_rounded),
+                                ),
+                              ),
+                              const SizedBox(height: AppSpacing.xs),
+                              _AccountSelector(
+                                label: AppStrings.toAccountLabel,
+                                accounts: widget.accounts,
+                                selectedUid: _toAccountUid ?? '',
+                                onSelected: (String uid) {
+                                  HapticFeedback.selectionClick();
+                                  setState(() {
+                                    _toAccountUid = uid;
+                                    _errorText = null;
+                                  });
+                                },
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                    ),
+                  if (_type != TransactionType.transfer &&
+                      (visibleCategories.isNotEmpty ||
+                          categoriesCubit != null)) ...<Widget>[
+                    const SizedBox(height: AppSpacing.md),
+                    StaggeredEntrance(
+                      index: 2,
+                      child: AppCard(
+                        padding: const EdgeInsets.all(AppSpacing.md),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Row(
+                              children: <Widget>[
+                                Expanded(
+                                  child: Text(
+                                    'Category',
+                                    style: textTheme.titleSmall?.copyWith(
+                                      color: colorScheme.onSurface,
+                                    ),
+                                  ),
+                                ),
+                                Text(
+                                  _type == TransactionType.income
+                                      ? 'Income'
+                                      : 'Expense',
+                                  style: textTheme.labelSmall?.copyWith(
+                                    color: typeAccent,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: AppSpacing.sm),
+                            CategorySelector(
+                              categories: visibleCategories,
+                              selectedCategoryUid: _categoryUid,
+                              isWrap: true,
+                              onCategorySelected: (String uid) {
+                                setState(() {
+                                  _categoryUid = uid;
+                                  _errorText = null;
+                                });
+                              },
+                              onAddCategory: categoriesCubit == null
+                                  ? null
+                                  : () async {
+                                      final created =
+                                          await openCategoryFormSheet(
+                                            context,
+                                            initialType:
+                                                _type == TransactionType.income
+                                                ? CategoryType.income
+                                                : CategoryType.expense,
+                                          );
+                                      if (created != null && mounted) {
+                                        setState(() {
+                                          if (!_categories.any(
+                                            (Category c) =>
+                                                c.uid == created.uid,
+                                          )) {
+                                            _categories = <Category>[
+                                              ..._categories,
+                                              created,
+                                            ];
+                                          }
+                                          _categoryUid = created.uid;
+                                          _errorText = null;
+                                        });
+                                      }
+                                    },
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ],
                   const SizedBox(height: AppSpacing.md),
-                  if (widget.accounts.isEmpty) ...<Widget>[
-                    OutlinedButton.icon(
-                      onPressed: () {
-                        Navigator.of(context).pop(false);
-                        context.push(AppRoutes.accounts);
-                      },
-                      icon: const Icon(Icons.account_balance_wallet_outlined),
-                      label: const Text(AppStrings.addAccount),
-                    ),
-                    const SizedBox(height: AppSpacing.sm),
-                  ] else ...<Widget>[
-                    StaggeredEntrance(
-                      index: 2,
-                      child: _AccountSelector(
-                        label: _type == TransactionType.transfer
-                            ? AppStrings.fromAccountLabel
-                            : 'Account',
-                        accounts: widget.accounts,
-                        selectedUid: _accountUid,
-                        onSelected: (String uid) {
-                          HapticFeedback.selectionClick();
-                          setState(() => _accountUid = uid);
-                        },
-                      ),
-                    ),
-                    if (_type == TransactionType.transfer) ...<Widget>[
-                      const SizedBox(height: AppSpacing.sm),
-                      _AccountSelector(
-                        label: AppStrings.toAccountLabel,
-                        accounts: widget.accounts,
-                        selectedUid: _toAccountUid ?? '',
-                        onSelected: (String uid) {
-                          HapticFeedback.selectionClick();
-                          setState(() => _toAccountUid = uid);
-                        },
-                      ),
-                    ],
-                    const SizedBox(height: AppSpacing.md),
-                  ],
-                  if (_type != TransactionType.transfer &&
-                      (visibleCategories.isNotEmpty ||
-                          categoriesCubit != null)) ...<Widget>[
-                    Text(
-                      'Category',
-                      style: textTheme.labelMedium?.copyWith(
-                        color: colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.xs),
-                    StaggeredEntrance(
-                      index: 3,
-                      child: CategorySelector(
-                        categories: visibleCategories,
-                        selectedCategoryUid: _categoryUid,
-                        onCategorySelected: (String uid) {
-                          setState(() {
-                            _categoryUid = uid;
-                            _errorText = null;
-                          });
-                        },
-                        onAddCategory: categoriesCubit == null
-                            ? null
-                            : () async {
-                                final created = await openCategoryFormSheet(
-                                  context,
-                                  initialType: _type == TransactionType.income
-                                      ? CategoryType.income
-                                      : CategoryType.expense,
-                                );
-                                if (created != null && mounted) {
-                                  setState(() {
-                                    if (!_categories.any(
-                                      (Category c) => c.uid == created.uid,
-                                    )) {
-                                      _categories = <Category>[
-                                        ..._categories,
-                                        created,
-                                      ];
-                                    }
-                                    _categoryUid = created.uid;
-                                    _errorText = null;
-                                  });
-                                }
-                              },
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.sm),
-                  ],
                   StaggeredEntrance(
-                    index: 4,
-                    child: Column(
-                      children: <Widget>[
-                        Row(
-                          children: <Widget>[
-                            Expanded(
-                              child: TextField(
-                                controller: _payeeController,
-                                textInputAction: TextInputAction.next,
-                                decoration: const InputDecoration(
-                                  labelText: AppStrings.payeeLabel,
-                                ),
-                              ),
+                    index: 3,
+                    child: AppCard(
+                      padding: const EdgeInsets.all(AppSpacing.md),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: <Widget>[
+                          Text(
+                            'Details',
+                            style: textTheme.titleSmall?.copyWith(
+                              color: colorScheme.onSurface,
                             ),
-                            const SizedBox(width: AppSpacing.sm),
-                            ActionChip(
-                              avatar: const Icon(
-                                Icons.calendar_today_rounded,
-                                size: AppSpacing.iconSm,
-                              ),
-                              label: Text(
-                                AppDateUtils.formatShortDate(_dateUtc),
-                              ),
-                              onPressed: _pickDate,
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: AppSpacing.sm),
-                        TextField(
-                          controller: _noteController,
-                          decoration: const InputDecoration(
-                            labelText: AppStrings.noteLabel,
                           ),
-                        ),
-                        if (tagsCubit != null) ...<Widget>[
-                          const SizedBox(height: AppSpacing.md),
-                          _CustomTagsSelector(
-                            selectedTagUids: _tagUids,
-                            onToggleTag: (String uid) {
+                          const SizedBox(height: AppSpacing.sm),
+                          _DateSelectorRow(
+                            dateUtc: _dateUtc,
+                            onPickDate: _pickDate,
+                            onSelectQuickDate: (DateTime date) {
                               HapticFeedback.selectionClick();
-                              setState(() {
-                                if (_tagUids.contains(uid)) {
-                                  _tagUids.remove(uid);
-                                } else {
-                                  _tagUids.add(uid);
-                                }
-                              });
+                              setState(() => _dateUtc = date);
                             },
-                            onCreateTag: () async {
-                              unawaited(HapticFeedback.selectionClick());
-                              final created = await openTagFormSheet(context);
-                              if (created != null && mounted) {
-                                setState(() {
-                                  if (!_tagUids.contains(created.uid)) {
-                                    _tagUids.add(created.uid);
-                                  }
-                                });
-                              }
-                            },
+                          ),
+                          const SizedBox(height: AppSpacing.sm),
+                          TextField(
+                            controller: _payeeController,
+                            textInputAction: TextInputAction.next,
+                            decoration: const InputDecoration(
+                              labelText: AppStrings.payeeLabel,
+                              prefixIcon: Icon(Icons.person_outline_rounded),
+                            ),
+                          ),
+                          const SizedBox(height: AppSpacing.sm),
+                          TextField(
+                            controller: _noteController,
+                            minLines: 1,
+                            maxLines: 3,
+                            decoration: const InputDecoration(
+                              labelText: AppStrings.noteLabel,
+                              prefixIcon: Icon(Icons.notes_rounded),
+                            ),
                           ),
                         ],
-                      ],
+                      ),
                     ),
                   ),
                   if (_errorText != null) ...<Widget>[
                     const SizedBox(height: AppSpacing.sm),
-                    Text(
-                      _errorText!,
-                      style: textTheme.bodySmall?.copyWith(
-                        color: colorScheme.error,
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.md,
+                        vertical: AppSpacing.sm,
+                      ),
+                      decoration: BoxDecoration(
+                        color: colorScheme.errorContainer,
+                        borderRadius: BorderRadius.circular(
+                          AppSpacing.radiusMd,
+                        ),
+                      ),
+                      child: Row(
+                        children: <Widget>[
+                          Icon(
+                            Icons.error_outline_rounded,
+                            size: AppDimens.iconSm,
+                            color: colorScheme.onErrorContainer,
+                          ),
+                          const SizedBox(width: AppSpacing.xs),
+                          Expanded(
+                            child: Text(
+                              _errorText!,
+                              style: textTheme.bodySmall?.copyWith(
+                                color: colorScheme.onErrorContainer,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ],
@@ -668,7 +749,7 @@ class _TypeSelectorBar extends StatelessWidget {
       padding: const EdgeInsets.all(AppSpacing.xs),
       decoration: BoxDecoration(
         color: scheme.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+        borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
         border: Border.all(color: scheme.outlineVariant),
       ),
       child: Row(
@@ -684,6 +765,15 @@ class _TypeSelectorBar extends StatelessWidget {
             TransactionType.income => AppStrings.incomeLabel,
             TransactionType.transfer => AppStrings.transferLabel,
           };
+          final icon = switch (type) {
+            TransactionType.expense => Icons.arrow_upward_rounded,
+            TransactionType.income => Icons.arrow_downward_rounded,
+            TransactionType.transfer => Icons.swap_horiz_rounded,
+          };
+          final fgColor = isSelected
+              ? AppColors.onColor(activeColor)
+              : scheme.onSurfaceVariant;
+
           return Expanded(
             child: GestureDetector(
               onTap: () => onChanged(type),
@@ -695,16 +785,27 @@ class _TypeSelectorBar extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(vertical: AppDimens.s10),
                 decoration: BoxDecoration(
                   color: isSelected ? activeColor : null,
-                  borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
+                  borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
                 ),
-                alignment: Alignment.center,
-                child: Text(
-                  label,
-                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                    color: isSelected
-                        ? AppColors.onColor(activeColor)
-                        : scheme.onSurfaceVariant,
-                  ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: <Widget>[
+                    Icon(icon, size: AppDimens.iconXs, color: fgColor),
+                    const SizedBox(width: AppSpacing.xxs),
+                    Flexible(
+                      child: Text(
+                        label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                          color: fgColor,
+                          fontWeight: isSelected
+                              ? FontWeight.w700
+                              : FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -718,6 +819,7 @@ class _TypeSelectorBar extends StatelessWidget {
 class _AmountHeroCard extends StatelessWidget {
   const _AmountHeroCard({
     required this.useKeyboard,
+    required this.keypadExpanded,
     required this.hasOperator,
     required this.expression,
     required this.currencySymbol,
@@ -728,9 +830,11 @@ class _AmountHeroCard extends StatelessWidget {
     required this.onEvaluate,
     required this.onClear,
     required this.onToggleKeyboard,
+    required this.onToggleKeypadExpanded,
   });
 
   final bool useKeyboard;
+  final bool keypadExpanded;
   final bool hasOperator;
   final String expression;
   final String currencySymbol;
@@ -741,26 +845,41 @@ class _AmountHeroCard extends StatelessWidget {
   final VoidCallback onEvaluate;
   final VoidCallback onClear;
   final VoidCallback onToggleKeyboard;
+  final VoidCallback onToggleKeypadExpanded;
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
 
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.md,
-        vertical: AppSpacing.ms,
+    return AnimatedContainer(
+      duration: disableAnimations ? AppDurations.zero : AppDurations.fast,
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.md,
+        AppSpacing.md,
+        AppSpacing.md,
+        AppSpacing.sm,
       ),
       decoration: BoxDecoration(
-        color: scheme.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-        border: Border.all(color: scheme.outlineVariant),
+        color: typeAccent.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
+        border: Border.all(
+          color: typeAccent.withValues(alpha: 0.35),
+          width: 1.25,
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           Row(
             children: <Widget>[
+              Text(
+                'Amount',
+                style: textTheme.labelMedium?.copyWith(
+                  color: scheme.onSurfaceVariant,
+                ),
+              ),
+              const Spacer(),
               if (!useKeyboard && hasOperator)
                 Padding(
                   padding: const EdgeInsets.only(right: AppSpacing.xs),
@@ -789,64 +908,95 @@ class _AmountHeroCard extends StatelessWidget {
                   ),
                   onPressed: onClear,
                 ),
-              Expanded(
-                child: useKeyboard
-                    ? TextField(
-                        controller: keyboardController,
-                        keyboardType: const TextInputType.numberWithOptions(
-                          decimal: true,
-                        ),
-                        textAlign: TextAlign.end,
-                        style: AppTextStyles.displayAmount(
-                          context,
-                          color: typeAccent,
-                        ),
-                        decoration: InputDecoration(
-                          prefixText: currencySymbol,
-                          hintText: '0',
-                          filled: false,
-                          contentPadding: EdgeInsets.zero,
-                          border: InputBorder.none,
-                          enabledBorder: InputBorder.none,
-                          focusedBorder: InputBorder.none,
-                        ),
-                      )
-                    : AnimatedSwitcher(
-                        duration: disableAnimations
-                            ? AppDurations.zero
-                            : AppDurations.fast,
-                        child: Align(
-                          key: ValueKey<TransactionType>(type),
-                          alignment: Alignment.centerRight,
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            alignment: Alignment.centerRight,
-                            child: Text(
-                              '$currencySymbol$expression',
-                              textAlign: TextAlign.end,
-                              style: AppTextStyles.displayAmount(
-                                context,
-                                color: typeAccent,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-              ),
             ],
           ),
           const SizedBox(height: AppSpacing.xs),
-          Align(
-            alignment: Alignment.centerRight,
-            child: TextButton.icon(
-              style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
-              onPressed: onToggleKeyboard,
-              icon: Icon(
-                useKeyboard ? Icons.dialpad_rounded : Icons.keyboard_rounded,
-                size: AppSpacing.iconSm,
+          if (useKeyboard)
+            TextField(
+              controller: keyboardController,
+              autofocus: true,
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
               ),
-              label: Text(useKeyboard ? 'Show keypad' : 'Use keyboard'),
+              textAlign: TextAlign.center,
+              style: AppTextStyles.displayAmount(
+                context,
+                color: typeAccent,
+              ).copyWith(fontSize: 40),
+              decoration: InputDecoration(
+                prefixText: '$currencySymbol ',
+                prefixStyle: AppTextStyles.titleAmount(
+                  context,
+                  color: typeAccent.withValues(alpha: 0.8),
+                ),
+                hintText: '0',
+                filled: false,
+                contentPadding: const EdgeInsets.symmetric(
+                  vertical: AppSpacing.xs,
+                ),
+                border: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
+              ),
+            )
+          else
+            GestureDetector(
+              onTap: onToggleKeypadExpanded,
+              child: AnimatedSwitcher(
+                duration: disableAnimations
+                    ? AppDurations.zero
+                    : AppDurations.fast,
+                child: Center(
+                  key: ValueKey<TransactionType>(type),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      '$currencySymbol$expression',
+                      textAlign: TextAlign.center,
+                      style: AppTextStyles.displayAmount(
+                        context,
+                        color: typeAccent,
+                      ).copyWith(fontSize: 42),
+                    ),
+                  ),
+                ),
+              ),
             ),
+          const SizedBox(height: AppSpacing.xs),
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: AppSpacing.xs,
+            runSpacing: AppSpacing.xxs,
+            children: <Widget>[
+              if (!useKeyboard)
+                TextButton.icon(
+                  style: TextButton.styleFrom(
+                    visualDensity: VisualDensity.compact,
+                  ),
+                  onPressed: onToggleKeypadExpanded,
+                  icon: Icon(
+                    keypadExpanded
+                        ? Icons.expand_less_rounded
+                        : Icons.dialpad_rounded,
+                    size: AppSpacing.iconSm,
+                  ),
+                  label: Text(keypadExpanded ? 'Hide keypad' : 'Expand keypad'),
+                )
+              else
+                const SizedBox.shrink(),
+              TextButton.icon(
+                style: TextButton.styleFrom(
+                  visualDensity: VisualDensity.compact,
+                ),
+                onPressed: onToggleKeyboard,
+                icon: Icon(
+                  useKeyboard ? Icons.dialpad_rounded : Icons.keyboard_rounded,
+                  size: AppSpacing.iconSm,
+                ),
+                label: Text(useKeyboard ? 'Show keypad' : 'Use keyboard'),
+              ),
+            ],
           ),
         ],
       ),
@@ -914,6 +1064,54 @@ class _AccountSelector extends StatelessWidget {
   }
 }
 
+class _DateSelectorRow extends StatelessWidget {
+  const _DateSelectorRow({
+    required this.dateUtc,
+    required this.onPickDate,
+    required this.onSelectQuickDate,
+  });
+
+  final DateTime dateUtc;
+  final VoidCallback onPickDate;
+  final ValueChanged<DateTime> onSelectQuickDate;
+
+  @override
+  Widget build(BuildContext context) {
+    final now = AppDateUtils.nowUtc();
+    final today = DateTime.utc(now.year, now.month, now.day);
+    final yesterday = today.subtract(const Duration(days: 1));
+    final selectedDay = DateTime.utc(dateUtc.year, dateUtc.month, dateUtc.day);
+    final isToday = selectedDay == today;
+    final isYesterday = selectedDay == yesterday;
+
+    return Wrap(
+      spacing: AppSpacing.xs,
+      runSpacing: AppSpacing.xs,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: <Widget>[
+        ActionChip(
+          avatar: const Icon(
+            Icons.calendar_today_rounded,
+            size: AppSpacing.iconSm,
+          ),
+          label: Text(AppDateUtils.formatShortDate(dateUtc)),
+          onPressed: onPickDate,
+        ),
+        ChoiceChip(
+          label: const Text('Today'),
+          selected: isToday,
+          onSelected: (_) => onSelectQuickDate(today),
+        ),
+        ChoiceChip(
+          label: const Text('Yesterday'),
+          selected: isYesterday,
+          onSelected: (_) => onSelectQuickDate(yesterday),
+        ),
+      ],
+    );
+  }
+}
+
 class _KeypadGrid extends StatelessWidget {
   const _KeypadGrid({required this.onKeyTap, required this.onClearAll});
 
@@ -965,7 +1163,9 @@ class _KeypadGrid extends StatelessWidget {
                             key,
                             style: Theme.of(context).textTheme.titleMedium
                                 ?.copyWith(
-                                  color: scheme.onSurface,
+                                  color: isOperator
+                                      ? scheme.primary
+                                      : scheme.onSurface,
                                   fontWeight: FontWeight.w600,
                                 ),
                           ),
@@ -979,85 +1179,6 @@ class _KeypadGrid extends StatelessWidget {
           ),
         );
       }).toList(),
-    );
-  }
-}
-
-class _CustomTagsSelector extends StatelessWidget {
-  const _CustomTagsSelector({
-    required this.selectedTagUids,
-    required this.onToggleTag,
-    required this.onCreateTag,
-  });
-
-  final List<String> selectedTagUids;
-  final ValueChanged<String> onToggleTag;
-  final VoidCallback onCreateTag;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        Text(
-          'Tags',
-          style: textTheme.labelMedium?.copyWith(
-            color: scheme.onSurfaceVariant,
-          ),
-        ),
-        const SizedBox(height: AppSpacing.xs),
-        BlocBuilder<TagsCubit, TagsState>(
-          builder: (BuildContext context, TagsState state) {
-            final tags = switch (state) {
-              TagsSuccess(:final tags) => tags,
-              _ => const <Tag>[],
-            };
-            return SizedBox(
-              height: AppDimens.chipHeight,
-              child: ListView(
-                scrollDirection: Axis.horizontal,
-                children: <Widget>[
-                  ...tags.map((Tag tag) {
-                    final isSelected = selectedTagUids.contains(tag.uid);
-                    final tagColor = Color(tag.colorValue);
-                    return Padding(
-                      padding: const EdgeInsets.only(right: AppSpacing.xs),
-                      child: FilterChip(
-                        avatar: Container(
-                          width: 10,
-                          height: 10,
-                          decoration: BoxDecoration(
-                            color: tagColor,
-                            shape: BoxShape.circle,
-                          ),
-                        ),
-                        label: Text(tag.name),
-                        selected: isSelected,
-                        onSelected: (_) => onToggleTag(tag.uid),
-                      ),
-                    );
-                  }),
-                  ActionChip(
-                    avatar: Icon(
-                      Icons.add_rounded,
-                      size: AppDimens.iconSm,
-                      color: scheme.primary,
-                    ),
-                    label: Text(
-                      'New tag',
-                      style: TextStyle(color: scheme.primary),
-                    ),
-                    onPressed: onCreateTag,
-                  ),
-                ],
-              ),
-            );
-          },
-        ),
-      ],
     );
   }
 }

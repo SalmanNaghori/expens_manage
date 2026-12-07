@@ -43,7 +43,6 @@ class TransactionEntry extends SyncEntity {
     this.dedupeHash,
     this.importBatchUid,
     this.transferPairUid,
-    this.tagUids = const <String>[],
     this.placeUid,
     this.personUid,
   });
@@ -84,9 +83,6 @@ class TransactionEntry extends SyncEntity {
   /// Paired transfer transaction `uid` when [type] is [TransactionType.transfer].
   final String? transferPairUid;
 
-  /// Optional attached tag `uid`s.
-  final List<String> tagUids;
-
   /// Optional `Place.uid`.
   final String? placeUid;
 
@@ -107,7 +103,6 @@ class TransactionEntry extends SyncEntity {
     String? dedupeHash,
     String? importBatchUid,
     String? transferPairUid,
-    List<String>? tagUids,
     String? placeUid,
     String? personUid,
     DateTime? updatedAt,
@@ -138,7 +133,6 @@ class TransactionEntry extends SyncEntity {
       dedupeHash: dedupeHash ?? this.dedupeHash,
       importBatchUid: importBatchUid ?? this.importBatchUid,
       transferPairUid: transferPairUid ?? this.transferPairUid,
-      tagUids: tagUids ?? this.tagUids,
       placeUid: placeUid ?? this.placeUid,
       personUid: personUid ?? this.personUid,
     );
@@ -168,7 +162,6 @@ class TransactionEntry extends SyncEntity {
     'dedupeHash': dedupeHash,
     'importBatchUid': importBatchUid,
     'transferPairUid': transferPairUid,
-    'tagUids': tagUids,
     'placeUid': placeUid,
     'personUid': personUid,
   };
@@ -195,7 +188,6 @@ class TransactionEntry extends SyncEntity {
     dedupeHash,
     importBatchUid,
     transferPairUid,
-    tagUids,
     placeUid,
     personUid,
   ];

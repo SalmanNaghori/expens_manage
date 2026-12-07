@@ -123,7 +123,6 @@ class TransactionsCubit extends Cubit<TransactionsState> {
     String payee = '',
     String note = '',
     required DateTime dateUtc,
-    List<String> tagUids = const <String>[],
   }) async {
     try {
       final saved = await _saveTransaction(
@@ -136,7 +135,6 @@ class TransactionsCubit extends Cubit<TransactionsState> {
         payee: payee,
         note: note,
         dateUtc: dateUtc,
-        tagUids: tagUids,
       );
       _talker.info(
         'Saved transaction uid=${saved.uid} type=${saved.type.name}',

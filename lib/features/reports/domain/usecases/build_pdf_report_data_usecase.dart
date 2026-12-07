@@ -11,8 +11,6 @@ import 'package:expens_manage/features/loans/domain/usecases/loan_usecases.dart'
 import 'package:expens_manage/features/reports/domain/entities/pdf_report_config.dart';
 import 'package:expens_manage/features/reports/domain/usecases/reports_calculator.dart';
 import 'package:expens_manage/features/settings/presentation/controller/currency_cubit.dart';
-import 'package:expens_manage/features/tags/domain/entities/tag.dart';
-import 'package:expens_manage/features/tags/domain/repositories/tag_repository.dart';
 import 'package:expens_manage/features/transactions/domain/entities/transaction_entry.dart';
 import 'package:expens_manage/features/transactions/domain/repositories/transaction_repository.dart';
 
@@ -24,14 +22,12 @@ class BuildPdfReportDataUseCase {
     required TransactionRepository transactionRepository,
     required GetAccountsWithBalancesUseCase getAccountsWithBalances,
     required CategoryRepository categoryRepository,
-    required TagRepository tagRepository,
     required BudgetRepository budgetRepository,
     required GetLoansWithSummaryUseCase getLoansWithSummary,
     required CurrencyCubit currencyCubit,
   }) : _transactionRepository = transactionRepository,
        _getAccountsWithBalances = getAccountsWithBalances,
        _categoryRepository = categoryRepository,
-       _tagRepository = tagRepository,
        _budgetRepository = budgetRepository,
        _getLoansWithSummary = getLoansWithSummary,
        _currencyCubit = currencyCubit;
@@ -39,7 +35,6 @@ class BuildPdfReportDataUseCase {
   final TransactionRepository _transactionRepository;
   final GetAccountsWithBalancesUseCase _getAccountsWithBalances;
   final CategoryRepository _categoryRepository;
-  final TagRepository _tagRepository;
   final BudgetRepository _budgetRepository;
   final GetLoansWithSummaryUseCase _getLoansWithSummary;
   final CurrencyCubit _currencyCubit;
@@ -51,7 +46,6 @@ class BuildPdfReportDataUseCase {
         .toList();
     final accountsWithBalances = await _getAccountsWithBalances();
     final categories = await _categoryRepository.getAll();
-    final tags = await _tagRepository.getAll();
     final budgets = await _budgetRepository.getAll();
     final loans = await _getLoansWithSummary();
 
@@ -65,7 +59,6 @@ class BuildPdfReportDataUseCase {
     final categoriesByUid = <String, Category>{
       for (final c in categories) c.uid: c,
     };
-    final tagsByUid = <String, Tag>{for (final t in tags) t.uid: t};
 
     final startUtc = AppDateUtils.startOfDayUtc(config.startDateUtc);
     final endUtc = AppDateUtils.endOfDayUtc(config.endDateUtc);
@@ -107,10 +100,6 @@ class BuildPdfReportDataUseCase {
       }
       if (config.categoryUids.isNotEmpty &&
           !config.categoryUids.contains(tx.categoryUid)) {
-        return false;
-      }
-      if (config.tagUids.isNotEmpty &&
-          !tx.tagUids.any(config.tagUids.contains)) {
         return false;
       }
       return true;
@@ -283,7 +272,6 @@ class BuildPdfReportDataUseCase {
       transactions: filtered,
       accountsByUid: accountsByUid,
       categoriesByUid: categoriesByUid,
-      tagsByUid: tagsByUid,
     );
   }
 }

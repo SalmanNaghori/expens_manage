@@ -12,8 +12,6 @@ import 'package:expens_manage/features/goals/domain/usecases/goal_usecases.dart'
 import 'package:expens_manage/features/loans/domain/entities/loan_payment.dart';
 import 'package:expens_manage/features/loans/domain/usecases/loan_usecases.dart';
 import 'package:expens_manage/features/settings/presentation/controller/currency_cubit.dart';
-import 'package:expens_manage/features/tags/domain/entities/tag.dart';
-import 'package:expens_manage/features/tags/domain/repositories/tag_repository.dart';
 import 'package:expens_manage/features/transactions/domain/entities/transaction_entry.dart';
 import 'package:expens_manage/features/transactions/domain/repositories/transaction_repository.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -31,7 +29,6 @@ class DashboardCubit extends Cubit<DashboardState> {
     required GetBudgetsWithProgressUseCase getBudgetsWithProgress,
     required GetLoansWithSummaryUseCase getLoansWithSummary,
     GetGoalsWithProgressUseCase? getGoalsWithProgress,
-    TagRepository? tagRepository,
     DataRefreshNotifier? refreshNotifier,
     required CurrencyCubit currencyCubit,
     required SharedPreferences preferences,
@@ -42,7 +39,6 @@ class DashboardCubit extends Cubit<DashboardState> {
        _getBudgetsWithProgress = getBudgetsWithProgress,
        _getLoansWithSummary = getLoansWithSummary,
        _getGoalsWithProgress = getGoalsWithProgress,
-       _tagRepository = tagRepository,
        _currencyCubit = currencyCubit,
        _preferences = preferences,
        _talker = talker,
@@ -62,7 +58,6 @@ class DashboardCubit extends Cubit<DashboardState> {
   final GetBudgetsWithProgressUseCase _getBudgetsWithProgress;
   final GetLoansWithSummaryUseCase _getLoansWithSummary;
   final GetGoalsWithProgressUseCase? _getGoalsWithProgress;
-  final TagRepository? _tagRepository;
   final CurrencyCubit _currencyCubit;
   final SharedPreferences _preferences;
   final Talker _talker;
@@ -114,9 +109,6 @@ class DashboardCubit extends Cubit<DashboardState> {
       final allGoals = _getGoalsWithProgress == null
           ? const <GoalWithProgress>[]
           : await _getGoalsWithProgress();
-      final tags = _tagRepository == null
-          ? const <Tag>[]
-          : await _tagRepository.getAll();
       if (isClosed || seq != _loadSeq) {
         return;
       }
@@ -252,7 +244,6 @@ class DashboardCubit extends Cubit<DashboardState> {
           recentTransactions: filteredTx.take(5).toList(),
           hideBalances: hideBalances,
           goals: goals,
-          tags: tags,
           activeLoansCount: activeLoansCount,
           totalLoansRemainingMinor: totalLoansRemainingMinor,
           selectedMonthUtc: _selectedMonthUtc,

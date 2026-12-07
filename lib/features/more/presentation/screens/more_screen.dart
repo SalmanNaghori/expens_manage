@@ -37,15 +37,6 @@ class MoreScreen extends StatelessWidget {
           const SizedBox(height: AppSpacing.xs),
           Card(
             child: ListTile(
-              leading: const Icon(Icons.label_outline_rounded),
-              title: const Text('Custom Tags'),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => context.push(AppRoutes.tags),
-            ),
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          Card(
-            child: ListTile(
               leading: const Icon(Icons.handshake_outlined),
               title: const Text(AppStrings.loansTitle),
               trailing: const Icon(Icons.chevron_right),

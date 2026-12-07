@@ -72,15 +72,6 @@ class _DashboardFeatureGridState extends State<DashboardFeatureGrid> {
         onTap: () => context.push(AppRoutes.categories),
       ),
       _FeatureTileData(
-        icon: Icons.label_outline_rounded,
-        accent: appColors.transfer,
-        title: 'Custom Tags',
-        subtitle: state.tags.isEmpty
-            ? 'Organize notes'
-            : '${state.tags.length} tags',
-        onTap: () => context.push(AppRoutes.tags),
-      ),
-      _FeatureTileData(
         icon: Icons.account_balance_wallet_outlined,
         accent: appColors.income,
         title: AppStrings.accountsTitle,

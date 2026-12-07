@@ -68,6 +68,7 @@ class ReportsCubit extends Cubit<ReportsState> {
   late DateTime _startDateUtc = _defaultStart();
   late DateTime _endDateUtc = AppDateUtils.nowUtc();
   String? _accountUid;
+  Set<String> _categoryUids = const <String>{};
 
   static DateTime _defaultStart() {
     final now = AppDateUtils.nowUtc();
@@ -80,6 +81,8 @@ class ReportsCubit extends Cubit<ReportsState> {
     DateTime? endDateUtc,
     String? accountUid,
     bool clearAccount = false,
+    Set<String>? categoryUids,
+    bool clearCategories = false,
   }) async {
     if (startDateUtc != null) {
       _startDateUtc = startDateUtc;
@@ -91,6 +94,11 @@ class ReportsCubit extends Cubit<ReportsState> {
       _accountUid = null;
     } else if (accountUid != null) {
       _accountUid = accountUid;
+    }
+    if (clearCategories) {
+      _categoryUids = const <String>{};
+    } else if (categoryUids != null) {
+      _categoryUids = Set<String>.unmodifiable(categoryUids);
     }
 
     emit(const ReportsLoading());
@@ -114,6 +122,7 @@ class ReportsCubit extends Cubit<ReportsState> {
         startDateUtc: _startDateUtc,
         endDateUtc: _endDateUtc,
         accountUid: _accountUid,
+        categoryUids: _categoryUids,
         targetCurrency: currencyState.defaultCurrency,
         exchangeRates: currencyState.exchangeRates,
       );
@@ -130,6 +139,7 @@ class ReportsCubit extends Cubit<ReportsState> {
         startDateUtc: prevStart,
         endDateUtc: prevEnd,
         accountUid: _accountUid,
+        categoryUids: _categoryUids,
         targetCurrency: currencyState.defaultCurrency,
         exchangeRates: currencyState.exchangeRates,
       );
@@ -146,6 +156,7 @@ class ReportsCubit extends Cubit<ReportsState> {
           startDateUtc: _startDateUtc,
           endDateUtc: _endDateUtc,
           selectedAccountUid: _accountUid,
+          selectedCategoryUids: _categoryUids,
         ),
       );
     } on AppException catch (error, stack) {

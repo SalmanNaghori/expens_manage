@@ -160,6 +160,7 @@ abstract final class ReportsCalculator {
     required DateTime startDateUtc,
     required DateTime endDateUtc,
     String? accountUid,
+    Set<String> categoryUids = const <String>{},
     String targetCurrency = 'USD',
     Map<String, ExchangeRateEntry> exchangeRates =
         const <String, ExchangeRateEntry>{},
@@ -177,6 +178,9 @@ abstract final class ReportsCalculator {
         return false;
       }
       if (accountUid != null && tx.accountUid != accountUid) {
+        return false;
+      }
+      if (categoryUids.isNotEmpty && !categoryUids.contains(tx.categoryUid)) {
         return false;
       }
       return !tx.dateUtc.isBefore(start) && !tx.dateUtc.isAfter(end);

@@ -78,12 +78,7 @@ import 'package:expens_manage/features/settings/presentation/controller/settings
 import 'package:expens_manage/features/sync/data/models/sync_queue_item_ob.dart';
 import 'package:expens_manage/features/sync/data/repositories/objectbox_outbox_repository.dart';
 import 'package:expens_manage/features/sync/domain/repositories/outbox_repository.dart';
-import 'package:expens_manage/features/tags/data/data_sources/tag_local_data_source.dart';
-import 'package:expens_manage/features/tags/data/repositories/tag_repository_impl.dart';
-import 'package:expens_manage/features/tags/domain/repositories/tag_repository.dart';
-import 'package:expens_manage/features/tags/presentation/controller/tags_cubit.dart';
 import 'package:expens_manage/features/transactions/data/data_sources/transaction_local_data_source.dart';
-import 'package:expens_manage/features/transactions/data/models/tag_ob.dart';
 import 'package:expens_manage/features/transactions/data/models/transaction_ob.dart';
 import 'package:expens_manage/features/transactions/data/repositories/transaction_repository_impl.dart';
 import 'package:expens_manage/features/transactions/domain/repositories/transaction_repository.dart';
@@ -156,9 +151,6 @@ Future<void> configureDependencies({Talker? talker}) async {
     () => ObjectBoxGoalContributionLocalDataSource(
       store.box<GoalContributionOb>(),
     ),
-  );
-  sl.registerLazySingleton<TagLocalDataSource>(
-    () => ObjectBoxTagLocalDataSource(store.box<TagOb>()),
   );
   sl.registerLazySingleton<ImportExportLocalDataSource>(
     () => ObjectBoxImportExportLocalDataSource(
@@ -233,14 +225,6 @@ Future<void> configureDependencies({Talker? talker}) async {
   sl.registerLazySingleton<GoalContributionRepository>(
     () => GoalContributionRepositoryImpl(
       localDataSource: sl<GoalContributionLocalDataSource>(),
-      profileScope: sl<ProfileScope>(),
-      outboxRepository: sl<OutboxRepository>(),
-      deviceIdProvider: sl<DeviceIdProvider>(),
-    ),
-  );
-  sl.registerLazySingleton<TagRepository>(
-    () => TagRepositoryImpl(
-      localDataSource: sl<TagLocalDataSource>(),
       profileScope: sl<ProfileScope>(),
       outboxRepository: sl<OutboxRepository>(),
       deviceIdProvider: sl<DeviceIdProvider>(),
@@ -527,14 +511,6 @@ Future<void> configureDependencies({Talker? talker}) async {
       talker: sl<Talker>(),
     ),
   );
-  sl.registerFactory<TagsCubit>(
-    () => TagsCubit(
-      tagRepository: sl<TagRepository>(),
-      transactionRepository: sl<TransactionRepository>(),
-      deviceIdProvider: sl<DeviceIdProvider>(),
-      talker: sl<Talker>(),
-    ),
-  );
   sl.registerFactory<BudgetsCubit>(
     () => BudgetsCubit(
       getBudgetsWithProgress: sl<GetBudgetsWithProgressUseCase>(),
@@ -552,7 +528,6 @@ Future<void> configureDependencies({Talker? talker}) async {
       transactionRepository: sl<TransactionRepository>(),
       getAccountsWithBalances: sl<GetAccountsWithBalancesUseCase>(),
       categoryRepository: sl<CategoryRepository>(),
-      tagRepository: sl<TagRepository>(),
       budgetRepository: sl<BudgetRepository>(),
       getLoansWithSummary: sl<GetLoansWithSummaryUseCase>(),
       currencyCubit: sl<CurrencyCubit>(),
@@ -565,7 +540,6 @@ Future<void> configureDependencies({Talker? talker}) async {
       pdfFileService: sl<PdfFileService>(),
       accountRepository: sl<AccountRepository>(),
       categoryRepository: sl<CategoryRepository>(),
-      tagRepository: sl<TagRepository>(),
       activeProfileCubit: sl<ActiveProfileCubit>(),
       talker: sl<Talker>(),
     ),
@@ -591,7 +565,6 @@ Future<void> configureDependencies({Talker? talker}) async {
       getBudgetsWithProgress: sl<GetBudgetsWithProgressUseCase>(),
       getLoansWithSummary: sl<GetLoansWithSummaryUseCase>(),
       getGoalsWithProgress: sl<GetGoalsWithProgressUseCase>(),
-      tagRepository: sl<TagRepository>(),
       refreshNotifier: sl<DataRefreshNotifier>(),
       preferences: sl<SharedPreferences>(),
       currencyCubit: sl<CurrencyCubit>(),

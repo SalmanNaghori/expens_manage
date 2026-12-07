@@ -5,7 +5,6 @@ import 'package:expens_manage/features/categories/domain/entities/category.dart'
 import 'package:expens_manage/features/goals/domain/usecases/goal_usecases.dart';
 import 'package:expens_manage/features/loans/domain/entities/loan.dart';
 import 'package:expens_manage/features/loans/domain/entities/loan_payment.dart';
-import 'package:expens_manage/features/tags/domain/entities/tag.dart';
 import 'package:expens_manage/features/transactions/domain/entities/transaction_entry.dart';
 
 /// Upcoming unpaid EMI paired with its parent loan name.
@@ -52,7 +51,6 @@ final class DashboardSuccess extends DashboardState {
     required this.recentTransactions,
     required this.hideBalances,
     this.goals = const <GoalWithProgress>[],
-    this.tags = const <Tag>[],
     this.activeLoansCount = 0,
     this.totalLoansRemainingMinor = 0,
     this.selectedMonthUtc,
@@ -71,7 +69,6 @@ final class DashboardSuccess extends DashboardState {
   final List<TransactionEntry> recentTransactions;
   final bool hideBalances;
   final List<GoalWithProgress> goals;
-  final List<Tag> tags;
   final int activeLoansCount;
   final int totalLoansRemainingMinor;
   final DateTime? selectedMonthUtc;
@@ -91,7 +88,6 @@ final class DashboardSuccess extends DashboardState {
       recentTransactions: recentTransactions,
       hideBalances: hideBalances ?? this.hideBalances,
       goals: goals,
-      tags: tags,
       activeLoansCount: activeLoansCount,
       totalLoansRemainingMinor: totalLoansRemainingMinor,
       selectedMonthUtc: selectedMonthUtc,
@@ -113,7 +109,6 @@ final class DashboardSuccess extends DashboardState {
     recentTransactions,
     hideBalances,
     goals,
-    tags,
     activeLoansCount,
     totalLoansRemainingMinor,
     selectedMonthUtc,

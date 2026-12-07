@@ -1,11 +1,10 @@
-import 'package:expens_manage/core/l10n/app_strings.dart';
 import 'package:expens_manage/core/theme/app_colors.dart';
 import 'package:expens_manage/core/theme/app_durations.dart';
 import 'package:expens_manage/core/theme/app_spacing.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Descriptor for a navigation slot in [AppBottomBar].
+/// Navigation item definition for [AppBottomBar].
 class AppBottomBarItem {
   /// Creates an [AppBottomBarItem].
   const AppBottomBarItem({
@@ -14,7 +13,7 @@ class AppBottomBarItem {
     required this.selectedIcon,
   });
 
-  /// Short tab label shown when selected.
+  /// Short tab label.
   final String label;
 
   /// Idle outlined icon.
@@ -24,8 +23,7 @@ class AppBottomBarItem {
   final IconData selectedIcon;
 }
 
-/// Floating pill bottom navigation bar evenly distributing Home, Activity,
-/// Reports, and Plan.
+/// Minimal, clean 4-tab bottom navigation bar for Home, Accounts, Reports, and Search.
 class AppBottomBar extends StatelessWidget {
   /// Creates an [AppBottomBar].
   const AppBottomBar({
@@ -36,38 +34,36 @@ class AppBottomBar extends StatelessWidget {
     this.isAddOpen = false,
   });
 
-  /// Currently active branch index (`0..3`: Home, Activity, Reports, Plan).
+  /// Currently active branch index (`0..3`: Home, Accounts, Reports, Search).
   final int selectedIndex;
 
-  /// Called when one of the 4 navigation tabs is tapped.
+  /// Called when a navigation tab is tapped.
   final ValueChanged<int> onSelectTab;
 
-  /// Deprecated: Add action is now an independent bottom-right Hero FAB.
+  /// Optional parameters retained for backwards compatibility.
   final VoidCallback? onCenterAddTap;
-
-  /// Deprecated: kept optional for test compatibility.
   final bool isAddOpen;
 
   static const List<AppBottomBarItem> _items = <AppBottomBarItem>[
     AppBottomBarItem(
-      label: AppStrings.tabHome,
+      label: 'Home',
       icon: Icons.home_outlined,
       selectedIcon: Icons.home_rounded,
     ),
     AppBottomBarItem(
-      label: AppStrings.tabActivity,
-      icon: Icons.receipt_long_outlined,
-      selectedIcon: Icons.receipt_long_rounded,
+      label: 'Accounts',
+      icon: Icons.account_balance_wallet_outlined,
+      selectedIcon: Icons.account_balance_wallet_rounded,
     ),
     AppBottomBarItem(
-      label: AppStrings.tabReports,
+      label: 'Reports',
       icon: Icons.insights_outlined,
       selectedIcon: Icons.insights_rounded,
     ),
     AppBottomBarItem(
-      label: AppStrings.tabPlan,
-      icon: Icons.account_balance_wallet_outlined,
-      selectedIcon: Icons.account_balance_wallet_rounded,
+      label: 'Search',
+      icon: Icons.search_outlined,
+      selectedIcon: Icons.search_rounded,
     ),
   ];
 
@@ -82,11 +78,11 @@ class AppBottomBar extends StatelessWidget {
         AppSpacing.md,
         0,
         AppSpacing.md,
-        AppSpacing.ms + bottomInset,
+        AppSpacing.sm + bottomInset,
       ),
       child: Container(
         height: AppSpacing.bottomBarHeight,
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
         decoration: BoxDecoration(
           color: scheme.surfaceContainerLow,
           borderRadius: BorderRadius.circular(AppSpacing.radiusSheet),
@@ -100,6 +96,7 @@ class AppBottomBar extends StatelessWidget {
           ],
         ),
         child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: List<Widget>.generate(_items.length, (int index) {
             return _NavSlot(
               item: _items[index],
@@ -137,8 +134,11 @@ class _NavSlot extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final duration = disableAnimations ? AppDurations.zero : AppDurations.fast;
 
+    final activeBg = scheme.primaryContainer;
+    final activeFg = scheme.onPrimaryContainer;
+    final inactiveFg = scheme.onSurfaceVariant;
+
     return Expanded(
-      flex: selected ? 2 : 1,
       child: Semantics(
         selected: selected,
         button: true,
@@ -152,56 +152,37 @@ class _NavSlot extends StatelessWidget {
               child: AnimatedContainer(
                 duration: duration,
                 curve: AppCurves.emphasized,
-                padding: EdgeInsets.symmetric(
-                  horizontal: selected ? AppSpacing.ms : AppSpacing.sm,
-                  vertical: AppSpacing.sm,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.xs,
+                  vertical: AppSpacing.xs,
                 ),
                 decoration: BoxDecoration(
-                  color: selected ? scheme.primaryContainer : null,
+                  color: selected ? activeBg : null,
                   borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
                 ),
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: <Widget>[
-                      AnimatedScale(
-                        scale: selected ? 1.08 : 1.0,
-                        duration: duration,
-                        curve: AppCurves.spring,
-                        child: Icon(
-                          selected ? item.selectedIcon : item.icon,
-                          size: AppSpacing.iconMd,
-                          color: selected
-                              ? scheme.onPrimaryContainer
-                              : scheme.onSurfaceVariant,
-                        ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: <Widget>[
+                    Icon(
+                      selected ? item.selectedIcon : item.icon,
+                      size: AppSpacing.iconMd,
+                      color: selected ? activeFg : inactiveFg,
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      item.label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                        color: selected ? activeFg : inactiveFg,
+                        fontWeight: selected
+                            ? FontWeight.w700
+                            : FontWeight.w500,
+                        fontSize: 11,
                       ),
-                      AnimatedSize(
-                        duration: duration,
-                        curve: AppCurves.emphasized,
-                        alignment: Alignment.centerLeft,
-                        child: selected
-                            ? Padding(
-                                padding: const EdgeInsets.only(
-                                  left: AppSpacing.xxs,
-                                ),
-                                child: Text(
-                                  item.label,
-                                  maxLines: 1,
-                                  softWrap: false,
-                                  overflow: TextOverflow.visible,
-                                  style: Theme.of(context).textTheme.bodySmall
-                                      ?.copyWith(
-                                        color: scheme.onPrimaryContainer,
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                ),
-                              )
-                            : const SizedBox.shrink(),
-                      ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
             ),

@@ -5,6 +5,7 @@ import 'package:expens_manage/core/utils/currency_formatter.dart';
 import 'package:expens_manage/features/accounts/domain/usecases/get_accounts_with_balances_usecase.dart';
 import 'package:expens_manage/features/accounts/presentation/controller/accounts_cubit.dart';
 import 'package:expens_manage/features/accounts/presentation/controller/accounts_state.dart';
+import 'package:expens_manage/features/accounts/presentation/screens/account_detail_screen.dart';
 import 'package:expens_manage/features/accounts/presentation/widgets/account_form_sheet.dart';
 import 'package:expens_manage/features/trash/data/services/trash_service.dart';
 import 'package:expens_manage/shared/widgets/app_scaffold.dart';
@@ -226,7 +227,20 @@ class _AccountTile extends StatelessWidget {
               ),
             ],
           ),
-          onTap: () => AccountFormSheet.show(context, existing: account),
+          onTap: () async {
+            await Navigator.of(context).push<void>(
+              MaterialPageRoute<void>(
+                builder: (BuildContext ctx) =>
+                    BlocProvider<AccountsCubit>.value(
+                      value: context.read<AccountsCubit>(),
+                      child: AccountDetailScreen(accountUid: account.uid),
+                    ),
+              ),
+            );
+            if (context.mounted) {
+              await context.read<AccountsCubit>().load();
+            }
+          },
         ),
       ),
     );

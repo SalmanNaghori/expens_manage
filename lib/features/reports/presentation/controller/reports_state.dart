@@ -30,6 +30,7 @@ final class ReportsSuccess extends ReportsState {
     required this.startDateUtc,
     required this.endDateUtc,
     this.selectedAccountUid,
+    this.selectedCategoryUids = const <String>{},
     this.previousSnapshot,
   });
 
@@ -39,6 +40,7 @@ final class ReportsSuccess extends ReportsState {
   final DateTime startDateUtc;
   final DateTime endDateUtc;
   final String? selectedAccountUid;
+  final Set<String> selectedCategoryUids;
   final ReportSnapshot? previousSnapshot;
 
   @override
@@ -49,6 +51,7 @@ final class ReportsSuccess extends ReportsState {
     startDateUtc,
     endDateUtc,
     selectedAccountUid,
+    selectedCategoryUids,
     previousSnapshot,
   ];
 }

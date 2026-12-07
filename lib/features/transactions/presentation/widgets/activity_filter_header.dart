@@ -1,12 +1,14 @@
+import 'dart:async';
+
 import 'package:expens_manage/core/l10n/app_strings.dart';
 import 'package:expens_manage/core/theme/app_dimens.dart';
 import 'package:expens_manage/core/theme/app_spacing.dart';
 import 'package:expens_manage/core/utils/date_utils.dart';
 import 'package:expens_manage/features/accounts/domain/entities/account.dart';
-import 'package:expens_manage/features/categories/domain/entities/category.dart';
 import 'package:expens_manage/features/transactions/domain/entities/transaction_entry.dart';
 import 'package:expens_manage/features/transactions/presentation/controller/transactions_cubit.dart';
 import 'package:expens_manage/features/transactions/presentation/controller/transactions_state.dart';
+import 'package:expens_manage/shared/widgets/category_filter_sheet.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
@@ -42,14 +44,21 @@ class ActivityFilterHeader extends StatelessWidget {
       }
     }
 
+    final selectedCategoryUids = <String>{
+      ...filter.categoryUids,
+      if (filter.categoryUid != null) filter.categoryUid!,
+    };
     String categoryLabel = 'Category';
-    if (filter.categoryUid != null) {
+    if (selectedCategoryUids.length == 1) {
+      final onlyUid = selectedCategoryUids.first;
       for (final c in state.categories) {
-        if (c.uid == filter.categoryUid) {
+        if (c.uid == onlyUid) {
           categoryLabel = c.name;
           break;
         }
       }
+    } else if (selectedCategoryUids.length > 1) {
+      categoryLabel = '${selectedCategoryUids.length} categories';
     }
 
     return Padding(
@@ -169,43 +178,34 @@ class ActivityFilterHeader extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: AppSpacing.xs),
-                PopupMenuButton<String?>(
-                  tooltip: 'Filter by category',
-                  onSelected: (String? uid) {
-                    HapticFeedback.selectionClick();
-                    cubit.updateFilter(
-                      filter.copyWith(
-                        categoryUid: uid,
-                        clearCategory: uid == null,
-                      ),
-                    );
-                  },
-                  itemBuilder: (BuildContext ctx) => <PopupMenuEntry<String?>>[
-                    const PopupMenuItem<String?>(
-                      value: null,
-                      child: Text('All categories'),
-                    ),
-                    ...state.categories.map(
-                      (Category c) => PopupMenuItem<String?>(
-                        value: c.uid,
-                        child: Text(c.name),
-                      ),
-                    ),
-                  ],
-                  child: IgnorePointer(
-                    child: FilterChip(
-                      avatar: Icon(
-                        Icons.category_outlined,
-                        size: AppDimens.iconSm,
-                        color: filter.categoryUid != null
-                            ? scheme.onPrimaryContainer
-                            : scheme.onSurfaceVariant,
-                      ),
-                      label: Text(categoryLabel),
-                      selected: filter.categoryUid != null,
-                      onSelected: (_) {},
-                    ),
+                FilterChip(
+                  avatar: Icon(
+                    Icons.category_outlined,
+                    size: AppDimens.iconSm,
+                    color: selectedCategoryUids.isNotEmpty
+                        ? scheme.onPrimaryContainer
+                        : scheme.onSurfaceVariant,
                   ),
+                  label: Text(categoryLabel),
+                  selected: selectedCategoryUids.isNotEmpty,
+                  onSelected: (_) async {
+                    unawaited(HapticFeedback.selectionClick());
+                    final result = await CategoryFilterSheet.show(
+                      context,
+                      categories: state.categories,
+                      selectedCategoryUids: selectedCategoryUids,
+                    );
+                    if (result != null) {
+                      unawaited(
+                        cubit.updateFilter(
+                          filter.copyWith(
+                            categoryUids: result,
+                            clearCategory: true,
+                          ),
+                        ),
+                      );
+                    }
+                  },
                 ),
                 const SizedBox(width: AppSpacing.xs),
                 ActionChip(
@@ -221,22 +221,6 @@ class ActivityFilterHeader extends StatelessWidget {
                   ),
                   onPressed: onPickDateRange,
                 ),
-                if (filter.tagUid != null) ...<Widget>[
-                  const SizedBox(width: AppSpacing.xs),
-                  FilterChip(
-                    avatar: Icon(
-                      Icons.label_outline_rounded,
-                      size: AppDimens.iconSm,
-                      color: scheme.onPrimaryContainer,
-                    ),
-                    label: const Text('Tag active'),
-                    selected: true,
-                    onSelected: (_) {
-                      HapticFeedback.selectionClick();
-                      cubit.updateFilter(filter.copyWith(clearTag: true));
-                    },
-                  ),
-                ],
                 if (filter.hasActiveFilters) ...<Widget>[
                   const SizedBox(width: AppSpacing.xs),
                   ActionChip(

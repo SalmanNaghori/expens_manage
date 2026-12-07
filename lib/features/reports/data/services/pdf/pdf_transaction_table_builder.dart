@@ -6,9 +6,9 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
 /// Builds multi-page transaction tables with repeating headers, alternating row
-/// shading, semantic type/amount styling, and custom tag labels.
+/// shading, and semantic type/amount styling.
 abstract final class PdfTransactionTableBuilder {
-  /// Builds a paginated 7-column transaction table for [transactions].
+  /// Builds a paginated 6-column transaction table for [transactions].
   ///
   /// Returns a list of widgets so [pw.Table] sits directly inside
   /// [pw.MultiPage.build] and can split cleanly across pages.
@@ -43,7 +43,6 @@ abstract final class PdfTransactionTableBuilder {
           'Description',
           'Category',
           'Account',
-          'Tags',
           'Type',
           'Amount',
         ].map(_headerCell).toList(),
@@ -61,10 +60,6 @@ abstract final class PdfTransactionTableBuilder {
         final description = tx.payee.isNotEmpty
             ? (tx.note.isNotEmpty ? '${tx.payee} (${tx.note})' : tx.payee)
             : (tx.note.isNotEmpty ? tx.note : categoryName);
-        final tagNames = tx.tagUids
-            .map((String uid) => data.tagsByUid[uid]?.name)
-            .whereType<String>()
-            .join(', ');
 
         final (typeLabel, amountColor, signedAmount) = switch (tx.type) {
           TransactionType.income => (
@@ -97,7 +92,6 @@ abstract final class PdfTransactionTableBuilder {
             _cell(description),
             _cell(categoryName),
             _cell(account?.name ?? '-'),
-            _cell(tagNames.isEmpty ? '-' : tagNames),
             _cell(typeLabel, color: amountColor, bold: true),
             _cell(
               signedAmount,
@@ -120,11 +114,10 @@ abstract final class PdfTransactionTableBuilder {
         columnWidths: const <int, pw.TableColumnWidth>{
           0: pw.FixedColumnWidth(58),
           1: pw.FlexColumnWidth(2.2),
-          2: pw.FlexColumnWidth(1.2),
-          3: pw.FlexColumnWidth(1.1),
-          4: pw.FlexColumnWidth(1.0),
-          5: pw.FixedColumnWidth(48),
-          6: pw.FixedColumnWidth(72),
+          2: pw.FlexColumnWidth(1.3),
+          3: pw.FlexColumnWidth(1.2),
+          4: pw.FixedColumnWidth(50),
+          5: pw.FixedColumnWidth(72),
         },
         children: rows,
       ),

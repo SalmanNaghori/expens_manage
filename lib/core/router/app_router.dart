@@ -34,11 +34,9 @@ import 'package:expens_manage/features/reports/presentation/screens/reports_scre
 import 'package:expens_manage/features/settings/presentation/controller/settings_cubit.dart';
 import 'package:expens_manage/features/settings/presentation/screens/exchange_rates_screen.dart';
 import 'package:expens_manage/features/settings/presentation/screens/settings_screen.dart';
-import 'package:expens_manage/features/tags/presentation/controller/tags_cubit.dart';
-import 'package:expens_manage/features/tags/presentation/screens/tags_screen.dart';
 import 'package:expens_manage/features/transactions/presentation/controller/transactions_cubit.dart';
 import 'package:expens_manage/features/transactions/presentation/screens/add_transaction_screen.dart';
-import 'package:expens_manage/features/transactions/presentation/screens/transactions_screen.dart';
+import 'package:expens_manage/features/transactions/presentation/screens/transaction_search_screen.dart';
 import 'package:expens_manage/features/trash/presentation/controller/trash_cubit.dart';
 import 'package:expens_manage/features/trash/presentation/screens/trash_screen.dart';
 import 'package:expens_manage/shared/widgets/app_bottom_bar.dart';
@@ -52,18 +50,18 @@ import 'package:talker_flutter/talker_flutter.dart';
 abstract final class AppRoutes {
   static const String home = '/home';
   static const String onboarding = '/onboarding';
-  static const String transactions = '/transactions';
+  static const String accounts = '/accounts';
   static const String reports = '/reports';
+  static const String search = '/search';
+  static const String transactions = '/search';
   static const String pdfExport = '/reports/pdf-export';
   static const String plan = '/plan';
   static const String budgets = '/budgets';
   static const String more = '/more';
-  static const String accounts = '/more/accounts';
   static const String categories = '/more/categories';
   static const String importExport = '/more/import-export';
   static const String loans = '/more/loans';
   static const String goals = '/more/goals';
-  static const String tags = '/more/tags';
   static const String settings = '/more/settings';
   static const String exchangeRates = '/more/exchange-rates';
   static const String recycleBin = '/more/recycle-bin';
@@ -71,28 +69,18 @@ abstract final class AppRoutes {
   static const String addTransaction = '/add-transaction';
 }
 
-/// Application [GoRouter] configuration with a floating 4-tab + center Add
-/// Material 3 shell.
+/// Application [GoRouter] configuration with a 4-tab shell and bottom-right FAB.
 abstract final class AppRouter {
-  static final GlobalKey<NavigatorState> _rootNavigatorKey =
-      GlobalKey<NavigatorState>(debugLabel: 'root');
+  static final GlobalKey<NavigatorState> _rootNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'root');
 
-  static CustomTransitionPage<void> _sharedAxisPage({
-    required GoRouterState state,
-    required Widget child,
-  }) {
+  static CustomTransitionPage<void> _sharedAxisPage({required GoRouterState state, required Widget child}) {
     return CustomTransitionPage<void>(
       key: state.pageKey,
       transitionDuration: AppDurations.normal,
       reverseTransitionDuration: AppDurations.normal,
       child: child,
       transitionsBuilder:
-          (
-            BuildContext context,
-            Animation<double> animation,
-            Animation<double> secondaryAnimation,
-            Widget pageChild,
-          ) {
+          (BuildContext context, Animation<double> animation, Animation<double> secondaryAnimation, Widget pageChild) {
             if (MediaQuery.disableAnimationsOf(context)) {
               return pageChild;
             }
@@ -110,9 +98,7 @@ abstract final class AppRouter {
   static GoRouter createRouter({bool requireOnboarding = false}) {
     return GoRouter(
       navigatorKey: _rootNavigatorKey,
-      initialLocation: requireOnboarding
-          ? AppRoutes.onboarding
-          : AppRoutes.home,
+      initialLocation: requireOnboarding ? AppRoutes.onboarding : AppRoutes.home,
       redirect: (BuildContext context, GoRouterState state) {
         if (!sl.isRegistered<AppInitializer>()) {
           return null;
@@ -143,46 +129,27 @@ abstract final class AppRouter {
         ),
         StatefulShellRoute(
           navigatorContainerBuilder:
-              (
-                BuildContext context,
-                StatefulNavigationShell navigationShell,
-                List<Widget> children,
-              ) {
-                final disableAnimations = MediaQuery.disableAnimationsOf(
-                  context,
-                );
+              (BuildContext context, StatefulNavigationShell navigationShell, List<Widget> children) {
+                final disableAnimations = MediaQuery.disableAnimationsOf(context);
                 final currentIndex = navigationShell.currentIndex;
                 if (disableAnimations) {
                   return IndexedStack(index: currentIndex, children: children);
                 }
                 return PageTransitionSwitcher(
                   duration: AppDurations.fast,
-                  transitionBuilder:
-                      (
-                        Widget child,
-                        Animation<double> animation,
-                        Animation<double> secondaryAnimation,
-                      ) {
-                        return FadeThroughTransition(
-                          animation: animation,
-                          secondaryAnimation: secondaryAnimation,
-                          child: child,
-                        );
-                      },
-                  child: KeyedSubtree(
-                    key: ValueKey<int>(currentIndex),
-                    child: children[currentIndex],
-                  ),
+                  transitionBuilder: (Widget child, Animation<double> animation, Animation<double> secondaryAnimation) {
+                    return FadeThroughTransition(
+                      animation: animation,
+                      secondaryAnimation: secondaryAnimation,
+                      child: child,
+                    );
+                  },
+                  child: KeyedSubtree(key: ValueKey<int>(currentIndex), child: children[currentIndex]),
                 );
               },
-          builder:
-              (
-                BuildContext context,
-                GoRouterState state,
-                StatefulNavigationShell navigationShell,
-              ) {
-                return _AppShellScaffold(navigationShell: navigationShell);
-              },
+          builder: (BuildContext context, GoRouterState state, StatefulNavigationShell navigationShell) {
+            return _AppShellScaffold(navigationShell: navigationShell);
+          },
           branches: <StatefulShellBranch>[
             StatefulShellBranch(
               routes: <RouteBase>[
@@ -200,11 +167,11 @@ abstract final class AppRouter {
             StatefulShellBranch(
               routes: <RouteBase>[
                 GoRoute(
-                  path: AppRoutes.transactions,
+                  path: AppRoutes.accounts,
                   builder: (BuildContext context, GoRouterState state) {
-                    return BlocProvider<TransactionsCubit>(
-                      create: (_) => sl<TransactionsCubit>()..load(),
-                      child: const TransactionsScreen(),
+                    return BlocProvider<AccountsCubit>(
+                      create: (_) => sl<AccountsCubit>()..load(),
+                      child: const AccountsScreen(),
                     );
                   },
                 ),
@@ -226,14 +193,24 @@ abstract final class AppRouter {
             StatefulShellBranch(
               routes: <RouteBase>[
                 GoRoute(
-                  path: AppRoutes.plan,
+                  path: AppRoutes.search,
                   builder: (BuildContext context, GoRouterState state) {
-                    return const PlanScreen();
+                    return BlocProvider<TransactionsCubit>(
+                      create: (_) => sl<TransactionsCubit>()..load(),
+                      child: const TransactionSearchScreen(),
+                    );
                   },
                 ),
               ],
             ),
           ],
+        ),
+        GoRoute(
+          parentNavigatorKey: _rootNavigatorKey,
+          path: AppRoutes.plan,
+          pageBuilder: (BuildContext context, GoRouterState state) {
+            return _sharedAxisPage(state: state, child: const PlanScreen());
+          },
         ),
         GoRoute(
           parentNavigatorKey: _rootNavigatorKey,
@@ -257,19 +234,6 @@ abstract final class AppRouter {
         ),
         GoRoute(
           parentNavigatorKey: _rootNavigatorKey,
-          path: AppRoutes.accounts,
-          pageBuilder: (BuildContext context, GoRouterState state) {
-            return _sharedAxisPage(
-              state: state,
-              child: BlocProvider<AccountsCubit>(
-                create: (_) => sl<AccountsCubit>()..load(),
-                child: const AccountsScreen(),
-              ),
-            );
-          },
-        ),
-        GoRoute(
-          parentNavigatorKey: _rootNavigatorKey,
           path: AppRoutes.categories,
           pageBuilder: (BuildContext context, GoRouterState state) {
             return _sharedAxisPage(
@@ -277,19 +241,6 @@ abstract final class AppRouter {
               child: BlocProvider<CategoriesCubit>(
                 create: (_) => sl<CategoriesCubit>()..load(),
                 child: const CategoriesScreen(),
-              ),
-            );
-          },
-        ),
-        GoRoute(
-          parentNavigatorKey: _rootNavigatorKey,
-          path: AppRoutes.pdfExport,
-          pageBuilder: (BuildContext context, GoRouterState state) {
-            return _sharedAxisPage(
-              state: state,
-              child: BlocProvider<PdfExportCubit>(
-                create: (_) => sl<PdfExportCubit>()..loadOptions(),
-                child: const PdfReportExportScreen(),
               ),
             );
           },
@@ -313,10 +264,7 @@ abstract final class AppRouter {
           pageBuilder: (BuildContext context, GoRouterState state) {
             return _sharedAxisPage(
               state: state,
-              child: BlocProvider<LoansCubit>(
-                create: (_) => sl<LoansCubit>()..load(),
-                child: const LoansScreen(),
-              ),
+              child: BlocProvider<LoansCubit>(create: (_) => sl<LoansCubit>()..load(), child: const LoansScreen()),
             );
           },
         ),
@@ -326,23 +274,7 @@ abstract final class AppRouter {
           pageBuilder: (BuildContext context, GoRouterState state) {
             return _sharedAxisPage(
               state: state,
-              child: BlocProvider<GoalsCubit>(
-                create: (_) => sl<GoalsCubit>()..load(),
-                child: const GoalsScreen(),
-              ),
-            );
-          },
-        ),
-        GoRoute(
-          parentNavigatorKey: _rootNavigatorKey,
-          path: AppRoutes.tags,
-          pageBuilder: (BuildContext context, GoRouterState state) {
-            return _sharedAxisPage(
-              state: state,
-              child: BlocProvider<TagsCubit>(
-                create: (_) => sl<TagsCubit>()..load(),
-                child: const TagsScreen(),
-              ),
+              child: BlocProvider<GoalsCubit>(create: (_) => sl<GoalsCubit>()..load(), child: const GoalsScreen()),
             );
           },
         ),
@@ -366,10 +298,7 @@ abstract final class AppRouter {
           pageBuilder: (BuildContext context, GoRouterState state) {
             return _sharedAxisPage(
               state: state,
-              child: BlocProvider<SettingsCubit>.value(
-                value: sl<SettingsCubit>(),
-                child: const SettingsScreen(),
-              ),
+              child: BlocProvider<SettingsCubit>.value(value: sl<SettingsCubit>(), child: const SettingsScreen()),
             );
           },
         ),
@@ -377,10 +306,7 @@ abstract final class AppRouter {
           parentNavigatorKey: _rootNavigatorKey,
           path: AppRoutes.exchangeRates,
           pageBuilder: (BuildContext context, GoRouterState state) {
-            return _sharedAxisPage(
-              state: state,
-              child: const ExchangeRatesScreen(),
-            );
+            return _sharedAxisPage(state: state, child: const ExchangeRatesScreen());
           },
         ),
         GoRoute(
@@ -389,10 +315,7 @@ abstract final class AppRouter {
           pageBuilder: (BuildContext context, GoRouterState state) {
             return _sharedAxisPage(
               state: state,
-              child: BlocProvider<TrashCubit>(
-                create: (_) => sl<TrashCubit>()..load(),
-                child: const TrashScreen(),
-              ),
+              child: BlocProvider<TrashCubit>(create: (_) => sl<TrashCubit>()..load(), child: const TrashScreen()),
             );
           },
         ),
@@ -431,6 +354,19 @@ abstract final class AppRouter {
             );
           },
         ),
+        GoRoute(
+          parentNavigatorKey: _rootNavigatorKey,
+          path: AppRoutes.pdfExport,
+          pageBuilder: (BuildContext context, GoRouterState state) {
+            return _sharedAxisPage(
+              state: state,
+              child: BlocProvider<PdfExportCubit>(
+                create: (_) => sl<PdfExportCubit>()..loadOptions(),
+                child: const PdfReportExportScreen(),
+              ),
+            );
+          },
+        ),
       ],
     );
   }
@@ -442,12 +378,10 @@ class _AddTransactionRouteLoader extends StatefulWidget {
   final AddTransactionArgs? args;
 
   @override
-  State<_AddTransactionRouteLoader> createState() =>
-      _AddTransactionRouteLoaderState();
+  State<_AddTransactionRouteLoader> createState() => _AddTransactionRouteLoaderState();
 }
 
-class _AddTransactionRouteLoaderState
-    extends State<_AddTransactionRouteLoader> {
+class _AddTransactionRouteLoaderState extends State<_AddTransactionRouteLoader> {
   late Future<(List<Account>, List<Category>)> _dataFuture;
 
   @override
@@ -455,58 +389,43 @@ class _AddTransactionRouteLoaderState
     super.initState();
     final provided = widget.args;
     if (provided != null) {
-      _dataFuture = Future<(List<Account>, List<Category>)>.value((
-        provided.accounts,
-        provided.categories,
-      ));
+      _dataFuture = Future.value((provided.accounts, provided.categories));
     } else {
-      _dataFuture = _loadData();
+      _dataFuture = _fetchDefaults();
     }
   }
 
-  Future<(List<Account>, List<Category>)> _loadData() async {
-    final accounts = await sl<AccountRepository>().getAll();
-    final categories = await sl<CategoryRepository>().getAll();
-    return (accounts, categories);
+  Future<(List<Account>, List<Category>)> _fetchDefaults() async {
+    final accs = await sl<AccountRepository>().getAll();
+    final cats = await sl<CategoryRepository>().getAll();
+    return (accs, cats);
   }
 
   @override
   Widget build(BuildContext context) {
     return FutureBuilder<(List<Account>, List<Category>)>(
       future: _dataFuture,
-      builder:
-          (
-            BuildContext context,
-            AsyncSnapshot<(List<Account>, List<Category>)> snapshot,
-          ) {
-            final data = snapshot.data;
-            if (data == null) {
-              return const Scaffold(
-                body: Hero(
-                  tag: AddTransactionScreen.heroTag,
-                  createRectTween: AddTransactionScreen.createHeroRectTween,
-                  child: Center(child: CircularProgressIndicator()),
-                ),
-              );
-            }
-            return MultiBlocProvider(
-              providers: <BlocProvider<dynamic>>[
-                BlocProvider<TransactionsCubit>(
-                  create: (_) => sl<TransactionsCubit>(),
-                ),
-                BlocProvider<CategoriesCubit>(
-                  create: (_) => sl<CategoriesCubit>()..load(),
-                ),
-                BlocProvider<TagsCubit>(create: (_) => sl<TagsCubit>()..load()),
-              ],
-              child: AddTransactionScreen(
-                accounts: data.$1,
-                categories: data.$2,
-                existing: widget.args?.existing,
-                initialType: widget.args?.initialType,
-              ),
-            );
-          },
+      builder: (BuildContext context, AsyncSnapshot<(List<Account>, List<Category>)> snapshot) {
+        if (!snapshot.hasData) {
+          return const Scaffold(body: Center(child: CircularProgressIndicator()));
+        }
+        final (accounts, categories) = snapshot.data!;
+        final existing = widget.args?.existing;
+        final initialType = widget.args?.initialType;
+
+        return MultiBlocProvider(
+          providers: <BlocProvider<dynamic>>[
+            BlocProvider<TransactionsCubit>(create: (_) => sl<TransactionsCubit>()),
+            BlocProvider<CategoriesCubit>(create: (_) => sl<CategoriesCubit>()..load()),
+          ],
+          child: AddTransactionScreen(
+            accounts: accounts,
+            categories: categories,
+            existing: existing,
+            initialType: initialType,
+          ),
+        );
+      },
     );
   }
 }
@@ -518,8 +437,8 @@ class _AppShellScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final currentIndex = navigationShell.currentIndex;
     final scheme = Theme.of(context).colorScheme;
+    final currentIndex = navigationShell.currentIndex;
     final bottomInset = MediaQuery.paddingOf(context).bottom;
 
     return Scaffold(
@@ -529,11 +448,7 @@ class _AppShellScaffold extends StatelessWidget {
           navigationShell,
           Positioned(
             right: AppSpacing.md,
-            bottom:
-                AppSpacing.bottomBarHeight +
-                AppSpacing.ms +
-                AppSpacing.sm +
-                bottomInset,
+            bottom: AppSpacing.bottomBarHeight + AppSpacing.ms + AppSpacing.sm + bottomInset,
             child: Hero(
               tag: AddTransactionScreen.heroTag,
               createRectTween: AddTransactionScreen.createHeroRectTween,
@@ -555,19 +470,11 @@ class _AppShellScaffold extends StatelessWidget {
                       shape: BoxShape.circle,
                       color: scheme.primary,
                       boxShadow: const <BoxShadow>[
-                        BoxShadow(
-                          color: AppColors.shadow,
-                          blurRadius: AppSpacing.md,
-                          offset: Offset(0, AppSpacing.xs),
-                        ),
+                        BoxShadow(color: AppColors.shadow, blurRadius: AppSpacing.md, offset: Offset(0, AppSpacing.xs)),
                       ],
                     ),
                     alignment: Alignment.center,
-                    child: Icon(
-                      Icons.add_rounded,
-                      size: AppSpacing.iconLg,
-                      color: scheme.onPrimary,
-                    ),
+                    child: Icon(Icons.add_rounded, size: AppSpacing.iconLg, color: scheme.onPrimary),
                   ),
                 ),
               ),
@@ -578,10 +485,7 @@ class _AppShellScaffold extends StatelessWidget {
       bottomNavigationBar: AppBottomBar(
         selectedIndex: currentIndex,
         onSelectTab: (int index) {
-          navigationShell.goBranch(
-            index,
-            initialLocation: index == currentIndex,
-          );
+          navigationShell.goBranch(index, initialLocation: index == currentIndex);
         },
       ),
     );

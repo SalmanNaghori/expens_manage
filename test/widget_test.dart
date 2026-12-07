@@ -3,6 +3,9 @@ import 'package:expens_manage/core/di/injection.dart';
 import 'package:expens_manage/core/theme/app_theme.dart';
 import 'package:expens_manage/features/accounts/domain/entities/account.dart';
 import 'package:expens_manage/features/accounts/domain/repositories/account_repository.dart';
+import 'package:expens_manage/features/accounts/domain/usecases/get_accounts_with_balances_usecase.dart';
+import 'package:expens_manage/features/accounts/presentation/controller/accounts_cubit.dart';
+import 'package:expens_manage/features/accounts/presentation/controller/accounts_state.dart';
 import 'package:expens_manage/features/budgets/presentation/controller/budgets_cubit.dart';
 import 'package:expens_manage/features/budgets/presentation/controller/budgets_state.dart';
 import 'package:expens_manage/features/categories/domain/entities/category.dart';
@@ -19,8 +22,6 @@ import 'package:expens_manage/features/settings/presentation/controller/currency
 import 'package:expens_manage/features/settings/presentation/controller/currency_state.dart';
 import 'package:expens_manage/features/settings/presentation/controller/settings_cubit.dart';
 import 'package:expens_manage/features/settings/presentation/controller/settings_state.dart';
-import 'package:expens_manage/features/tags/presentation/controller/tags_cubit.dart';
-import 'package:expens_manage/features/tags/presentation/controller/tags_state.dart';
 import 'package:expens_manage/features/transactions/domain/usecases/transaction_filter.dart';
 import 'package:expens_manage/features/transactions/presentation/controller/transactions_cubit.dart';
 import 'package:expens_manage/features/transactions/presentation/controller/transactions_state.dart';
@@ -44,10 +45,11 @@ class _MockReportsCubit extends MockCubit<ReportsState>
 class _MockBudgetsCubit extends MockCubit<BudgetsState>
     implements BudgetsCubit {}
 
-class _MockTagsCubit extends MockCubit<TagsState> implements TagsCubit {}
-
 class _MockCategoriesCubit extends MockCubit<CategoriesState>
     implements CategoriesCubit {}
+
+class _MockAccountsCubit extends MockCubit<AccountsState>
+    implements AccountsCubit {}
 
 class _MockSettingsCubit extends MockCubit<SettingsState>
     implements SettingsCubit {}
@@ -152,17 +154,15 @@ void main() {
       () => categoryRepo.getAll(),
     ).thenAnswer((_) async => const <Category>[]);
 
-    final tagsCubit = _MockTagsCubit();
-    when(() => tagsCubit.load()).thenAnswer((_) async {});
-    when(() => tagsCubit.state).thenReturn(
-      const TagsSuccess(tags: <Never>[], usageCounts: <String, int>{}),
-    );
-
     final categoriesCubit = _MockCategoriesCubit();
     when(() => categoriesCubit.load()).thenAnswer((_) async {});
     when(
       () => categoriesCubit.state,
     ).thenReturn(const CategoriesSuccess(<Never>[]));
+
+    final accountsCubit = _MockAccountsCubit();
+    when(() => accountsCubit.load(showArchived: any(named: 'showArchived'))).thenAnswer((_) async {});
+    when(() => accountsCubit.state).thenReturn(const AccountsSuccess(accounts: <AccountWithBalance>[], showArchived: false));
 
     sl
       ..registerLazySingleton<SettingsCubit>(() => settingsCubit)
@@ -171,10 +171,10 @@ void main() {
       ..registerLazySingleton<AccountRepository>(() => accountRepo)
       ..registerLazySingleton<CategoryRepository>(() => categoryRepo)
       ..registerFactory<DashboardCubit>(() => dashboardCubit)
+      ..registerFactory<AccountsCubit>(() => accountsCubit)
       ..registerFactory<TransactionsCubit>(() => transactionsCubit)
       ..registerFactory<ReportsCubit>(() => reportsCubit)
       ..registerFactory<BudgetsCubit>(() => budgetsCubit)
-      ..registerFactory<TagsCubit>(() => tagsCubit)
       ..registerFactory<CategoriesCubit>(() => categoriesCubit);
   });
 
@@ -191,11 +191,11 @@ void main() {
     expect(find.byType(AppBottomBar), findsOneWidget);
     expect(find.text('Home'), findsOneWidget);
 
-    await tester.tap(find.byIcon(Icons.receipt_long_outlined));
+    await tester.tap(find.text('Accounts'));
     await tester.pumpAndSettle();
-    expect(find.text('Activity'), findsWidgets);
+    expect(find.text('Accounts'), findsWidgets);
 
-    await tester.tap(find.byIcon(Icons.insights_outlined));
+    await tester.tap(find.text('Reports'));
     await tester.pumpAndSettle();
     expect(find.text('Reports'), findsWidgets);
 

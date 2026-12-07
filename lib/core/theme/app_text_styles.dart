@@ -14,7 +14,10 @@ abstract final class AppTextStyles {
 
   /// Builds the Material 3 [TextTheme] for [colorScheme].
   static TextTheme buildTextTheme(ColorScheme colorScheme) {
-    final base = ThemeData(brightness: colorScheme.brightness).textTheme;
+    final base = ThemeData(
+      brightness: colorScheme.brightness,
+      colorScheme: colorScheme,
+    ).textTheme;
     final family = fontFamily;
 
     return base
@@ -44,7 +47,11 @@ abstract final class AppTextStyles {
           labelLarge: base.labelLarge?.copyWith(fontWeight: FontWeight.w600),
           labelMedium: base.labelMedium?.copyWith(fontWeight: FontWeight.w600),
         )
-        .apply(fontFamily: family);
+        .apply(
+          fontFamily: family,
+          bodyColor: colorScheme.onSurface,
+          displayColor: colorScheme.onSurface,
+        );
   }
 
   /// Display amount style (32 / w800 / tabular figures).

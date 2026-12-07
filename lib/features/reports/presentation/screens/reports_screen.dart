@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:expens_manage/core/l10n/app_strings.dart';
@@ -22,6 +23,7 @@ import 'package:expens_manage/features/settings/presentation/controller/currency
 import 'package:expens_manage/shared/widgets/amount_text.dart';
 import 'package:expens_manage/shared/widgets/app_card.dart';
 import 'package:expens_manage/shared/widgets/category_avatar.dart';
+import 'package:expens_manage/shared/widgets/category_filter_sheet.dart';
 import 'package:expens_manage/shared/widgets/empty_state.dart';
 import 'package:expens_manage/shared/widgets/gradient_hero_card.dart';
 import 'package:expens_manage/shared/widgets/shimmer_loader.dart';
@@ -201,6 +203,70 @@ class _ReportsBody extends StatelessWidget {
               );
             },
           ),
+          if (state.categories.isNotEmpty) ...<Widget>[
+            const SizedBox(height: AppSpacing.xs),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+              child: Wrap(
+                spacing: AppSpacing.xs,
+                runSpacing: AppSpacing.xs,
+                children: <Widget>[
+                  FilterChip(
+                    avatar: Icon(
+                      Icons.category_outlined,
+                      size: AppDimens.iconSm,
+                      color: state.selectedCategoryUids.isNotEmpty
+                          ? Theme.of(context).colorScheme.onPrimaryContainer
+                          : Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+                    label: Text(
+                      state.selectedCategoryUids.isEmpty
+                          ? 'All categories'
+                          : state.selectedCategoryUids.length == 1
+                          ? state.categories
+                                    .cast<Category?>()
+                                    .firstWhere(
+                                      (Category? c) =>
+                                          c?.uid ==
+                                          state.selectedCategoryUids.first,
+                                      orElse: () => null,
+                                    )
+                                    ?.name ??
+                                '1 category'
+                          : '${state.selectedCategoryUids.length} categories',
+                    ),
+                    selected: state.selectedCategoryUids.isNotEmpty,
+                    onSelected: (_) async {
+                      unawaited(HapticFeedback.selectionClick());
+                      final result = await CategoryFilterSheet.show(
+                        context,
+                        categories: state.categories,
+                        selectedCategoryUids: state.selectedCategoryUids,
+                      );
+                      if (result != null && context.mounted) {
+                        unawaited(
+                          context.read<ReportsCubit>().load(
+                            categoryUids: result,
+                            clearCategories: result.isEmpty,
+                          ),
+                        );
+                      }
+                    },
+                  ),
+                  if (state.selectedCategoryUids.isNotEmpty)
+                    ActionChip(
+                      label: const Text(AppStrings.filterClear),
+                      onPressed: () {
+                        HapticFeedback.selectionClick();
+                        context.read<ReportsCubit>().load(
+                          clearCategories: true,
+                        );
+                      },
+                    ),
+                ],
+              ),
+            ),
+          ],
           const SizedBox(height: AppSpacing.md),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),

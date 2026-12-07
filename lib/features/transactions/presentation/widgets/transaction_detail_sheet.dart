@@ -7,10 +7,14 @@ import 'package:expens_manage/core/utils/date_utils.dart';
 import 'package:expens_manage/features/accounts/domain/entities/account.dart';
 import 'package:expens_manage/features/categories/domain/entities/category.dart';
 import 'package:expens_manage/features/transactions/domain/entities/transaction_entry.dart';
+import 'package:expens_manage/features/transactions/presentation/controller/transactions_cubit.dart';
+import 'package:expens_manage/features/transactions/presentation/controller/transactions_state.dart';
+import 'package:expens_manage/features/transactions/presentation/widgets/quick_add_transaction_sheet.dart';
 import 'package:expens_manage/shared/widgets/amount_text.dart';
 import 'package:expens_manage/shared/widgets/app_card.dart';
 import 'package:expens_manage/shared/widgets/category_avatar.dart';
 import 'package:expens_manage/shared/widgets/gradient_hero_card.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Modal detail sheet for viewing a transaction and triggering Edit or Delete.
@@ -39,13 +43,21 @@ class TransactionDetailSheet extends StatelessWidget {
   static Future<void> show(
     BuildContext context, {
     required TransactionEntry transaction,
-    required String currencyCode,
+    String? currencyCode,
     Account? account,
     Account? toAccount,
     Category? category,
-    required VoidCallback onEdit,
-    required VoidCallback onDelete,
+    VoidCallback? onEdit,
+    VoidCallback? onDelete,
   }) {
+    final effectiveCurrency = currencyCode ?? account?.currency ?? 'INR';
+    TransactionsCubit? cubit;
+    try {
+      cubit = context.read<TransactionsCubit>();
+    } catch (_) {
+      cubit = null;
+    }
+
     return showModalBottomSheet<void>(
       context: context,
       useRootNavigator: true,
@@ -54,17 +66,53 @@ class TransactionDetailSheet extends StatelessWidget {
       builder: (BuildContext sheetContext) {
         return TransactionDetailSheet(
           transaction: transaction,
-          currencyCode: currencyCode,
+          currencyCode: effectiveCurrency,
           account: account,
           toAccount: toAccount,
           category: category,
-          onEdit: () {
+          onEdit: () async {
             Navigator.of(sheetContext).pop();
-            onEdit();
+            if (onEdit != null) {
+              onEdit();
+            } else if (cubit != null) {
+              final currentState = cubit.state;
+              if (currentState is TransactionsSuccess) {
+                await QuickAddTransactionSheet.show(
+                  context,
+                  accounts: currentState.accounts,
+                  categories: currentState.categories,
+                  existing: transaction,
+                );
+              }
+            }
           },
-          onDelete: () {
+          onDelete: () async {
             Navigator.of(sheetContext).pop();
-            onDelete();
+            if (onDelete != null) {
+              onDelete();
+            } else if (cubit != null) {
+              final deletedPartner = await cubit.deleteWithUndo(transaction);
+              if (context.mounted) {
+                ScaffoldMessenger.of(context)
+                  ..hideCurrentSnackBar()
+                  ..showSnackBar(
+                    SnackBar(
+                      content: Text(
+                        deletedPartner != null
+                            ? 'Deleted paired transfer'
+                            : 'Transaction moved to bin',
+                      ),
+                      action: SnackBarAction(
+                        label: 'Undo',
+                        onPressed: () => cubit!.undoDelete(
+                          transaction,
+                          partner: deletedPartner,
+                        ),
+                      ),
+                    ),
+                  );
+              }
+            }
           },
         );
       },

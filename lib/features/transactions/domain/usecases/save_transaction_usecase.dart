@@ -33,7 +33,6 @@ class SaveTransactionUseCase {
     String payee = '',
     String note = '',
     required DateTime dateUtc,
-    List<String> tagUids = const <String>[],
   }) async {
     if (amountMinor <= 0) {
       throw const ValidationException('Amount must be greater than zero.');
@@ -70,7 +69,6 @@ class SaveTransactionUseCase {
         dateUtc: normalizedDate,
         now: now,
         deviceId: deviceId,
-        tagUids: tagUids,
       );
     }
 
@@ -89,7 +87,6 @@ class SaveTransactionUseCase {
             payee: payee.trim(),
             note: note.trim(),
             dateUtc: normalizedDate,
-            tagUids: tagUids,
           )
         : existing.copyWith(
             accountUid: accountUid,
@@ -99,7 +96,6 @@ class SaveTransactionUseCase {
             payee: payee.trim(),
             note: note.trim(),
             dateUtc: normalizedDate,
-            tagUids: tagUids,
           );
 
     return _transactionRepository.save(entry);
@@ -116,7 +112,6 @@ class SaveTransactionUseCase {
     required DateTime dateUtc,
     required DateTime now,
     required String deviceId,
-    List<String> tagUids = const <String>[],
   }) async {
     if (existing != null && existing.transferPairUid != null) {
       final partner = await _transactionRepository.getByUid(
@@ -130,7 +125,6 @@ class SaveTransactionUseCase {
         payee: payee,
         note: note,
         dateUtc: dateUtc,
-        tagUids: tagUids,
       );
       final savedPrimary = await _transactionRepository.save(updatedPrimary);
 

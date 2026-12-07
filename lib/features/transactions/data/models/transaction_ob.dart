@@ -60,7 +60,6 @@ class TransactionOb {
       dedupeHash: domain.dedupeHash,
       importBatchUid: domain.importBatchUid,
       transferPairUid: domain.transferPairUid,
-      tagUids: List<String>.from(domain.tagUids),
       placeUid: domain.placeUid,
       personUid: domain.personUid,
     );
@@ -136,7 +135,6 @@ class TransactionOb {
       dedupeHash: dedupeHash,
       importBatchUid: importBatchUid,
       transferPairUid: transferPairUid,
-      tagUids: List<String>.unmodifiable(tagUids),
       placeUid: placeUid,
       personUid: personUid,
     );

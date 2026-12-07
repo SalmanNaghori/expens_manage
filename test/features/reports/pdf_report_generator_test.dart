@@ -24,8 +24,6 @@ import 'package:expens_manage/features/reports/domain/usecases/build_pdf_report_
 import 'package:expens_manage/features/reports/presentation/controller/pdf_export_cubit.dart';
 import 'package:expens_manage/features/reports/presentation/screens/pdf_report_export_screen.dart';
 import 'package:expens_manage/features/settings/presentation/controller/currency_cubit.dart';
-import 'package:expens_manage/features/tags/domain/entities/tag.dart';
-import 'package:expens_manage/features/tags/domain/repositories/tag_repository.dart';
 import 'package:expens_manage/features/transactions/domain/entities/transaction_entry.dart';
 import 'package:expens_manage/features/transactions/domain/repositories/transaction_repository.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -71,19 +69,6 @@ class _FakeCatRepo implements CategoryRepository {
   Future<Category?> getByUid(String uid) async => null;
   @override
   Future<Category> save(Category category) async => category;
-}
-
-class _FakeTagRepo implements TagRepository {
-  _FakeTagRepo(this.items);
-  final List<Tag> items;
-  @override
-  Future<void> delete(String uid) async {}
-  @override
-  Future<List<Tag>> getAll() async => items;
-  @override
-  Future<Tag?> getByUid(String uid) async => null;
-  @override
-  Future<Tag> save(Tag tag) async => tag;
 }
 
 class _FakeBudgetRepo implements BudgetRepository {
@@ -207,17 +192,6 @@ void main() {
         colorValue: 0xFFC66F5C,
       );
 
-      final tagOffice = Tag(
-        uid: 'tag-off',
-        createdAt: now,
-        updatedAt: now,
-        syncStatus: SyncStatus.synced,
-        version: 1,
-        deviceId: 'd1',
-        name: 'Office',
-        colorValue: 0xFFC77C69,
-      );
-
       // Include prior-month tx (for opening balance), current-month income,
       // transfer, and 120 expenses (to force multi-page table continuation).
       final txs = <TransactionEntry>[
@@ -248,7 +222,6 @@ void main() {
           amountMinor: 500000,
           payee: 'Monthly Salary',
           dateUtc: DateTime.utc(2026, 5, 1),
-          tagUids: const <String>['tag-off'],
         ),
         TransactionEntry(
           uid: 'tx-xfer',
@@ -279,7 +252,6 @@ void main() {
             amountMinor: 1000,
             payee: 'Merchant #$i Long Description For Table Wrap',
             dateUtc: DateTime.utc(2026, 5, 3 + (i % 25)),
-            tagUids: const <String>['tag-off'],
           ),
       ];
 
@@ -325,7 +297,6 @@ void main() {
           transactionRepository: txRepo,
         ),
         categoryRepository: _FakeCatRepo(<Category>[catSalary, catFood]),
-        tagRepository: _FakeTagRepo(<Tag>[tagOffice]),
         budgetRepository: _FakeBudgetRepo(<Budget>[budget]),
         getLoansWithSummary: GetLoansWithSummaryUseCase(
           loanRepository: _FakeLoanRepo(<Loan>[loan]),
@@ -395,7 +366,6 @@ void main() {
       final txRepo = _FakeTxRepo(const <TransactionEntry>[]);
       final accRepo = _FakeAccountRepo(const <Account>[]);
       final catRepo = _FakeCatRepo(const <Category>[]);
-      final tagRepo = _FakeTagRepo(const <Tag>[]);
 
       final cubit = PdfExportCubit(
         buildReportData: BuildPdfReportDataUseCase(
@@ -405,7 +375,6 @@ void main() {
             transactionRepository: txRepo,
           ),
           categoryRepository: catRepo,
-          tagRepository: tagRepo,
           budgetRepository: _FakeBudgetRepo(const <Budget>[]),
           getLoansWithSummary: GetLoansWithSummaryUseCase(
             loanRepository: _FakeLoanRepo(const <Loan>[]),
@@ -417,7 +386,6 @@ void main() {
         pdfFileService: const PdfFileService(),
         accountRepository: accRepo,
         categoryRepository: catRepo,
-        tagRepository: tagRepo,
         activeProfileCubit: activeProfileCubit,
         talker: talker,
       );

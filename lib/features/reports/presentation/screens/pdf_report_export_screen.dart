@@ -8,7 +8,6 @@ import 'package:expens_manage/features/reports/presentation/controller/pdf_expor
 import 'package:expens_manage/features/transactions/domain/entities/transaction_entry.dart';
 import 'package:expens_manage/shared/widgets/app_scaffold.dart';
 import 'package:expens_manage/shared/widgets/empty_state.dart';
-import 'package:expens_manage/shared/widgets/tag_selector.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:printing/printing.dart';
@@ -199,27 +198,6 @@ class PdfReportExportScreen extends StatelessWidget {
                   }).toList(),
                 ),
               ],
-              if (state.tags.isNotEmpty) ...<Widget>[
-                const SizedBox(height: AppSpacing.sm),
-                Text(
-                  'Filter Tags (optional)',
-                  style: Theme.of(context).textTheme.titleSmall,
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                TagSelector(
-                  tags: state.tags,
-                  selectedTagUids: cfg.tagUids.toList(),
-                  onTagToggled: (String uid) {
-                    final next = Set<String>.from(cfg.tagUids);
-                    if (next.contains(uid)) {
-                      next.remove(uid);
-                    } else {
-                      next.add(uid);
-                    }
-                    cubit.updateConfig(cfg.copyWith(tagUids: next));
-                  },
-                ),
-              ],
               const SizedBox(height: AppSpacing.sm),
               Card(
                 child: Column(
@@ -253,7 +231,7 @@ class PdfReportExportScreen extends StatelessWidget {
                   icon: Icons.description_outlined,
                   title: 'No data for this selection',
                   subtitle:
-                      'Try widening the date range or clearing category/tag filters.',
+                      'Try widening the date range or clearing category filters.',
                 ),
               ],
               const SizedBox(height: AppSpacing.lg),

@@ -114,9 +114,17 @@ abstract final class AppTheme {
 
     return ThemeData(
       useMaterial3: true,
+      brightness: brightness,
       colorScheme: effectiveScheme,
       scaffoldBackgroundColor: bg,
       textTheme: textTheme,
+      iconTheme: IconThemeData(color: onSurface),
+      primaryIconTheme: IconThemeData(color: onPrimaryColor),
+      textSelectionTheme: TextSelectionThemeData(
+        cursorColor: primaryColor,
+        selectionColor: primaryColor.withValues(alpha: 0.28),
+        selectionHandleColor: primaryColor,
+      ),
       extensions: <ThemeExtension<dynamic>>[colors],
       appBarTheme: AppBarTheme(
         backgroundColor: Colors.transparent,
@@ -145,7 +153,10 @@ abstract final class AppTheme {
         filled: true,
         fillColor: field,
         labelStyle: TextStyle(color: onSurfaceVariant),
+        floatingLabelStyle: TextStyle(color: primaryColor),
         hintStyle: TextStyle(color: onSurfaceVariant),
+        helperStyle: TextStyle(color: onSurfaceVariant),
+        errorStyle: TextStyle(color: colors.expense),
         prefixIconColor: onSurfaceVariant,
         suffixIconColor: onSurfaceVariant,
         contentPadding: const EdgeInsets.symmetric(
@@ -203,17 +214,111 @@ abstract final class AppTheme {
         ),
       ),
       chipTheme: ChipThemeData(
+        brightness: brightness,
         shape: const StadiumBorder(),
         side: BorderSide(color: outlineVariant),
         backgroundColor: surface,
         disabledColor: field,
         selectedColor: primaryContainer,
         secondarySelectedColor: primaryContainer,
+        checkmarkColor: onPrimaryContainer,
         labelStyle: textTheme.labelMedium?.copyWith(color: onSurface),
         secondaryLabelStyle: textTheme.labelMedium?.copyWith(
           color: onPrimaryContainer,
         ),
         iconTheme: IconThemeData(color: onSurfaceVariant),
+      ),
+      checkboxTheme: CheckboxThemeData(
+        fillColor: WidgetStateProperty.resolveWith<Color?>((
+          Set<WidgetState> states,
+        ) {
+          if (states.contains(WidgetState.disabled)) {
+            return onSurfaceVariant.withValues(alpha: 0.38);
+          }
+          if (states.contains(WidgetState.selected)) {
+            return primaryColor;
+          }
+          return Colors.transparent;
+        }),
+        checkColor: WidgetStatePropertyAll<Color>(onPrimaryColor),
+        side: BorderSide(color: onSurfaceVariant, width: 1.75),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
+        ),
+      ),
+      radioTheme: RadioThemeData(
+        fillColor: WidgetStateProperty.resolveWith<Color?>((
+          Set<WidgetState> states,
+        ) {
+          if (states.contains(WidgetState.selected)) {
+            return primaryColor;
+          }
+          return onSurfaceVariant;
+        }),
+      ),
+      switchTheme: SwitchThemeData(
+        thumbColor: WidgetStateProperty.resolveWith<Color?>((
+          Set<WidgetState> states,
+        ) {
+          if (states.contains(WidgetState.selected)) {
+            return onPrimaryColor;
+          }
+          return onSurfaceVariant;
+        }),
+        trackColor: WidgetStateProperty.resolveWith<Color?>((
+          Set<WidgetState> states,
+        ) {
+          if (states.contains(WidgetState.selected)) {
+            return primaryColor;
+          }
+          return surfaceHigh;
+        }),
+        trackOutlineColor: WidgetStateProperty.resolveWith<Color?>((
+          Set<WidgetState> states,
+        ) {
+          if (states.contains(WidgetState.selected)) {
+            return primaryColor;
+          }
+          return outlineVariant;
+        }),
+      ),
+      listTileTheme: ListTileThemeData(
+        textColor: onSurface,
+        iconColor: onSurfaceVariant,
+        titleTextStyle: textTheme.bodyLarge?.copyWith(
+          color: onSurface,
+          fontWeight: FontWeight.w500,
+        ),
+        subtitleTextStyle: textTheme.bodySmall?.copyWith(
+          color: onSurfaceVariant,
+        ),
+      ),
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor: surface,
+        indicatorColor: primaryContainer,
+        iconTheme: WidgetStateProperty.resolveWith<IconThemeData?>((
+          Set<WidgetState> states,
+        ) {
+          final selected = states.contains(WidgetState.selected);
+          return IconThemeData(
+            color: selected ? onPrimaryContainer : onSurfaceVariant,
+          );
+        }),
+        labelTextStyle: WidgetStateProperty.resolveWith<TextStyle?>((
+          Set<WidgetState> states,
+        ) {
+          final selected = states.contains(WidgetState.selected);
+          return textTheme.labelSmall?.copyWith(
+            color: selected ? onPrimaryContainer : onSurfaceVariant,
+            fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+          );
+        }),
+      ),
+      dropdownMenuTheme: DropdownMenuThemeData(
+        textStyle: textTheme.bodyMedium?.copyWith(color: onSurface),
+        menuStyle: MenuStyle(
+          backgroundColor: WidgetStatePropertyAll<Color>(surface),
+        ),
       ),
       segmentedButtonTheme: SegmentedButtonThemeData(
         style: SegmentedButton.styleFrom(

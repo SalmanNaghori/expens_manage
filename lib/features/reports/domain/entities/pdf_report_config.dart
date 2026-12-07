@@ -5,7 +5,6 @@ import 'package:expens_manage/features/budgets/domain/usecases/budget_calculator
 import 'package:expens_manage/features/categories/domain/entities/category.dart';
 import 'package:expens_manage/features/loans/domain/usecases/loan_usecases.dart';
 import 'package:expens_manage/features/reports/domain/usecases/reports_calculator.dart';
-import 'package:expens_manage/features/tags/domain/entities/tag.dart';
 import 'package:expens_manage/features/transactions/domain/entities/transaction_entry.dart';
 
 /// Supported financial statement and analytical PDF report types.
@@ -38,7 +37,6 @@ class PdfReportConfig extends Equatable {
     this.accountUid,
     this.transactionType,
     this.categoryUids = const <String>{},
-    this.tagUids = const <String>{},
     this.includeCharts = true,
     this.includeTransactions = true,
     this.includeAccountSummaries = true,
@@ -51,7 +49,6 @@ class PdfReportConfig extends Equatable {
   final String? accountUid;
   final TransactionType? transactionType;
   final Set<String> categoryUids;
-  final Set<String> tagUids;
   final bool includeCharts;
   final bool includeTransactions;
   final bool includeAccountSummaries;
@@ -66,7 +63,6 @@ class PdfReportConfig extends Equatable {
     TransactionType? transactionType,
     bool clearTransactionType = false,
     Set<String>? categoryUids,
-    Set<String>? tagUids,
     bool? includeCharts,
     bool? includeTransactions,
     bool? includeAccountSummaries,
@@ -81,7 +77,6 @@ class PdfReportConfig extends Equatable {
           ? null
           : (transactionType ?? this.transactionType),
       categoryUids: categoryUids ?? this.categoryUids,
-      tagUids: tagUids ?? this.tagUids,
       includeCharts: includeCharts ?? this.includeCharts,
       includeTransactions: includeTransactions ?? this.includeTransactions,
       includeAccountSummaries:
@@ -98,7 +93,6 @@ class PdfReportConfig extends Equatable {
     accountUid,
     transactionType,
     categoryUids,
-    tagUids,
     includeCharts,
     includeTransactions,
     includeAccountSummaries,
@@ -130,7 +124,6 @@ class PdfReportData {
     required this.transactions,
     required this.accountsByUid,
     required this.categoriesByUid,
-    required this.tagsByUid,
   });
 
   final PdfReportConfig config;
@@ -154,7 +147,6 @@ class PdfReportData {
   final List<TransactionEntry> transactions;
   final Map<String, Account> accountsByUid;
   final Map<String, Category> categoriesByUid;
-  final Map<String, Tag> tagsByUid;
 
   int get totalTransfersMinor => transfersInMinor + transfersOutMinor;
 

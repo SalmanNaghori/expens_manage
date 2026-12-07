@@ -30,11 +30,17 @@ class ColorPickerWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = swatches ?? AppChartPalette.of(context);
     final scheme = Theme.of(context).colorScheme;
+    final hasSelected = palette.any(
+      (Color c) => c.toARGB32() == selectedColorValue,
+    );
+    final displaySwatches = hasSelected
+        ? palette
+        : <Color>[Color(selectedColorValue), ...palette];
 
     return Wrap(
       spacing: AppSpacing.sm,
       runSpacing: AppSpacing.sm,
-      children: palette.map((Color swatch) {
+      children: displaySwatches.map((Color swatch) {
         final value = swatch.toARGB32();
         final isSelected = value == selectedColorValue;
         final fgColor = AppColors.onColor(swatch);
