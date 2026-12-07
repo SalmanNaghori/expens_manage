@@ -136,8 +136,10 @@ abstract final class AppTheme {
         foregroundColor: onSurface,
         iconTheme: IconThemeData(color: onSurface),
         actionsIconTheme: IconThemeData(color: onSurface),
-        titleTextStyle: textTheme.titleLarge?.copyWith(
-          fontWeight: FontWeight.w700,
+        titleTextStyle: textTheme.headlineLarge?.copyWith(
+          fontSize: 26,
+          fontWeight: FontWeight.w800,
+          letterSpacing: -0.5,
           color: onSurface,
         ),
       ),

@@ -28,44 +28,78 @@ abstract final class AppTextStyles {
     return base
         .copyWith(
           displayLarge: base.displayLarge?.copyWith(
-            fontWeight: FontWeight.w800,
-            letterSpacing: -1.0,
-            fontFeatures: _tabularFigures,
-          ),
-          displayMedium: base.displayMedium?.copyWith(
+            fontSize: 34,
             fontWeight: FontWeight.w800,
             letterSpacing: -0.8,
             fontFeatures: _tabularFigures,
           ),
+          displayMedium: base.displayMedium?.copyWith(
+            fontSize: 30,
+            fontWeight: FontWeight.w800,
+            letterSpacing: -0.6,
+            fontFeatures: _tabularFigures,
+          ),
           displaySmall: base.displaySmall?.copyWith(
+            fontSize: 26,
             fontWeight: FontWeight.w800,
             letterSpacing: -0.5,
             fontFeatures: _tabularFigures,
           ),
+          headlineLarge: base.headlineLarge?.copyWith(
+            fontSize: 28,
+            fontWeight: FontWeight.w800,
+            letterSpacing: -0.5,
+          ),
           headlineMedium: base.headlineMedium?.copyWith(
+            fontSize: 24,
             fontWeight: FontWeight.w700,
             letterSpacing: -0.4,
-            fontFeatures: _tabularFigures,
           ),
           headlineSmall: base.headlineSmall?.copyWith(
+            fontSize: 22,
             fontWeight: FontWeight.w700,
-            letterSpacing: -0.2,
+            letterSpacing: -0.3,
           ),
           titleLarge: base.titleLarge?.copyWith(
+            fontSize: 18,
             fontWeight: FontWeight.w700,
             letterSpacing: -0.2,
           ),
-          titleMedium: base.titleMedium?.copyWith(fontWeight: FontWeight.w600),
-          titleSmall: base.titleSmall?.copyWith(fontWeight: FontWeight.w600),
-          bodyLarge: base.bodyLarge?.copyWith(fontWeight: FontWeight.w400),
-          bodyMedium: base.bodyMedium?.copyWith(fontWeight: FontWeight.w400),
+          titleMedium: base.titleMedium?.copyWith(
+            fontSize: 16,
+            fontWeight: FontWeight.w600,
+            letterSpacing: -0.1,
+          ),
+          titleSmall: base.titleSmall?.copyWith(
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+          ),
+          bodyLarge: base.bodyLarge?.copyWith(
+            fontSize: 16,
+            fontWeight: FontWeight.w400,
+          ),
+          bodyMedium: base.bodyMedium?.copyWith(
+            fontSize: 14,
+            fontWeight: FontWeight.w400,
+          ),
           bodySmall: base.bodySmall?.copyWith(
+            fontSize: 12,
             fontWeight: FontWeight.w400,
             color: colorScheme.onSurfaceVariant,
           ),
-          labelLarge: base.labelLarge?.copyWith(fontWeight: FontWeight.w600),
-          labelMedium: base.labelMedium?.copyWith(fontWeight: FontWeight.w600),
-          labelSmall: base.labelSmall?.copyWith(fontWeight: FontWeight.w500),
+          labelLarge: base.labelLarge?.copyWith(
+            fontSize: 14,
+            fontWeight: FontWeight.w700,
+          ),
+          labelMedium: base.labelMedium?.copyWith(
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+          ),
+          labelSmall: base.labelSmall?.copyWith(
+            fontSize: 11,
+            fontWeight: FontWeight.w500,
+            color: colorScheme.onSurfaceVariant,
+          ),
         )
         .apply(
           fontFamily: family,

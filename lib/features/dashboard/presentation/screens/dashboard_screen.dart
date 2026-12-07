@@ -121,9 +121,6 @@ class DashboardScreen extends StatelessWidget {
             appBar: AppBar(
               title: Text(
                 '${AppDateUtils.greeting()}, ${_profileName(context)}',
-                style: Theme.of(
-                  context,
-                ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
               ),
               actions: <Widget>[
                 BlocBuilder<ActiveProfileCubit, ActiveProfileState>(
