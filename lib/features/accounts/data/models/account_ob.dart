@@ -23,6 +23,7 @@ class AccountOb {
     required this.currency,
     required this.openingBalanceMinor,
     required this.colorValue,
+    this.accentColorValue = 0,
     this.accountNumberLast4 = '',
     this.creditLimitMinor = 0,
     this.isArchived = false,
@@ -47,6 +48,7 @@ class AccountOb {
       currency: domain.currency,
       openingBalanceMinor: domain.openingBalanceMinor,
       colorValue: domain.colorValue,
+      accentColorValue: domain.accentColorValue,
       accountNumberLast4: domain.accountNumberLast4,
       creditLimitMinor: domain.creditLimitMinor,
       isArchived: domain.isArchived,
@@ -76,6 +78,7 @@ class AccountOb {
   String currency;
   int openingBalanceMinor;
   int colorValue;
+  int accentColorValue;
   String accountNumberLast4;
   int creditLimitMinor;
   bool isArchived;
@@ -100,6 +103,7 @@ class AccountOb {
       currency: currency,
       openingBalanceMinor: openingBalanceMinor,
       colorValue: colorValue,
+      accentColorValue: accentColorValue,
       accountNumberLast4: accountNumberLast4,
       creditLimitMinor: creditLimitMinor,
       isArchived: isArchived,

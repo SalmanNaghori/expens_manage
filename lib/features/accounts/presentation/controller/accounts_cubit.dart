@@ -64,6 +64,7 @@ class AccountsCubit extends Cubit<AccountsState> {
     required String currency,
     required int openingBalanceMinor,
     required int colorValue,
+    int accentColorValue = 0,
     String accountNumberLast4 = '',
     int creditLimitMinor = 0,
   }) async {
@@ -76,6 +77,7 @@ class AccountsCubit extends Cubit<AccountsState> {
         currency: currency,
         openingBalanceMinor: openingBalanceMinor,
         colorValue: colorValue,
+        accentColorValue: accentColorValue,
         accountNumberLast4: accountNumberLast4,
         creditLimitMinor: creditLimitMinor,
         isArchived: existing?.isArchived ?? false,

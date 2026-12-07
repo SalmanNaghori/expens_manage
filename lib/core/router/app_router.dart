@@ -8,6 +8,7 @@ import 'package:expens_manage/core/theme/app_spacing.dart';
 import 'package:expens_manage/features/accounts/domain/entities/account.dart';
 import 'package:expens_manage/features/accounts/domain/repositories/account_repository.dart';
 import 'package:expens_manage/features/accounts/presentation/controller/accounts_cubit.dart';
+import 'package:expens_manage/features/accounts/presentation/screens/account_detail_screen.dart';
 import 'package:expens_manage/features/accounts/presentation/screens/accounts_screen.dart';
 import 'package:expens_manage/features/accounts/presentation/widgets/account_form_sheet.dart';
 import 'package:expens_manage/features/budgets/presentation/controller/budgets_cubit.dart';
@@ -71,6 +72,7 @@ abstract final class AppRoutes {
   static const String recycleBin = '/more/recycle-bin';
   static const String debugLogs = '/more/debug-logs';
   static const String addTransaction = '/add-transaction';
+  static const String accountDetail = '/account-detail';
 }
 
 /// Application [GoRouter] configuration with a 4-tab shell and bottom-right FAB.
@@ -242,6 +244,17 @@ abstract final class AppRouter {
               ],
             ),
           ],
+        ),
+        GoRoute(
+          parentNavigatorKey: _rootNavigatorKey,
+          path: AppRoutes.accountDetail,
+          pageBuilder: (BuildContext context, GoRouterState state) {
+            final uid = state.extra as String? ?? '';
+            return _sharedAxisPage(
+              state: state,
+              child: AccountDetailScreen(accountUid: uid),
+            );
+          },
         ),
         GoRoute(
           parentNavigatorKey: _rootNavigatorKey,
@@ -544,64 +557,73 @@ class _AppShellScaffold extends StatelessWidget {
     final currentIndex = navigationShell.currentIndex;
     final disableAnimations = MediaQuery.disableAnimationsOf(context);
 
+    final path = GoRouterState.of(context).uri.path;
+    final isTopTab = !Navigator.of(context).canPop() &&
+        (path == AppRoutes.home ||
+            path == AppRoutes.accounts ||
+            path == AppRoutes.reports ||
+            path == AppRoutes.search);
+
     return Scaffold(
       extendBody: false,
       body: navigationShell,
       floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
-      floatingActionButton: Hero(
-        tag: AddTransactionScreen.heroTag,
-        createRectTween: AddTransactionScreen.createHeroRectTween,
-        child: Material(
-          color: scheme.primary,
-          shape: const CircleBorder(),
-          elevation: 3,
-          shadowColor: AppColors.shadow,
-          child: Tooltip(
-            message: _fabTooltip(currentIndex),
-            child: InkWell(
-              customBorder: const CircleBorder(),
-              onTap: () => _onFabTap(context, currentIndex),
-              child: Container(
-                width: AppSpacing.centerFabSize,
-                height: AppSpacing.centerFabSize,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: scheme.primary,
-                  boxShadow: const <BoxShadow>[
-                    BoxShadow(
-                      color: AppColors.shadow,
-                      blurRadius: AppSpacing.md,
-                      offset: Offset(0, AppSpacing.xs),
-                    ),
-                  ],
-                ),
-                alignment: Alignment.center,
-                child: AnimatedSwitcher(
-                  duration: disableAnimations
-                      ? AppDurations.zero
-                      : AppDurations.fast,
-                  transitionBuilder:
-                      (Widget child, Animation<double> animation) {
-                        return ScaleTransition(
-                          scale: animation,
-                          child: FadeTransition(
-                            opacity: animation,
-                            child: child,
+      floatingActionButton: isTopTab
+          ? Hero(
+              tag: AddTransactionScreen.heroTag,
+              createRectTween: AddTransactionScreen.createHeroRectTween,
+              child: Material(
+                color: scheme.primary,
+                shape: const CircleBorder(),
+                elevation: 3,
+                shadowColor: AppColors.shadow,
+                child: Tooltip(
+                  message: _fabTooltip(currentIndex),
+                  child: InkWell(
+                    customBorder: const CircleBorder(),
+                    onTap: () => _onFabTap(context, currentIndex),
+                    child: Container(
+                      width: AppSpacing.centerFabSize,
+                      height: AppSpacing.centerFabSize,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: scheme.primary,
+                        boxShadow: const <BoxShadow>[
+                          BoxShadow(
+                            color: AppColors.shadow,
+                            blurRadius: AppSpacing.md,
+                            offset: Offset(0, AppSpacing.xs),
                           ),
-                        );
-                      },
-                  child: Icon(
-                    _fabIcon(currentIndex),
-                    key: ValueKey<int>(currentIndex < 2 ? 0 : 1),
-                    size: AppSpacing.iconLg,
-                    color: scheme.onPrimary,
+                        ],
+                      ),
+                      alignment: Alignment.center,
+                      child: AnimatedSwitcher(
+                        duration: disableAnimations
+                            ? AppDurations.zero
+                            : AppDurations.fast,
+                        transitionBuilder:
+                            (Widget child, Animation<double> animation) {
+                              return ScaleTransition(
+                                scale: animation,
+                                child: FadeTransition(
+                                  opacity: animation,
+                                  child: child,
+                                ),
+                              );
+                            },
+                        child: Icon(
+                          _fabIcon(currentIndex),
+                          key: ValueKey<int>(currentIndex < 2 ? 0 : 1),
+                          size: AppSpacing.iconLg,
+                          color: scheme.onPrimary,
+                        ),
+                      ),
+                    ),
                   ),
                 ),
               ),
-            ),
-          ),
-        ),
-      ),
+            )
+          : null,
       bottomNavigationBar: AppBottomBar(
         selectedIndex: currentIndex,
         onSelectTab: (int index) {

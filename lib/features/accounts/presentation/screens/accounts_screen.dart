@@ -1,5 +1,6 @@
 import 'package:expens_manage/core/di/injection.dart';
 import 'package:expens_manage/core/l10n/app_strings.dart';
+import 'package:expens_manage/core/router/app_router.dart';
 import 'package:expens_manage/core/theme/app_spacing.dart';
 import 'package:expens_manage/core/utils/currency_formatter.dart';
 import 'package:expens_manage/features/accounts/domain/usecases/get_accounts_with_balances_usecase.dart';
@@ -11,6 +12,7 @@ import 'package:expens_manage/features/accounts/presentation/widgets/account_for
 import 'package:expens_manage/features/trash/data/services/trash_service.dart';
 import 'package:expens_manage/shared/widgets/app_scaffold.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Screen listing accounts with computed balances and add/edit/archive actions.
@@ -186,15 +188,7 @@ class _AccountTile extends StatelessWidget {
           ],
         ),
         onTap: () async {
-          await Navigator.of(context).push<void>(
-            MaterialPageRoute<void>(
-              builder: (BuildContext ctx) =>
-                  BlocProvider<AccountsCubit>.value(
-                    value: context.read<AccountsCubit>(),
-                    child: AccountDetailScreen(accountUid: account.uid),
-                  ),
-            ),
-          );
+          await context.push(AppRoutes.accountDetail, extra: account.uid);
           if (context.mounted) {
             await context.read<AccountsCubit>().load();
           }

@@ -7,7 +7,7 @@ import 'package:expens_manage/features/accounts/domain/entities/account.dart';
 import 'package:expens_manage/features/accounts/domain/usecases/get_accounts_with_balances_usecase.dart';
 import 'package:flutter/material.dart';
 
-/// Premium, color-tinted bank & credit card component used across Home, Accounts,
+/// Premium, dual-color-tinted bank & credit card component used across Home, Accounts,
 /// Account Details, and Create/Edit Account Live Preview.
 class AccountCard extends StatelessWidget {
   /// Creates an [AccountCard].
@@ -59,16 +59,20 @@ class AccountCard extends StatelessWidget {
     final scheme = theme.colorScheme;
     final textTheme = theme.textTheme;
 
-    // Account Custom Color as Single Source of Truth
-    final accentColor = AppColors.resolveColor(
+    // Background Color & Accent Color Single Source of Truth
+    final cardColor = AppColors.resolveColor(
       account.colorValue,
       fallback: scheme.primary,
+    );
+    final accentColor = AppColors.resolveColor(
+      account.accentColorValue != 0 ? account.accentColorValue : account.colorValue,
+      fallback: cardColor,
     );
 
     // Full Card Background Color Treatment
     final surfaceBase = isDark ? const Color(0xFF1E1A17) : const Color(0xFFFAF7F5);
     final cardBg = Color.alphaBlend(
-      accentColor.withValues(alpha: isDark ? 0.32 : 0.22),
+      cardColor.withValues(alpha: isDark ? 0.32 : 0.22),
       surfaceBase,
     );
 
@@ -102,7 +106,7 @@ class AccountCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: cardBg,
           borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-          border: Border.all(color: accentColor.withValues(alpha: 0.50), width: 1.5),
+          border: Border.all(color: accentColor.withValues(alpha: 0.55), width: 1.5),
           boxShadow: const <BoxShadow>[
             BoxShadow(
               color: AppColors.cardShadow,
@@ -214,7 +218,7 @@ class AccountCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: cardBg,
         borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-        border: Border.all(color: accentColor.withValues(alpha: 0.55), width: 1.5),
+        border: Border.all(color: accentColor.withValues(alpha: 0.60), width: 1.5),
         boxShadow: const <BoxShadow>[
           BoxShadow(
             color: AppColors.cardShadow,

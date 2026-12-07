@@ -8,7 +8,9 @@ import 'package:expens_manage/core/utils/currency_formatter.dart';
 import 'package:expens_manage/core/utils/date_utils.dart';
 import 'package:expens_manage/features/accounts/domain/entities/account.dart';
 import 'package:expens_manage/features/accounts/domain/repositories/account_repository.dart';
+import 'package:expens_manage/features/accounts/domain/usecases/get_accounts_with_balances_usecase.dart';
 import 'package:expens_manage/features/accounts/presentation/controller/accounts_cubit.dart';
+import 'package:expens_manage/features/accounts/presentation/widgets/account_card.dart';
 import 'package:expens_manage/features/accounts/presentation/widgets/account_form_sheet.dart';
 import 'package:expens_manage/features/categories/domain/entities/category.dart';
 import 'package:expens_manage/features/categories/domain/repositories/category_repository.dart';
@@ -222,51 +224,10 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
         child: ListView(
           padding: const EdgeInsets.all(AppSpacing.md),
           children: <Widget>[
-            GradientHeroCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: <Widget>[
-                      Chip(
-                        avatar: Icon(Icons.account_balance_wallet, size: 16, color: AppColors.onColor(color)),
-                        label: Text(
-                          acc.type.name.toUpperCase(),
-                          style: TextStyle(color: AppColors.onColor(color), fontWeight: FontWeight.w700),
-                        ),
-                        backgroundColor: AppColors.heroOverlay,
-                        side: BorderSide.none,
-                      ),
-                      Text(
-                        acc.currency,
-                        style: textTheme.labelLarge?.copyWith(
-                          color: AppColors.onHeroMuted,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  Text(
-                    'Current Balance',
-                    style: textTheme.labelMedium?.copyWith(
-                      color: AppColors.onHeroMuted,
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.xxs),
-                  Text(
-                    CurrencyFormatter.format(_balanceMinor, currencyCode: acc.currency),
-                    style: AppTextStyles.displayAmount(context, color: AppColors.onHero),
-                  ),
-                  if (acc.bankName.isNotEmpty) ...<Widget>[
-                    const SizedBox(height: AppSpacing.xs),
-                    Text(
-                      acc.bankName,
-                      style: textTheme.bodySmall?.copyWith(color: AppColors.onHeroMuted),
-                    ),
-                  ],
-                ],
+            AccountCard(
+              item: AccountWithBalance(
+                account: acc,
+                balanceMinor: _balanceMinor,
               ),
             ),
             const SizedBox(height: AppSpacing.md),

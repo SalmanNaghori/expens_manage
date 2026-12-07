@@ -55,6 +55,7 @@ class _AccountFormSheetState extends State<AccountFormSheet> {
   late String _currency;
   late AccountType _type;
   late int _colorValue;
+  late int _accentColorValue;
   String? _errorText;
   bool _submitting = false;
 
@@ -90,6 +91,9 @@ class _AccountFormSheetState extends State<AccountFormSheet> {
     );
     _type = existing?.type ?? AccountType.savings;
     _colorValue = existing?.colorValue ?? palette.first.toARGB32();
+    _accentColorValue = (existing != null && existing.accentColorValue != 0)
+        ? existing.accentColorValue
+        : _colorValue;
 
     void onFieldChanged() {
       if (mounted) {
@@ -163,6 +167,7 @@ class _AccountFormSheetState extends State<AccountFormSheet> {
       currency: _currency,
       openingBalanceMinor: openingMinor,
       colorValue: _colorValue,
+      accentColorValue: _accentColorValue,
       accountNumberLast4: _last4Controller.text.trim(),
       creditLimitMinor: creditLimitMinor,
     );
@@ -225,6 +230,7 @@ class _AccountFormSheetState extends State<AccountFormSheet> {
       currency: _currency,
       openingBalanceMinor: parseBalanceMinor(),
       colorValue: _colorValue,
+      accentColorValue: _accentColorValue,
       accountNumberLast4: _last4Controller.text.trim(),
       creditLimitMinor: parseCreditLimitMinor(),
     );
@@ -385,18 +391,37 @@ class _AccountFormSheetState extends State<AccountFormSheet> {
             ),
             const SizedBox(height: AppSpacing.md),
 
-            // Account Color Swatches
+            // Card Background Color
             Text(
-              'Account Accent Color',
+              'Card Background Color',
               style: textTheme.labelMedium?.copyWith(
                 color: colorScheme.onSurfaceVariant,
+                fontWeight: FontWeight.w600,
               ),
             ),
             const SizedBox(height: AppSpacing.xs),
             ColorPickerWidget(
               selectedColorValue: _colorValue,
-              onColorSelected: (int val) => setState(() => _colorValue = val),
+              onColorSelected: (int val) => setState(() {
+                _colorValue = val;
+              }),
             ),
+            const SizedBox(height: AppSpacing.md),
+
+            // Card Accent Color
+            Text(
+              'Card Accent Color',
+              style: textTheme.labelMedium?.copyWith(
+                color: colorScheme.onSurfaceVariant,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            ColorPickerWidget(
+              selectedColorValue: _accentColorValue,
+              onColorSelected: (int val) => setState(() => _accentColorValue = val),
+            ),
+
             if (_errorText != null) ...<Widget>[
               const SizedBox(height: AppSpacing.sm),
               Text(
