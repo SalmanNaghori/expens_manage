@@ -111,12 +111,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
         builder: (BuildContext context, ReportsState state) {
           return Scaffold(
             appBar: AppBar(
-              title: Text(
-                AppStrings.tabReports,
-                style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
+              title: const Text(AppStrings.tabReports),
               actions: <Widget>[
                 PopupMenuButton<String>(
                   tooltip: 'Export report',

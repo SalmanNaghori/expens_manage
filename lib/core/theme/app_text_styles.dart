@@ -27,6 +27,16 @@ abstract final class AppTextStyles {
 
     return base
         .copyWith(
+          displayLarge: base.displayLarge?.copyWith(
+            fontWeight: FontWeight.w800,
+            letterSpacing: -1.0,
+            fontFeatures: _tabularFigures,
+          ),
+          displayMedium: base.displayMedium?.copyWith(
+            fontWeight: FontWeight.w800,
+            letterSpacing: -0.8,
+            fontFeatures: _tabularFigures,
+          ),
           displaySmall: base.displaySmall?.copyWith(
             fontWeight: FontWeight.w800,
             letterSpacing: -0.5,
@@ -49,8 +59,13 @@ abstract final class AppTextStyles {
           titleSmall: base.titleSmall?.copyWith(fontWeight: FontWeight.w600),
           bodyLarge: base.bodyLarge?.copyWith(fontWeight: FontWeight.w400),
           bodyMedium: base.bodyMedium?.copyWith(fontWeight: FontWeight.w400),
+          bodySmall: base.bodySmall?.copyWith(
+            fontWeight: FontWeight.w400,
+            color: colorScheme.onSurfaceVariant,
+          ),
           labelLarge: base.labelLarge?.copyWith(fontWeight: FontWeight.w600),
           labelMedium: base.labelMedium?.copyWith(fontWeight: FontWeight.w600),
+          labelSmall: base.labelSmall?.copyWith(fontWeight: FontWeight.w500),
         )
         .apply(
           fontFamily: family,

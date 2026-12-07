@@ -116,6 +116,7 @@ abstract final class AppTheme {
       useMaterial3: true,
       brightness: brightness,
       colorScheme: effectiveScheme,
+      fontFamily: AppTextStyles.fontFamily,
       scaffoldBackgroundColor: bg,
       textTheme: textTheme,
       iconTheme: IconThemeData(color: onSurface),

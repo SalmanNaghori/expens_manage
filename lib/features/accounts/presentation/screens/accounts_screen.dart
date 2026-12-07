@@ -11,6 +11,7 @@ import 'package:expens_manage/features/accounts/presentation/widgets/account_car
 import 'package:expens_manage/features/accounts/presentation/widgets/account_form_sheet.dart';
 import 'package:expens_manage/features/trash/data/services/trash_service.dart';
 import 'package:expens_manage/shared/widgets/app_scaffold.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -26,24 +27,37 @@ class AccountsScreen extends StatelessWidget {
       appBar: AppBar(
         title: const Text(AppStrings.accountsTitle),
         actions: <Widget>[
-          IconButton(
-            tooltip: AppStrings.addAccount,
-            icon: const Icon(Icons.add_rounded),
-            onPressed: () => AccountFormSheet.show(context),
-          ),
           BlocBuilder<AccountsCubit, AccountsState>(
             builder: (BuildContext context, AccountsState state) {
               final showArchived = state is AccountsSuccess
                   ? state.showArchived
                   : false;
               return IconButton(
-                tooltip: AppStrings.showArchived,
+                tooltip: showArchived
+                    ? 'Hide archived accounts'
+                    : AppStrings.showArchived,
                 icon: Icon(
-                  showArchived ? Icons.inventory_2 : Icons.inventory_2_outlined,
+                  showArchived
+                      ? Icons.archive_rounded
+                      : Icons.archive_outlined,
                 ),
-                onPressed: () => context.read<AccountsCubit>().load(
-                  showArchived: !showArchived,
-                ),
+                onPressed: () {
+                  HapticFeedback.selectionClick();
+                  final nextShow = !showArchived;
+                  context.read<AccountsCubit>().load(showArchived: nextShow);
+                  ScaffoldMessenger.of(context)
+                    ..hideCurrentSnackBar()
+                    ..showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          nextShow
+                              ? 'Showing archived accounts'
+                              : 'Hiding archived accounts',
+                        ),
+                        duration: const Duration(seconds: 2),
+                      ),
+                    );
+                },
               );
             },
           ),
