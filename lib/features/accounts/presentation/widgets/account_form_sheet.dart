@@ -1,11 +1,15 @@
 import 'package:expens_manage/core/error/app_exception.dart';
 import 'package:expens_manage/core/l10n/app_strings.dart';
+import 'package:expens_manage/core/sync/sync_status.dart';
+import 'package:expens_manage/core/theme/app_colors.dart';
 import 'package:expens_manage/core/theme/app_spacing.dart';
 import 'package:expens_manage/core/utils/currency_catalog.dart';
 import 'package:expens_manage/core/utils/currency_formatter.dart';
 import 'package:expens_manage/core/utils/money_utils.dart';
 import 'package:expens_manage/features/accounts/domain/entities/account.dart';
+import 'package:expens_manage/features/accounts/domain/usecases/get_accounts_with_balances_usecase.dart';
 import 'package:expens_manage/features/accounts/presentation/controller/accounts_cubit.dart';
+import 'package:expens_manage/features/accounts/presentation/widgets/account_card.dart';
 import 'package:expens_manage/features/settings/presentation/controller/currency_cubit.dart';
 import 'package:expens_manage/shared/widgets/color_picker_widget.dart';
 import 'package:expens_manage/shared/widgets/currency_picker_sheet.dart';
@@ -28,6 +32,7 @@ class AccountFormSheet extends StatefulWidget {
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
+      backgroundColor: Colors.transparent,
       builder: (BuildContext sheetContext) {
         return BlocProvider<AccountsCubit>.value(
           value: cubit,
@@ -42,15 +47,6 @@ class AccountFormSheet extends StatefulWidget {
 }
 
 class _AccountFormSheetState extends State<AccountFormSheet> {
-  static const List<int> _palette = <int>[
-    0xFF0F766E,
-    0xFF2563EB,
-    0xFF7C3AED,
-    0xFFD97706,
-    0xFFDC2626,
-    0xFF059669,
-  ];
-
   late final TextEditingController _nameController;
   late final TextEditingController _bankController;
   late final TextEditingController _balanceController;
@@ -66,6 +62,8 @@ class _AccountFormSheetState extends State<AccountFormSheet> {
   void initState() {
     super.initState();
     final existing = widget.existing;
+    final palette = AppChartPalette.light;
+
     _currency =
         existing?.currency ??
         context.read<CurrencyCubit>().state.defaultCurrency;
@@ -91,7 +89,19 @@ class _AccountFormSheetState extends State<AccountFormSheet> {
             ),
     );
     _type = existing?.type ?? AccountType.savings;
-    _colorValue = existing?.colorValue ?? _palette.first;
+    _colorValue = existing?.colorValue ?? palette.first.toARGB32();
+
+    void onFieldChanged() {
+      if (mounted) {
+        setState(() {});
+      }
+    }
+
+    _nameController.addListener(onFieldChanged);
+    _bankController.addListener(onFieldChanged);
+    _balanceController.addListener(onFieldChanged);
+    _last4Controller.addListener(onFieldChanged);
+    _creditLimitController.addListener(onFieldChanged);
   }
 
   @override
@@ -178,146 +188,231 @@ class _AccountFormSheetState extends State<AccountFormSheet> {
     final colorScheme = Theme.of(context).colorScheme;
     final currencyInfo = CurrencyCatalog.findByCode(_currency);
 
-    return SingleChildScrollView(
+    int parseBalanceMinor() {
+      try {
+        final digits = CurrencyFormatter.decimalDigitsFor(_currency);
+        return MoneyUtils.parseToMinorUnits(
+          _balanceController.text.trim().isEmpty ? '0' : _balanceController.text.trim(),
+          decimalDigits: digits,
+        );
+      } catch (_) {
+        return 0;
+      }
+    }
+
+    int parseCreditLimitMinor() {
+      try {
+        final digits = CurrencyFormatter.decimalDigitsFor(_currency);
+        return MoneyUtils.parseToMinorUnits(
+          _creditLimitController.text.trim().isEmpty ? '0' : _creditLimitController.text.trim(),
+          decimalDigits: digits,
+        );
+      } catch (_) {
+        return 0;
+      }
+    }
+
+    final previewAccount = Account(
+      uid: widget.existing?.uid ?? 'preview',
+      createdAt: widget.existing?.createdAt ?? DateTime.now(),
+      updatedAt: DateTime.now(),
+      syncStatus: SyncStatus.synced,
+      version: 1,
+      deviceId: 'preview',
+      name: _nameController.text.trim().isEmpty ? 'New Account' : _nameController.text.trim(),
+      bankName: _bankController.text.trim(),
+      type: _type,
+      currency: _currency,
+      openingBalanceMinor: parseBalanceMinor(),
+      colorValue: _colorValue,
+      accountNumberLast4: _last4Controller.text.trim(),
+      creditLimitMinor: parseCreditLimitMinor(),
+    );
+
+    final previewItem = AccountWithBalance(
+      account: previewAccount,
+      balanceMinor: parseBalanceMinor(),
+    );
+
+    return Container(
+      decoration: BoxDecoration(
+        color: colorScheme.surfaceContainerLow,
+        borderRadius: const BorderRadius.vertical(
+          top: Radius.circular(AppSpacing.radiusSheet),
+        ),
+      ),
       padding: EdgeInsets.fromLTRB(
         AppSpacing.md,
         AppSpacing.md,
         AppSpacing.md,
         AppSpacing.sheetBottomPadding(context),
       ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          Text(
-            widget.existing == null
-                ? AppStrings.addAccount
-                : AppStrings.editAccount,
-            style: textTheme.titleLarge,
-          ),
-          const SizedBox(height: AppSpacing.md),
-          TextField(
-            controller: _nameController,
-            textInputAction: TextInputAction.next,
-            decoration: const InputDecoration(
-              labelText: AppStrings.accountNameLabel,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          TextField(
-            controller: _bankController,
-            textInputAction: TextInputAction.next,
-            decoration: const InputDecoration(
-              labelText: AppStrings.bankNameLabel,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          Row(
-            children: <Widget>[
-              Expanded(
-                flex: 2,
-                child: DropdownButtonFormField<AccountType>(
-                  initialValue: _type,
-                  decoration: const InputDecoration(
-                    labelText: AppStrings.accountTypeLabel,
-                  ),
-                  items: AccountType.values
-                      .map(
-                        (AccountType t) => DropdownMenuItem<AccountType>(
-                          value: t,
-                          child: Text(t.name.toUpperCase()),
-                        ),
-                      )
-                      .toList(),
-                  onChanged: (AccountType? value) {
-                    if (value != null) {
-                      setState(() => _type = value);
-                    }
-                  },
-                ),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              Expanded(
-                flex: 1,
-                child: TextField(
-                  controller: _last4Controller,
-                  textInputAction: TextInputAction.next,
-                  keyboardType: TextInputType.number,
-                  maxLength: 4,
-                  decoration: const InputDecoration(
-                    labelText: 'Last 4 Digits',
-                    counterText: '',
-                  ),
-                ),
-              ),
-            ],
-          ),
-          if (_type == AccountType.credit) ...<Widget>[
-            const SizedBox(height: AppSpacing.sm),
-            TextField(
-              controller: _creditLimitController,
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: true,
-              ),
-              decoration: const InputDecoration(
-                labelText: 'Credit Limit',
-                hintText: 'e.g. 50000.00',
-              ),
-            ),
-          ],
-          const SizedBox(height: AppSpacing.sm),
-          Row(
-            children: <Widget>[
-              Expanded(
-                child: InkWell(
-                  onTap: _pickCurrency,
-                  borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-                  child: InputDecorator(
-                    decoration: const InputDecoration(
-                      labelText: 'Currency',
-                      suffixIcon: Icon(Icons.arrow_drop_down),
-                    ),
-                    child: Text(
-                      '${currencyInfo.flag} ${currencyInfo.code} ${currencyInfo.symbol}',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              Expanded(
-                child: TextField(
-                  controller: _balanceController,
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
-                    signed: true,
-                  ),
-                  decoration: const InputDecoration(
-                    labelText: AppStrings.openingBalanceLabel,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.md),
-          ColorPickerWidget(
-            selectedColorValue: _colorValue,
-            onColorSelected: (int val) => setState(() => _colorValue = val),
-          ),
-          if (_errorText != null) ...<Widget>[
-            const SizedBox(height: AppSpacing.sm),
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
             Text(
-              _errorText!,
-              style: textTheme.bodySmall?.copyWith(color: colorScheme.error),
+              widget.existing == null
+                  ? AppStrings.addAccount
+                  : AppStrings.editAccount,
+              style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+
+            // Live Card Preview Header
+            Text(
+              'Live Card Preview',
+              style: textTheme.labelSmall?.copyWith(
+                color: colorScheme.onSurfaceVariant,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            AccountCard(item: previewItem),
+            const SizedBox(height: AppSpacing.md),
+
+            // Name
+            TextField(
+              controller: _nameController,
+              textInputAction: TextInputAction.next,
+              decoration: const InputDecoration(
+                labelText: AppStrings.accountNameLabel,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+
+            // Bank Name
+            TextField(
+              controller: _bankController,
+              textInputAction: TextInputAction.next,
+              decoration: const InputDecoration(
+                labelText: AppStrings.bankNameLabel,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+
+            // Type & Last 4
+            Row(
+              children: <Widget>[
+                Expanded(
+                  flex: 2,
+                  child: DropdownButtonFormField<AccountType>(
+                    initialValue: _type,
+                    decoration: const InputDecoration(
+                      labelText: AppStrings.accountTypeLabel,
+                    ),
+                    items: AccountType.values
+                        .map(
+                          (AccountType t) => DropdownMenuItem<AccountType>(
+                            value: t,
+                            child: Text(t.name.toUpperCase()),
+                          ),
+                        )
+                        .toList(),
+                    onChanged: (AccountType? value) {
+                      if (value != null) {
+                        setState(() => _type = value);
+                      }
+                    },
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  flex: 1,
+                  child: TextField(
+                    controller: _last4Controller,
+                    textInputAction: TextInputAction.next,
+                    keyboardType: TextInputType.number,
+                    maxLength: 4,
+                    decoration: const InputDecoration(
+                      labelText: 'Last 4 Digits',
+                      counterText: '',
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            if (_type == AccountType.credit) ...<Widget>[
+              const SizedBox(height: AppSpacing.sm),
+              TextField(
+                controller: _creditLimitController,
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                decoration: const InputDecoration(
+                  labelText: 'Credit Limit',
+                  hintText: 'e.g. 50000.00',
+                ),
+              ),
+            ],
+            const SizedBox(height: AppSpacing.sm),
+
+            // Currency & Opening Balance
+            Row(
+              children: <Widget>[
+                Expanded(
+                  child: InkWell(
+                    onTap: _pickCurrency,
+                    borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+                    child: InputDecorator(
+                      decoration: const InputDecoration(
+                        labelText: 'Currency',
+                        suffixIcon: Icon(Icons.arrow_drop_down),
+                      ),
+                      child: Text(
+                        '${currencyInfo.flag} ${currencyInfo.code} ${currencyInfo.symbol}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: TextField(
+                    controller: _balanceController,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                      signed: true,
+                    ),
+                    decoration: const InputDecoration(
+                      labelText: AppStrings.openingBalanceLabel,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.md),
+
+            // Account Color Swatches
+            Text(
+              'Account Accent Color',
+              style: textTheme.labelMedium?.copyWith(
+                color: colorScheme.onSurfaceVariant,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            ColorPickerWidget(
+              selectedColorValue: _colorValue,
+              onColorSelected: (int val) => setState(() => _colorValue = val),
+            ),
+            if (_errorText != null) ...<Widget>[
+              const SizedBox(height: AppSpacing.sm),
+              Text(
+                _errorText!,
+                style: textTheme.bodySmall?.copyWith(color: colorScheme.error),
+              ),
+            ],
+            const SizedBox(height: AppSpacing.md),
+
+            // Submit Button
+            FilledButton(
+              onPressed: _submitting ? null : _submit,
+              child: const Text(AppStrings.saveLabel),
             ),
           ],
-          const SizedBox(height: AppSpacing.md),
-          FilledButton(
-            onPressed: _submitting ? null : _submit,
-            child: const Text(AppStrings.saveLabel),
-          ),
-        ],
+        ),
       ),
     );
   }
