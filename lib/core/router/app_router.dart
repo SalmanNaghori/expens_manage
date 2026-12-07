@@ -432,24 +432,6 @@ class _AddTransactionRouteLoaderState extends State<_AddTransactionRouteLoader> 
   }
 }
 
-class _FabAboveBottomBarLocation extends FloatingActionButtonLocation {
-  const _FabAboveBottomBarLocation();
-
-  @override
-  Offset getOffset(ScaffoldPrelayoutGeometry scaffoldGeometry) {
-    final fabWidth = scaffoldGeometry.floatingActionButtonSize.width;
-    final fabHeight = scaffoldGeometry.floatingActionButtonSize.height;
-    final contentWidth = scaffoldGeometry.scaffoldSize.width;
-    final contentHeight = scaffoldGeometry.scaffoldSize.height;
-
-    final x = contentWidth - fabWidth - AppSpacing.md;
-    final bottomInset = scaffoldGeometry.minInsets.bottom;
-    final y = contentHeight - bottomInset - AppSpacing.bottomBarHeight - fabHeight - AppSpacing.xl * 2.2;
-
-    return Offset(x, y);
-  }
-}
-
 class _AppShellScaffold extends StatelessWidget {
   const _AppShellScaffold({required this.navigationShell});
 
@@ -500,9 +482,9 @@ class _AppShellScaffold extends StatelessWidget {
     final disableAnimations = MediaQuery.disableAnimationsOf(context);
 
     return Scaffold(
-      extendBody: true,
+      extendBody: false,
       body: navigationShell,
-      floatingActionButtonLocation: const _FabAboveBottomBarLocation(),
+      floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
       floatingActionButton: Hero(
         tag: AddTransactionScreen.heroTag,
         createRectTween: AddTransactionScreen.createHeroRectTween,

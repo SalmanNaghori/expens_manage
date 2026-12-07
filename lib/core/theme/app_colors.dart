@@ -63,6 +63,18 @@ class AppColors extends ThemeExtension<AppColors> {
         : const Color(0xFFFFFFFF);
   }
 
+  /// Safely resolves a stored ARGB integer [colorValue] into a fully-opaque Flutter
+  /// [Color], defaulting to [fallback] if [colorValue] is null or 0.
+  static Color resolveColor(int? colorValue, {Color fallback = seed}) {
+    if (colorValue == null || colorValue == 0) {
+      return fallback;
+    }
+    final val = (colorValue & 0xFF000000) == 0
+        ? (colorValue | 0xFF000000)
+        : colorValue;
+    return Color(val);
+  }
+
   /// Positive / income color (sage green).
   final Color income;
 

@@ -121,9 +121,10 @@ class CategoryAvatar extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final appColors = context.appColors;
-    final baseColor = colorValue != null
-        ? Color(colorValue!)
-        : (iconName == 'transfer' ? appColors.transfer : scheme.primary);
+    final baseColor = AppColors.resolveColor(
+      colorValue,
+      fallback: iconName == 'transfer' ? appColors.transfer : scheme.primary,
+    );
 
     return Container(
       width: size,

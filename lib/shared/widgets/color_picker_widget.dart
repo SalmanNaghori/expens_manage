@@ -30,19 +30,20 @@ class ColorPickerWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = swatches ?? AppChartPalette.of(context);
     final scheme = Theme.of(context).colorScheme;
+    final resolvedSelected = AppColors.resolveColor(selectedColorValue).toARGB32();
     final hasSelected = palette.any(
-      (Color c) => c.toARGB32() == selectedColorValue,
+      (Color c) => AppColors.resolveColor(c.toARGB32()).toARGB32() == resolvedSelected,
     );
     final displaySwatches = hasSelected
         ? palette
-        : <Color>[Color(selectedColorValue), ...palette];
+        : <Color>[AppColors.resolveColor(selectedColorValue), ...palette];
 
     return Wrap(
       spacing: AppSpacing.sm,
       runSpacing: AppSpacing.sm,
       children: displaySwatches.map((Color swatch) {
-        final value = swatch.toARGB32();
-        final isSelected = value == selectedColorValue;
+        final value = AppColors.resolveColor(swatch.toARGB32()).toARGB32();
+        final isSelected = value == resolvedSelected;
         final fgColor = AppColors.onColor(swatch);
 
         return GestureDetector(

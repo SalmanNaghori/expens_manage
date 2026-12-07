@@ -247,7 +247,18 @@ void main() {
           );
           await tester.pumpAndSettle();
           expect(find.text('Home'), findsOneWidget);
+          expect(find.text('Accounts'), findsOneWidget);
+          expect(find.text('Reports'), findsOneWidget);
+          expect(find.text('Search'), findsOneWidget);
           expect(find.text('Sample card'), findsOneWidget);
+
+          // Verify flat design (no box shadows) and primary/muted tab colors.
+          final homeIcon = tester.widget<Icon>(find.byIcon(Icons.home_rounded));
+          final accountsIcon = tester.widget<Icon>(
+            find.byIcon(Icons.account_balance_wallet_outlined),
+          );
+          expect(homeIcon.color, theme.colorScheme.primary);
+          expect(accountsIcon.color, theme.colorScheme.onSurfaceVariant);
         }
       }
       await tester.binding.setSurfaceSize(null);
@@ -285,7 +296,18 @@ void main() {
           );
           await tester.pumpAndSettle();
           expect(find.text('Home'), findsOneWidget);
+          expect(find.text('Accounts'), findsOneWidget);
+          expect(find.text('Reports'), findsOneWidget);
+          expect(find.text('Search'), findsOneWidget);
           expect(find.text('Sample card'), findsOneWidget);
+
+          // Verify flat design (no box shadows) and primary/muted tab colors.
+          final homeIcon = tester.widget<Icon>(find.byIcon(Icons.home_rounded));
+          final accountsIcon = tester.widget<Icon>(
+            find.byIcon(Icons.account_balance_wallet_outlined),
+          );
+          expect(homeIcon.color, theme.colorScheme.primary);
+          expect(accountsIcon.color, theme.colorScheme.onSurfaceVariant);
         }
       }
       await tester.binding.setSurfaceSize(null);

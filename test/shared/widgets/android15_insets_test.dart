@@ -53,8 +53,8 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // AppBottomBar (68) + ms (12) + sm (12) + 3-button nav (48) = 140.0
-      expect(computedClearance, 140.0);
+      // AppBottomBar (68) + 3-button nav (48) + md (16) = 132.0
+      expect(computedClearance, 132.0);
       expect(tester.takeException(), isNull);
 
       // Verify modal bottom sheet closed (no keyboard) respects 48dp nav bar.

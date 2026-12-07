@@ -57,7 +57,7 @@ class AccountCard extends StatelessWidget {
     final scheme = theme.colorScheme;
     final textTheme = theme.textTheme;
 
-    final accentColor = Color(account.colorValue);
+    final accentColor = AppColors.resolveColor(account.colorValue, fallback: scheme.primary);
     final isCredit = account.type == AccountType.credit;
     final balance = item.balanceMinor;
 
