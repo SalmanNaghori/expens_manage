@@ -9,8 +9,8 @@ import 'package:expens_manage/features/accounts/domain/entities/account.dart';
 import 'package:expens_manage/features/accounts/domain/repositories/account_repository.dart';
 import 'package:expens_manage/features/accounts/presentation/controller/accounts_cubit.dart';
 import 'package:expens_manage/features/accounts/presentation/screens/account_detail_screen.dart';
+import 'package:expens_manage/features/accounts/presentation/screens/account_form_screen.dart';
 import 'package:expens_manage/features/accounts/presentation/screens/accounts_screen.dart';
-import 'package:expens_manage/features/accounts/presentation/widgets/account_form_sheet.dart';
 import 'package:expens_manage/features/budgets/presentation/controller/budgets_cubit.dart';
 import 'package:expens_manage/features/budgets/presentation/screens/budgets_screen.dart';
 import 'package:expens_manage/features/categories/domain/entities/category.dart';
@@ -73,6 +73,7 @@ abstract final class AppRoutes {
   static const String debugLogs = '/more/debug-logs';
   static const String addTransaction = '/add-transaction';
   static const String accountDetail = '/account-detail';
+  static const String accountForm = '/account-form';
 }
 
 /// Application [GoRouter] configuration with a 4-tab shell and bottom-right FAB.
@@ -253,6 +254,20 @@ abstract final class AppRouter {
             return _sharedAxisPage(
               state: state,
               child: AccountDetailScreen(accountUid: uid),
+            );
+          },
+        ),
+        GoRoute(
+          parentNavigatorKey: _rootNavigatorKey,
+          path: AppRoutes.accountForm,
+          pageBuilder: (BuildContext context, GoRouterState state) {
+            final existing = state.extra as Account?;
+            return _sharedAxisPage(
+              state: state,
+              child: BlocProvider<AccountsCubit>.value(
+                value: sl<AccountsCubit>(),
+                child: AccountFormScreen(existing: existing),
+              ),
             );
           },
         ),
@@ -520,7 +535,7 @@ class _AppShellScaffold extends StatelessWidget {
         context.push<bool>(AppRoutes.addTransaction);
         break;
       case 1:
-        AccountFormSheet.show(context);
+        context.push<bool>(AppRoutes.accountForm);
         break;
       case 2:
         ReportFilterSheet.show(context);

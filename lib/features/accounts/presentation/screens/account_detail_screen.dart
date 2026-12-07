@@ -6,12 +6,13 @@ import 'package:expens_manage/core/theme/app_spacing.dart';
 import 'package:expens_manage/core/theme/app_text_styles.dart';
 import 'package:expens_manage/core/utils/currency_formatter.dart';
 import 'package:expens_manage/core/utils/date_utils.dart';
+import 'package:expens_manage/core/router/app_router.dart';
 import 'package:expens_manage/features/accounts/domain/entities/account.dart';
 import 'package:expens_manage/features/accounts/domain/repositories/account_repository.dart';
 import 'package:expens_manage/features/accounts/domain/usecases/get_accounts_with_balances_usecase.dart';
 import 'package:expens_manage/features/accounts/presentation/controller/accounts_cubit.dart';
 import 'package:expens_manage/features/accounts/presentation/widgets/account_card.dart';
-import 'package:expens_manage/features/accounts/presentation/widgets/account_form_sheet.dart';
+import 'package:go_router/go_router.dart';
 import 'package:expens_manage/features/categories/domain/entities/category.dart';
 import 'package:expens_manage/features/categories/domain/repositories/category_repository.dart';
 import 'package:expens_manage/features/transactions/domain/entities/transaction_entry.dart';
@@ -114,10 +115,64 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
 
   Future<void> _editAccount() async {
     if (_account == null) return;
-    final saved = await AccountFormSheet.show(context, existing: _account);
+    final saved = await context.push<bool>(
+      AppRoutes.accountForm,
+      extra: _account,
+    );
     if (saved == true && mounted) {
       await context.read<AccountsCubit>().load();
       await _loadData();
+    }
+  }
+
+  Future<void> _confirmArchive() async {
+    if (_account == null) return;
+    final isArchived = _account!.isArchived;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext dialogContext) {
+        return AlertDialog(
+          title: Text(isArchived ? 'Unarchive Account?' : 'Archive Account?'),
+          content: Text(
+            isArchived
+                ? 'Unarchiving "${_account!.name}" will restore it to your active Accounts list.'
+                : 'Archiving "${_account!.name}" will hide it from your active accounts while preserving its balance and transaction history.',
+          ),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: const Text(AppStrings.cancelLabel),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: Text(isArchived ? 'Unarchive' : 'Archive'),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (confirmed == true && mounted) {
+      final accountsCubit = context.read<AccountsCubit>();
+      await accountsCubit.toggleArchive(_account!);
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(
+              content: Text(
+                isArchived
+                    ? 'Account unarchived successfully'
+                    : 'Account archived successfully',
+              ),
+            ),
+          );
+        if (!isArchived) {
+          Navigator.of(context).pop();
+        } else {
+          await _loadData();
+        }
+      }
     }
   }
 
@@ -196,8 +251,7 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
           PopupMenuButton<String>(
             onSelected: (String action) async {
               if (action == 'archive') {
-                await context.read<AccountsCubit>().toggleArchive(acc);
-                await _loadData();
+                await _confirmArchive();
               } else if (action == 'delete') {
                 await _confirmDelete();
               }

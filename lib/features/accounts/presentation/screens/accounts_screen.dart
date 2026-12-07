@@ -8,7 +8,6 @@ import 'package:expens_manage/features/accounts/presentation/controller/accounts
 import 'package:expens_manage/features/accounts/presentation/controller/accounts_state.dart';
 import 'package:expens_manage/features/accounts/presentation/screens/account_detail_screen.dart';
 import 'package:expens_manage/features/accounts/presentation/widgets/account_card.dart';
-import 'package:expens_manage/features/accounts/presentation/widgets/account_form_sheet.dart';
 import 'package:expens_manage/features/trash/data/services/trash_service.dart';
 import 'package:expens_manage/shared/widgets/app_scaffold.dart';
 import 'package:flutter/services.dart';
@@ -102,7 +101,7 @@ class AccountsScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: AppSpacing.md),
                     FilledButton.icon(
-                      onPressed: () => AccountFormSheet.show(context),
+                      onPressed: () => context.push(AppRoutes.accountForm),
                       icon: const Icon(Icons.add),
                       label: const Text(AppStrings.addAccount),
                     ),
@@ -148,9 +147,29 @@ class _AccountTile extends StatelessWidget {
           icon: const Icon(Icons.more_vert_rounded),
           onSelected: (String value) async {
             if (value == 'edit') {
-              await AccountFormSheet.show(context, existing: account);
+              final saved = await context.push<bool>(
+                AppRoutes.accountForm,
+                extra: account,
+              );
+              if (saved == true && context.mounted) {
+                await context.read<AccountsCubit>().load();
+              }
             } else if (value == 'archive') {
+              final wasArchived = account.isArchived;
               await context.read<AccountsCubit>().toggleArchive(account);
+              if (context.mounted) {
+                ScaffoldMessenger.of(context)
+                  ..hideCurrentSnackBar()
+                  ..showSnackBar(
+                    SnackBar(
+                      content: Text(
+                        wasArchived
+                            ? 'Account unarchived successfully'
+                            : 'Account archived successfully',
+                      ),
+                    ),
+                  );
+              }
             } else if (value == 'delete') {
               final cubit = context.read<AccountsCubit>();
               final confirmed = await showDialog<bool>(
