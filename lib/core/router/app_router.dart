@@ -152,7 +152,14 @@ abstract final class AppRouter {
                 );
               },
           builder: (BuildContext context, GoRouterState state, StatefulNavigationShell navigationShell) {
-            return _AppShellScaffold(navigationShell: navigationShell);
+            return MultiBlocProvider(
+              providers: <BlocProvider<dynamic>>[
+                BlocProvider<AccountsCubit>(create: (_) => sl<AccountsCubit>()..load()),
+                BlocProvider<ReportsCubit>(create: (_) => sl<ReportsCubit>()..load()),
+                BlocProvider<TransactionsCubit>(create: (_) => sl<TransactionsCubit>()..load()),
+              ],
+              child: _AppShellScaffold(navigationShell: navigationShell),
+            );
           },
           branches: <StatefulShellBranch>[
             StatefulShellBranch(
@@ -173,10 +180,7 @@ abstract final class AppRouter {
                 GoRoute(
                   path: AppRoutes.accounts,
                   builder: (BuildContext context, GoRouterState state) {
-                    return BlocProvider<AccountsCubit>(
-                      create: (_) => sl<AccountsCubit>()..load(),
-                      child: const AccountsScreen(),
-                    );
+                    return const AccountsScreen();
                   },
                 ),
               ],
@@ -186,10 +190,7 @@ abstract final class AppRouter {
                 GoRoute(
                   path: AppRoutes.reports,
                   builder: (BuildContext context, GoRouterState state) {
-                    return BlocProvider<ReportsCubit>(
-                      create: (_) => sl<ReportsCubit>()..load(),
-                      child: const ReportsScreen(),
-                    );
+                    return const ReportsScreen();
                   },
                 ),
               ],
@@ -199,10 +200,7 @@ abstract final class AppRouter {
                 GoRoute(
                   path: AppRoutes.search,
                   builder: (BuildContext context, GoRouterState state) {
-                    return BlocProvider<TransactionsCubit>(
-                      create: (_) => sl<TransactionsCubit>()..load(),
-                      child: const TransactionSearchScreen(),
-                    );
+                    return const TransactionSearchScreen();
                   },
                 ),
               ],
@@ -434,6 +432,24 @@ class _AddTransactionRouteLoaderState extends State<_AddTransactionRouteLoader> 
   }
 }
 
+class _FabAboveBottomBarLocation extends FloatingActionButtonLocation {
+  const _FabAboveBottomBarLocation();
+
+  @override
+  Offset getOffset(ScaffoldPrelayoutGeometry scaffoldGeometry) {
+    final fabWidth = scaffoldGeometry.floatingActionButtonSize.width;
+    final fabHeight = scaffoldGeometry.floatingActionButtonSize.height;
+    final contentWidth = scaffoldGeometry.scaffoldSize.width;
+    final contentHeight = scaffoldGeometry.scaffoldSize.height;
+
+    final x = contentWidth - fabWidth - AppSpacing.md;
+    final bottomInset = scaffoldGeometry.minInsets.bottom;
+    final y = contentHeight - bottomInset - AppSpacing.bottomBarHeight - fabHeight - AppSpacing.xl * 2.2;
+
+    return Offset(x, y);
+  }
+}
+
 class _AppShellScaffold extends StatelessWidget {
   const _AppShellScaffold({required this.navigationShell});
 
@@ -481,72 +497,72 @@ class _AppShellScaffold extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final currentIndex = navigationShell.currentIndex;
-    final bottomInset = MediaQuery.paddingOf(context).bottom;
     final disableAnimations = MediaQuery.disableAnimationsOf(context);
 
     return Scaffold(
       extendBody: true,
-      body: Stack(
-        children: <Widget>[
-          navigationShell,
-          Positioned(
-            right: AppSpacing.md,
-            bottom: AppSpacing.bottomBarHeight + AppSpacing.ms + AppSpacing.sm + bottomInset,
-            child: Hero(
-              tag: AddTransactionScreen.heroTag,
-              createRectTween: AddTransactionScreen.createHeroRectTween,
-              child: Material(
-                color: scheme.primary,
-                shape: const CircleBorder(),
-                elevation: 0,
-                shadowColor: AppColors.shadow,
-                child: Tooltip(
-                  message: _fabTooltip(currentIndex),
-                  child: InkWell(
-                    customBorder: const CircleBorder(),
-                    onTap: () => _onFabTap(context, currentIndex),
-                    child: Container(
-                      width: AppSpacing.centerFabSize,
-                      height: AppSpacing.centerFabSize,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: scheme.primary,
-                        boxShadow: const <BoxShadow>[
-                          BoxShadow(
-                            color: AppColors.shadow,
-                            blurRadius: AppSpacing.md,
-                            offset: Offset(0, AppSpacing.xs),
-                          ),
-                        ],
-                      ),
-                      alignment: Alignment.center,
-                      child: AnimatedSwitcher(
-                        duration: disableAnimations ? AppDurations.zero : AppDurations.fast,
-                        transitionBuilder: (Widget child, Animation<double> animation) {
-                          return ScaleTransition(
-                            scale: animation,
-                            child: FadeTransition(opacity: animation, child: child),
-                          );
-                        },
-                        child: Icon(
-                          _fabIcon(currentIndex),
-                          key: ValueKey<int>(currentIndex < 2 ? 0 : 1),
-                          size: AppSpacing.iconLg,
-                          color: scheme.onPrimary,
-                        ),
-                      ),
+      body: navigationShell,
+      floatingActionButtonLocation: const _FabAboveBottomBarLocation(),
+      floatingActionButton: Hero(
+        tag: AddTransactionScreen.heroTag,
+        createRectTween: AddTransactionScreen.createHeroRectTween,
+        child: Material(
+          color: scheme.primary,
+          shape: const CircleBorder(),
+          elevation: 3,
+          shadowColor: AppColors.shadow,
+          child: Tooltip(
+            message: _fabTooltip(currentIndex),
+            child: InkWell(
+              customBorder: const CircleBorder(),
+              onTap: () => _onFabTap(context, currentIndex),
+              child: Container(
+                width: AppSpacing.centerFabSize,
+                height: AppSpacing.centerFabSize,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: scheme.primary,
+                  boxShadow: const <BoxShadow>[
+                    BoxShadow(
+                      color: AppColors.shadow,
+                      blurRadius: AppSpacing.md,
+                      offset: Offset(0, AppSpacing.xs),
                     ),
+                  ],
+                ),
+                alignment: Alignment.center,
+                child: AnimatedSwitcher(
+                  duration: disableAnimations
+                      ? AppDurations.zero
+                      : AppDurations.fast,
+                  transitionBuilder: (
+                    Widget child,
+                    Animation<double> animation,
+                  ) {
+                    return ScaleTransition(
+                      scale: animation,
+                      child: FadeTransition(opacity: animation, child: child),
+                    );
+                  },
+                  child: Icon(
+                    _fabIcon(currentIndex),
+                    key: ValueKey<int>(currentIndex < 2 ? 0 : 1),
+                    size: AppSpacing.iconLg,
+                    color: scheme.onPrimary,
                   ),
                 ),
               ),
             ),
           ),
-        ],
+        ),
       ),
       bottomNavigationBar: AppBottomBar(
         selectedIndex: currentIndex,
         onSelectTab: (int index) {
-          navigationShell.goBranch(index, initialLocation: index == currentIndex);
+          navigationShell.goBranch(
+            index,
+            initialLocation: index == currentIndex,
+          );
         },
       ),
     );
