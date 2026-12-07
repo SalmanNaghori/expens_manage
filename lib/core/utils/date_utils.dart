@@ -29,6 +29,12 @@ abstract final class AppDateUtils {
     return DateFormat('dd MMM yyyy', locale).format(local);
   }
 
+  /// Formats a [dateTime] into `MMM yyyy` display (e.g. `Dec 2026`).
+  static String formatMonthYear(DateTime dateTime, {String? locale}) {
+    final local = dateTime.toLocal();
+    return DateFormat('MMM yyyy', locale).format(local);
+  }
+
   /// Formats a [dateTime] as ISO-8601 UTC string for backup/export payloads.
   static String toIsoUtcString(DateTime dateTime) =>
       toUtc(dateTime).toIso8601String();

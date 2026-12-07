@@ -119,9 +119,7 @@ class DashboardScreen extends StatelessWidget {
         builder: (BuildContext context, DashboardState state) {
           return Scaffold(
             appBar: AppBar(
-              title: Text(
-                '${AppDateUtils.greeting()}, ${_profileName(context)}',
-              ),
+              title: const Text(AppStrings.appTitle),
               actions: <Widget>[
                 BlocBuilder<ActiveProfileCubit, ActiveProfileState>(
                   builder: (BuildContext ctx, ActiveProfileState profState) {
@@ -182,6 +180,34 @@ class DashboardScreen extends StatelessWidget {
                   ),
                   children: <Widget>[
                     if (permCubit != null) const NotificationPermissionBanner(),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                        AppSpacing.md,
+                        AppSpacing.xs,
+                        AppSpacing.md,
+                        AppSpacing.sm,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Text(
+                            '${AppDateUtils.greeting()}, ${_profileName(context)}',
+                            style: Theme.of(context).textTheme.headlineLarge?.copyWith(
+                              fontSize: 26,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: -0.5,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            "Here's your financial overview",
+                            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                              color: Theme.of(context).colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                     StaggeredEntrance(
                       index: 0,
                       child: DashboardBalanceHero(state: state),
