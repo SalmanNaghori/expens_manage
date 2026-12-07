@@ -52,6 +52,9 @@ class _AccountFormSheetState extends State<AccountFormSheet> {
   late final TextEditingController _balanceController;
   late final TextEditingController _last4Controller;
   late final TextEditingController _creditLimitController;
+  late final TextEditingController _statementDayController;
+  late final TextEditingController _dueDayController;
+  late final TextEditingController _notesController;
   late String _currency;
   late AccountType _type;
   late int _colorValue;
@@ -89,6 +92,18 @@ class _AccountFormSheetState extends State<AccountFormSheet> {
               decimalDigits: digits,
             ),
     );
+    _statementDayController = TextEditingController(
+      text: existing == null || existing.statementDay == 0
+          ? ''
+          : existing.statementDay.toString(),
+    );
+    _dueDayController = TextEditingController(
+      text: existing == null || existing.dueDay == 0
+          ? ''
+          : existing.dueDay.toString(),
+    );
+    _notesController = TextEditingController(text: existing?.notes ?? '');
+
     _type = existing?.type ?? AccountType.savings;
     _colorValue = existing?.colorValue ?? palette.first.toARGB32();
     _accentColorValue = (existing != null && existing.accentColorValue != 0)
@@ -106,6 +121,9 @@ class _AccountFormSheetState extends State<AccountFormSheet> {
     _balanceController.addListener(onFieldChanged);
     _last4Controller.addListener(onFieldChanged);
     _creditLimitController.addListener(onFieldChanged);
+    _statementDayController.addListener(onFieldChanged);
+    _dueDayController.addListener(onFieldChanged);
+    _notesController.addListener(onFieldChanged);
   }
 
   @override
@@ -115,6 +133,9 @@ class _AccountFormSheetState extends State<AccountFormSheet> {
     _balanceController.dispose();
     _last4Controller.dispose();
     _creditLimitController.dispose();
+    _statementDayController.dispose();
+    _dueDayController.dispose();
+    _notesController.dispose();
     super.dispose();
   }
 
@@ -159,6 +180,9 @@ class _AccountFormSheetState extends State<AccountFormSheet> {
       } catch (_) {}
     }
 
+    final statementDay = int.tryParse(_statementDayController.text.trim()) ?? 0;
+    final dueDay = int.tryParse(_dueDayController.text.trim()) ?? 0;
+
     final ok = await context.read<AccountsCubit>().saveAccount(
       existing: widget.existing,
       name: _nameController.text,
@@ -170,6 +194,9 @@ class _AccountFormSheetState extends State<AccountFormSheet> {
       accentColorValue: _accentColorValue,
       accountNumberLast4: _last4Controller.text.trim(),
       creditLimitMinor: creditLimitMinor,
+      statementDay: statementDay,
+      dueDay: dueDay,
+      notes: _notesController.text.trim(),
     );
 
     if (!mounted) {
@@ -217,6 +244,9 @@ class _AccountFormSheetState extends State<AccountFormSheet> {
       }
     }
 
+    final statementDay = int.tryParse(_statementDayController.text.trim()) ?? 0;
+    final dueDay = int.tryParse(_dueDayController.text.trim()) ?? 0;
+
     final previewAccount = Account(
       uid: widget.existing?.uid ?? 'preview',
       createdAt: widget.existing?.createdAt ?? DateTime.now(),
@@ -233,6 +263,9 @@ class _AccountFormSheetState extends State<AccountFormSheet> {
       accentColorValue: _accentColorValue,
       accountNumberLast4: _last4Controller.text.trim(),
       creditLimitMinor: parseCreditLimitMinor(),
+      statementDay: statementDay,
+      dueDay: dueDay,
+      notes: _notesController.text.trim(),
     );
 
     final previewItem = AccountWithBalance(
@@ -258,11 +291,20 @@ class _AccountFormSheetState extends State<AccountFormSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            Text(
-              widget.existing == null
-                  ? AppStrings.addAccount
-                  : AppStrings.editAccount,
-              style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: <Widget>[
+                Text(
+                  widget.existing == null
+                      ? AppStrings.addAccount
+                      : AppStrings.editAccount,
+                  style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+                ),
+                IconButton(
+                  icon: const Icon(Icons.close_rounded),
+                  onPressed: () => Navigator.of(context).pop(false),
+                ),
+              ],
             ),
             const SizedBox(height: AppSpacing.sm),
 
@@ -351,6 +393,34 @@ class _AccountFormSheetState extends State<AccountFormSheet> {
                   hintText: 'e.g. 50000.00',
                 ),
               ),
+              const SizedBox(height: AppSpacing.sm),
+              Row(
+                children: <Widget>[
+                  Expanded(
+                    child: TextField(
+                      controller: _statementDayController,
+                      keyboardType: TextInputType.number,
+                      maxLength: 2,
+                      decoration: const InputDecoration(
+                        labelText: 'Statement Day (1-31)',
+                        counterText: '',
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: TextField(
+                      controller: _dueDayController,
+                      keyboardType: TextInputType.number,
+                      maxLength: 2,
+                      decoration: const InputDecoration(
+                        labelText: 'Due Day (1-31)',
+                        counterText: '',
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ],
             const SizedBox(height: AppSpacing.sm),
 
@@ -388,6 +458,17 @@ class _AccountFormSheetState extends State<AccountFormSheet> {
                   ),
                 ),
               ],
+            ),
+            const SizedBox(height: AppSpacing.sm),
+
+            // Notes / Description
+            TextField(
+              controller: _notesController,
+              maxLines: 2,
+              decoration: const InputDecoration(
+                labelText: 'Notes / Description',
+                hintText: 'Optional account details...',
+              ),
             ),
             const SizedBox(height: AppSpacing.md),
 

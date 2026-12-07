@@ -44,6 +44,9 @@ class Account extends SyncEntity {
     this.accentColorValue = 0,
     this.accountNumberLast4 = '',
     this.creditLimitMinor = 0,
+    this.statementDay = 0,
+    this.dueDay = 0,
+    this.notes = '',
     this.isArchived = false,
   });
 
@@ -77,6 +80,15 @@ class Account extends SyncEntity {
   /// Optional credit limit in minor units (for Credit Cards).
   final int creditLimitMinor;
 
+  /// Billing cycle statement day (1-31).
+  final int statementDay;
+
+  /// Payment due day (1-31).
+  final int dueDay;
+
+  /// Optional account notes or description.
+  final String notes;
+
   /// Whether the account is archived from active selection.
   final bool isArchived;
 
@@ -92,6 +104,9 @@ class Account extends SyncEntity {
     int? accentColorValue,
     String? accountNumberLast4,
     int? creditLimitMinor,
+    int? statementDay,
+    int? dueDay,
+    String? notes,
     bool? isArchived,
     DateTime? updatedAt,
     DateTime? deletedAt,
@@ -119,6 +134,9 @@ class Account extends SyncEntity {
       accentColorValue: accentColorValue ?? this.accentColorValue,
       accountNumberLast4: accountNumberLast4 ?? this.accountNumberLast4,
       creditLimitMinor: creditLimitMinor ?? this.creditLimitMinor,
+      statementDay: statementDay ?? this.statementDay,
+      dueDay: dueDay ?? this.dueDay,
+      notes: notes ?? this.notes,
       isArchived: isArchived ?? this.isArchived,
     );
   }
@@ -145,6 +163,9 @@ class Account extends SyncEntity {
     'accentColorValue': accentColorValue,
     'accountNumberLast4': accountNumberLast4,
     'creditLimitMinor': creditLimitMinor,
+    'statementDay': statementDay,
+    'dueDay': dueDay,
+    'notes': notes,
     'isArchived': isArchived,
   };
 
@@ -168,6 +189,9 @@ class Account extends SyncEntity {
     accentColorValue,
     accountNumberLast4,
     creditLimitMinor,
+    statementDay,
+    dueDay,
+    notes,
     isArchived,
   ];
 }

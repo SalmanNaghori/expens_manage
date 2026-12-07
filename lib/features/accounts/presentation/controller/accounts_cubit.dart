@@ -67,6 +67,9 @@ class AccountsCubit extends Cubit<AccountsState> {
     int accentColorValue = 0,
     String accountNumberLast4 = '',
     int creditLimitMinor = 0,
+    int statementDay = 0,
+    int dueDay = 0,
+    String notes = '',
   }) async {
     try {
       final saved = await _saveAccount(
@@ -80,6 +83,9 @@ class AccountsCubit extends Cubit<AccountsState> {
         accentColorValue: accentColorValue,
         accountNumberLast4: accountNumberLast4,
         creditLimitMinor: creditLimitMinor,
+        statementDay: statementDay,
+        dueDay: dueDay,
+        notes: notes,
         isArchived: existing?.isArchived ?? false,
       );
       _talker.info('Saved account uid=${saved.uid}');

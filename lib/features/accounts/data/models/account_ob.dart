@@ -26,6 +26,9 @@ class AccountOb {
     this.accentColorValue = 0,
     this.accountNumberLast4 = '',
     this.creditLimitMinor = 0,
+    this.statementDay = 0,
+    this.dueDay = 0,
+    this.notes = '',
     this.isArchived = false,
   });
 
@@ -51,6 +54,9 @@ class AccountOb {
       accentColorValue: domain.accentColorValue,
       accountNumberLast4: domain.accountNumberLast4,
       creditLimitMinor: domain.creditLimitMinor,
+      statementDay: domain.statementDay,
+      dueDay: domain.dueDay,
+      notes: domain.notes,
       isArchived: domain.isArchived,
     );
   }
@@ -81,6 +87,9 @@ class AccountOb {
   int accentColorValue;
   String accountNumberLast4;
   int creditLimitMinor;
+  int statementDay;
+  int dueDay;
+  String notes;
   bool isArchived;
 
   /// Converts this ObjectBox record into a domain [Account].
@@ -106,6 +115,9 @@ class AccountOb {
       accentColorValue: accentColorValue,
       accountNumberLast4: accountNumberLast4,
       creditLimitMinor: creditLimitMinor,
+      statementDay: statementDay,
+      dueDay: dueDay,
+      notes: notes,
       isArchived: isArchived,
     );
   }

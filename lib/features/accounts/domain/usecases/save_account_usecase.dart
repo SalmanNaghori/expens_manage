@@ -9,11 +9,9 @@ import 'package:expens_manage/features/accounts/domain/repositories/account_repo
 /// Creates or updates an [Account] after validating required fields.
 class SaveAccountUseCase {
   /// Creates a [SaveAccountUseCase].
-  const SaveAccountUseCase({
-    required AccountRepository accountRepository,
-    required DeviceIdProvider deviceIdProvider,
-  }) : _accountRepository = accountRepository,
-       _deviceIdProvider = deviceIdProvider;
+  const SaveAccountUseCase({required AccountRepository accountRepository, required DeviceIdProvider deviceIdProvider})
+    : _accountRepository = accountRepository,
+      _deviceIdProvider = deviceIdProvider;
 
   final AccountRepository _accountRepository;
   final DeviceIdProvider _deviceIdProvider;
@@ -30,6 +28,9 @@ class SaveAccountUseCase {
     int accentColorValue = 0,
     String accountNumberLast4 = '',
     int creditLimitMinor = 0,
+    int statementDay = 0,
+    int dueDay = 0,
+    String notes = '',
     bool isArchived = false,
   }) async {
     final trimmedName = name.trim();
@@ -61,6 +62,9 @@ class SaveAccountUseCase {
             accentColorValue: accentColorValue,
             accountNumberLast4: accountNumberLast4.trim(),
             creditLimitMinor: creditLimitMinor,
+            statementDay: statementDay,
+            dueDay: dueDay,
+            notes: notes.trim(),
             isArchived: isArchived,
           )
         : existing.copyWith(
@@ -73,6 +77,9 @@ class SaveAccountUseCase {
             accentColorValue: accentColorValue,
             accountNumberLast4: accountNumberLast4.trim(),
             creditLimitMinor: creditLimitMinor,
+            statementDay: statementDay,
+            dueDay: dueDay,
+            notes: notes.trim(),
             isArchived: isArchived,
           );
 
