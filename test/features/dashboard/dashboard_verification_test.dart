@@ -487,7 +487,6 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.text('Total Balance'), findsOneWidget);
-        expect(find.text('Finance Tools'), findsOneWidget);
         await tester.scrollUntilVisible(
           find.text('Recent Activity'),
           200,

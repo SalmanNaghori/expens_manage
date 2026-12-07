@@ -246,10 +246,6 @@ class DashboardScreen extends StatelessWidget {
                         ),
                       ),
                     ],
-                    StaggeredEntrance(
-                      index: 3,
-                      child: DashboardFeatureGrid(state: state),
-                    ),
                     SectionHeader(
                       title: 'Recent Activity',
                       actionLabel: state.recentTransactions.isNotEmpty
@@ -279,15 +275,6 @@ class DashboardScreen extends StatelessWidget {
                         index: 3,
                         child: DashboardRecentTransactions(state: state),
                       ),
-                    if (state.budgets.isNotEmpty ||
-                        state.goals.isNotEmpty ||
-                        state.upcomingEmis.isNotEmpty) ...<Widget>[
-                      const SectionHeader(title: 'Planning & Upcoming'),
-                      StaggeredEntrance(
-                        index: 4,
-                        child: DashboardPlanningCard(state: state),
-                      ),
-                    ],
                   ],
                 ),
               ),

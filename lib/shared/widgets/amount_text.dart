@@ -1,12 +1,14 @@
+import 'dart:ui';
+
 import 'package:expens_manage/core/theme/app_colors.dart';
 import 'package:expens_manage/core/theme/app_text_styles.dart';
 import 'package:expens_manage/core/utils/currency_formatter.dart';
 import 'package:expens_manage/features/transactions/domain/entities/transaction_entry.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
-/// Displays a formatted monetary amount with tabular figures and optional
-/// transaction-type coloring and +/- prefix.
-class AmountText extends StatelessWidget {
+/// Displays a formatted monetary amount with tabular figures, smooth counting animation,
+/// cross-fade balance hiding, and optional transaction-type coloring.
+class AmountText extends StatefulWidget {
   /// Creates an [AmountText].
   const AmountText({
     super.key,
@@ -18,6 +20,7 @@ class AmountText extends StatelessWidget {
     this.style,
     this.color,
     this.textAlign,
+    this.duration = const Duration(milliseconds: 350),
   });
 
   /// Amount in minor units.
@@ -44,46 +47,111 @@ class AmountText extends StatelessWidget {
   /// Optional text alignment.
   final TextAlign? textAlign;
 
+  /// Animation duration for number transition.
+  final Duration duration;
+
+  @override
+  State<AmountText> createState() => _AmountTextState();
+}
+
+class _AmountTextState extends State<AmountText> {
+  int _prevAmountMinor = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _prevAmountMinor = widget.amountMinor;
+  }
+
+  @override
+  void didUpdateWidget(AmountText oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.amountMinor != widget.amountMinor) {
+      _prevAmountMinor = oldWidget.amountMinor;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final appColors = context.appColors;
     final scheme = Theme.of(context).colorScheme;
 
     final Color resolvedColor =
-        color ??
-        switch (type) {
+        widget.color ??
+        switch (widget.type) {
           TransactionType.income => appColors.income,
           TransactionType.expense => appColors.expense,
           TransactionType.transfer => appColors.transfer,
           null => scheme.onSurface,
         };
 
-    final String formatted;
-    if (hide) {
-      formatted = '••••••';
-    } else {
-      final base = CurrencyFormatter.format(
-        amountMinor,
-        currencyCode: currencyCode,
+    final effectiveStyle =
+        (widget.style ?? AppTextStyles.amountSmall(context)).copyWith(
+          color: resolvedColor,
+          fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
+        );
+
+    final disableAnimations = MediaQuery.disableAnimationsOf(context);
+
+    if (disableAnimations) {
+      final String formatted = widget.hide
+          ? '••••••'
+          : CurrencyFormatter.format(
+              widget.amountMinor,
+              currencyCode: widget.currencyCode,
+            );
+      return Text(
+        formatted,
+        textAlign: widget.textAlign,
+        style: effectiveStyle,
       );
-      if (!showSign) {
-        formatted = base;
-      } else {
-        formatted = switch (type) {
-          TransactionType.income => '+$base',
-          TransactionType.expense => '-$base',
-          TransactionType.transfer || null => base,
-        };
-      }
     }
 
-    return Text(
-      formatted,
-      textAlign: textAlign,
-      style: (style ?? AppTextStyles.amountSmall(context)).copyWith(
-        color: resolvedColor,
-        fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
-      ),
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 220),
+      switchInCurve: Curves.easeOut,
+      switchOutCurve: Curves.easeIn,
+      child: widget.hide
+          ? Text(
+              '••••••',
+              key: const ValueKey<String>('hidden_amount'),
+              textAlign: widget.textAlign,
+              style: effectiveStyle,
+            )
+          : TweenAnimationBuilder<double>(
+              key: ValueKey<int>(widget.amountMinor),
+              tween: Tween<double>(
+                begin: _prevAmountMinor.toDouble(),
+                end: widget.amountMinor.toDouble(),
+              ),
+              duration: widget.duration,
+              curve: Curves.easeOutCubic,
+              builder: (BuildContext ctx, double value, Widget? child) {
+                final currentMinor = value.round();
+                final base = CurrencyFormatter.format(
+                  currentMinor,
+                  currencyCode: widget.currencyCode,
+                );
+                final String formatted;
+                if (!widget.showSign) {
+                  formatted = base;
+                } else {
+                  formatted = switch (widget.type) {
+                    TransactionType.income => '+$base',
+                    TransactionType.expense => '-$base',
+                    TransactionType.transfer || null => base,
+                  };
+                }
+                return Text(
+                  formatted,
+                  textAlign: widget.textAlign,
+                  style: effectiveStyle,
+                );
+              },
+            ),
     );
   }
 }
+
+/// Alias for [AmountText] supporting animated counting.
+typedef AnimatedCounter = AmountText;
