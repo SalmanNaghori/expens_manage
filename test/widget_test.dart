@@ -199,6 +199,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Reports'), findsWidgets);
 
+    // Switch back to Home tab
+    await tester.tap(find.text('Home').last);
+    await tester.pumpAndSettle();
+
     // Tap bottom-right Hero FAB -> opens AddTransactionScreen & hides AppBottomBar.
     expect(find.byType(Hero), findsOneWidget);
     await tester.tap(find.byIcon(Icons.add_rounded).last);

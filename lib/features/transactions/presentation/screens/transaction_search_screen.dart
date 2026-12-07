@@ -11,6 +11,7 @@ import 'package:expens_manage/features/transactions/domain/usecases/transaction_
 import 'package:expens_manage/features/transactions/presentation/controller/transactions_cubit.dart';
 import 'package:expens_manage/features/transactions/presentation/controller/transactions_state.dart';
 import 'package:expens_manage/features/transactions/presentation/widgets/transaction_detail_sheet.dart';
+import 'package:expens_manage/features/transactions/presentation/widgets/transaction_filter_sheet.dart';
 import 'package:expens_manage/shared/widgets/amount_text.dart';
 import 'package:expens_manage/shared/widgets/app_card.dart';
 import 'package:expens_manage/shared/widgets/app_scaffold.dart';
@@ -63,24 +64,7 @@ class _TransactionSearchScreenState extends State<TransactionSearchScreen> {
     BuildContext context,
     TransactionsSuccess state,
   ) async {
-    final cubit = context.read<TransactionsCubit>();
-    final result = await showModalBottomSheet<TransactionFilter>(
-      context: context,
-      useRootNavigator: true,
-      isScrollControlled: true,
-      useSafeArea: true,
-      builder: (BuildContext sheetCtx) {
-        return _SearchFilterSheet(
-          initialFilter: state.filter,
-          accounts: state.accounts,
-          categories: state.categories,
-        );
-      },
-    );
-
-    if (result != null) {
-      await cubit.updateFilter(result);
-    }
+    await TransactionFilterSheet.show(context);
   }
 
   Future<void> _openSortSheet(

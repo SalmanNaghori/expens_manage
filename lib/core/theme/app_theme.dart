@@ -216,15 +216,24 @@ abstract final class AppTheme {
       chipTheme: ChipThemeData(
         brightness: brightness,
         shape: const StadiumBorder(),
-        side: BorderSide(color: outlineVariant),
+        side: WidgetStateBorderSide.resolveWith((Set<WidgetState> states) {
+          if (states.contains(WidgetState.selected)) {
+            return BorderSide(color: primaryColor, width: 1.5);
+          }
+          return BorderSide(color: outlineVariant);
+        }),
         backgroundColor: surface,
         disabledColor: field,
         selectedColor: primaryContainer,
         secondarySelectedColor: primaryContainer,
         checkmarkColor: onPrimaryContainer,
-        labelStyle: textTheme.labelMedium?.copyWith(color: onSurface),
+        labelStyle: textTheme.labelMedium?.copyWith(
+          color: onSurface,
+          fontWeight: FontWeight.w500,
+        ),
         secondaryLabelStyle: textTheme.labelMedium?.copyWith(
           color: onPrimaryContainer,
+          fontWeight: FontWeight.w700,
         ),
         iconTheme: IconThemeData(color: onSurfaceVariant),
       ),
@@ -241,9 +250,14 @@ abstract final class AppTheme {
           return Colors.transparent;
         }),
         checkColor: WidgetStatePropertyAll<Color>(onPrimaryColor),
-        side: BorderSide(color: onSurfaceVariant, width: 1.75),
+        side: WidgetStateBorderSide.resolveWith((Set<WidgetState> states) {
+          if (states.contains(WidgetState.selected)) {
+            return BorderSide(color: primaryColor, width: 2);
+          }
+          return BorderSide(color: onSurfaceVariant, width: 1.75);
+        }),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
+          borderRadius: BorderRadius.circular(AppSpacing.xs),
         ),
       ),
       radioTheme: RadioThemeData(

@@ -1,6 +1,7 @@
 import 'package:animations/animations.dart';
 import 'package:expens_manage/core/bootstrap/app_initializer.dart';
 import 'package:expens_manage/core/di/injection.dart';
+import 'package:expens_manage/core/l10n/app_strings.dart';
 import 'package:expens_manage/core/theme/app_colors.dart';
 import 'package:expens_manage/core/theme/app_durations.dart';
 import 'package:expens_manage/core/theme/app_spacing.dart';
@@ -8,6 +9,9 @@ import 'package:expens_manage/features/accounts/domain/entities/account.dart';
 import 'package:expens_manage/features/accounts/domain/repositories/account_repository.dart';
 import 'package:expens_manage/features/accounts/presentation/controller/accounts_cubit.dart';
 import 'package:expens_manage/features/accounts/presentation/screens/accounts_screen.dart';
+import 'package:expens_manage/features/accounts/presentation/widgets/account_form_sheet.dart';
+import 'package:expens_manage/features/reports/presentation/widgets/report_filter_sheet.dart';
+import 'package:expens_manage/features/transactions/presentation/widgets/transaction_filter_sheet.dart';
 import 'package:expens_manage/features/budgets/presentation/controller/budgets_cubit.dart';
 import 'package:expens_manage/features/budgets/presentation/screens/budgets_screen.dart';
 import 'package:expens_manage/features/categories/domain/entities/category.dart';
@@ -435,11 +439,50 @@ class _AppShellScaffold extends StatelessWidget {
 
   final StatefulNavigationShell navigationShell;
 
+  void _onFabTap(BuildContext context, int index) {
+    HapticFeedback.lightImpact();
+    switch (index) {
+      case 0:
+        context.push<bool>(AppRoutes.addTransaction);
+        break;
+      case 1:
+        AccountFormSheet.show(context);
+        break;
+      case 2:
+        ReportFilterSheet.show(context);
+        break;
+      case 3:
+        TransactionFilterSheet.show(context);
+        break;
+    }
+  }
+
+  IconData _fabIcon(int index) {
+    return switch (index) {
+      0 => Icons.add_rounded,
+      1 => Icons.add_rounded,
+      2 => Icons.tune_rounded,
+      3 => Icons.tune_rounded,
+      _ => Icons.add_rounded,
+    };
+  }
+
+  String _fabTooltip(int index) {
+    return switch (index) {
+      0 => AppStrings.addTransaction,
+      1 => AppStrings.addAccount,
+      2 => 'Report Filters',
+      3 => 'Transaction Filters',
+      _ => AppStrings.addTransaction,
+    };
+  }
+
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final currentIndex = navigationShell.currentIndex;
     final bottomInset = MediaQuery.paddingOf(context).bottom;
+    final disableAnimations = MediaQuery.disableAnimationsOf(context);
 
     return Scaffold(
       extendBody: true,
@@ -457,24 +500,42 @@ class _AppShellScaffold extends StatelessWidget {
                 shape: const CircleBorder(),
                 elevation: 0,
                 shadowColor: AppColors.shadow,
-                child: InkWell(
-                  customBorder: const CircleBorder(),
-                  onTap: () {
-                    HapticFeedback.lightImpact();
-                    context.push<bool>(AppRoutes.addTransaction);
-                  },
-                  child: Container(
-                    width: AppSpacing.centerFabSize,
-                    height: AppSpacing.centerFabSize,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: scheme.primary,
-                      boxShadow: const <BoxShadow>[
-                        BoxShadow(color: AppColors.shadow, blurRadius: AppSpacing.md, offset: Offset(0, AppSpacing.xs)),
-                      ],
+                child: Tooltip(
+                  message: _fabTooltip(currentIndex),
+                  child: InkWell(
+                    customBorder: const CircleBorder(),
+                    onTap: () => _onFabTap(context, currentIndex),
+                    child: Container(
+                      width: AppSpacing.centerFabSize,
+                      height: AppSpacing.centerFabSize,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: scheme.primary,
+                        boxShadow: const <BoxShadow>[
+                          BoxShadow(
+                            color: AppColors.shadow,
+                            blurRadius: AppSpacing.md,
+                            offset: Offset(0, AppSpacing.xs),
+                          ),
+                        ],
+                      ),
+                      alignment: Alignment.center,
+                      child: AnimatedSwitcher(
+                        duration: disableAnimations ? AppDurations.zero : AppDurations.fast,
+                        transitionBuilder: (Widget child, Animation<double> animation) {
+                          return ScaleTransition(
+                            scale: animation,
+                            child: FadeTransition(opacity: animation, child: child),
+                          );
+                        },
+                        child: Icon(
+                          _fabIcon(currentIndex),
+                          key: ValueKey<int>(currentIndex < 2 ? 0 : 1),
+                          size: AppSpacing.iconLg,
+                          color: scheme.onPrimary,
+                        ),
+                      ),
                     ),
-                    alignment: Alignment.center,
-                    child: Icon(Icons.add_rounded, size: AppSpacing.iconLg, color: scheme.onPrimary),
                   ),
                 ),
               ),

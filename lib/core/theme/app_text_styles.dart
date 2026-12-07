@@ -2,15 +2,20 @@ import 'package:expens_manage/core/theme/app_dimens.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Typography scale built on Plus Jakarta Sans with tabular figures for
-/// monetary amounts.
+/// Typography scale built on Nunito with tabular figures for monetary amounts.
 abstract final class AppTextStyles {
   static const List<FontFeature> _tabularFigures = <FontFeature>[
     FontFeature.tabularFigures(),
   ];
 
-  /// Font family name from `google_fonts`.
-  static String? get fontFamily => GoogleFonts.plusJakartaSans().fontFamily;
+  /// Font family name from `google_fonts` (Nunito).
+  static String? get fontFamily {
+    try {
+      return GoogleFonts.nunito().fontFamily;
+    } catch (_) {
+      return null;
+    }
+  }
 
   /// Builds the Material 3 [TextTheme] for [colorScheme].
   static TextTheme buildTextTheme(ColorScheme colorScheme) {
