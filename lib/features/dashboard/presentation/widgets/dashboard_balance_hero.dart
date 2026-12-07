@@ -59,6 +59,7 @@ class _BalanceBreakdownSheetState extends State<BalanceBreakdownSheet>
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     final textTheme = theme.textTheme;
 
     // Exclude archived accounts
@@ -94,18 +95,32 @@ class _BalanceBreakdownSheetState extends State<BalanceBreakdownSheet>
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          // TabBar Selection
-          TabBar(
-            controller: _tabController,
-            labelStyle: textTheme.titleSmall?.copyWith(
-              fontWeight: FontWeight.w700,
+          // Theme-matched TabBar Selection Container
+          Container(
+            decoration: BoxDecoration(
+              color: scheme.surfaceContainer,
+              borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
             ),
-            unselectedLabelStyle: textTheme.titleSmall,
-            tabs: const <Widget>[
-              Tab(text: 'All'),
-              Tab(text: 'Cash'),
-              Tab(text: 'Bank'),
-            ],
+            child: TabBar(
+              controller: _tabController,
+              labelColor: scheme.onPrimaryContainer,
+              unselectedLabelColor: scheme.onSurfaceVariant,
+              indicatorSize: TabBarIndicatorSize.tab,
+              indicator: BoxDecoration(
+                color: scheme.primaryContainer,
+                borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+              ),
+              dividerColor: Colors.transparent,
+              labelStyle: textTheme.titleSmall?.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
+              unselectedLabelStyle: textTheme.titleSmall,
+              tabs: const <Widget>[
+                Tab(text: 'All'),
+                Tab(text: 'Cash'),
+                Tab(text: 'Bank'),
+              ],
+            ),
           ),
           const SizedBox(height: AppSpacing.md),
 
