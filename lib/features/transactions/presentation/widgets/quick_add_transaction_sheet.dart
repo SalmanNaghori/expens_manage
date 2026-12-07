@@ -13,6 +13,7 @@ import 'package:expens_manage/features/accounts/domain/entities/account.dart';
 import 'package:expens_manage/features/categories/domain/entities/category.dart';
 import 'package:expens_manage/features/transactions/domain/entities/transaction_entry.dart';
 import 'package:expens_manage/features/transactions/presentation/controller/transactions_cubit.dart';
+import 'package:expens_manage/shared/widgets/account_selector.dart';
 import 'package:expens_manage/shared/widgets/category_selector.dart';
 import 'package:expens_manage/shared/widgets/staggered_entrance.dart';
 import 'package:flutter/services.dart';
@@ -488,7 +489,7 @@ class _QuickAddTransactionSheetState extends State<QuickAddTransactionSheet> {
                     ),
                     const SizedBox(height: AppSpacing.sm),
                   ] else ...<Widget>[
-                    _AccountChipRow(
+                    AccountSelector(
                       label: _type == TransactionType.transfer
                           ? AppStrings.fromAccountLabel
                           : 'Account',
@@ -501,10 +502,11 @@ class _QuickAddTransactionSheetState extends State<QuickAddTransactionSheet> {
                     ),
                     if (_type == TransactionType.transfer) ...<Widget>[
                       const SizedBox(height: AppSpacing.sm),
-                      _AccountChipRow(
+                      AccountSelector(
                         label: AppStrings.toAccountLabel,
                         accounts: widget.accounts,
                         selectedUid: _toAccountUid ?? '',
+                        disabledUid: _accountUid,
                         onSelected: (String uid) {
                           HapticFeedback.selectionClick();
                           setState(() => _toAccountUid = uid);
@@ -697,65 +699,7 @@ class _TypeSelectorRow extends StatelessWidget {
   }
 }
 
-class _AccountChipRow extends StatelessWidget {
-  const _AccountChipRow({
-    required this.label,
-    required this.accounts,
-    required this.selectedUid,
-    required this.onSelected,
-  });
 
-  final String label;
-  final List<Account> accounts;
-  final String selectedUid;
-  final ValueChanged<String> onSelected;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        Text(
-          label,
-          style: Theme.of(
-            context,
-          ).textTheme.labelMedium?.copyWith(color: scheme.onSurfaceVariant),
-        ),
-        const SizedBox(height: AppSpacing.xs),
-        SizedBox(
-          height: AppDimens.chipRowHeight,
-          child: ListView.separated(
-            scrollDirection: Axis.horizontal,
-            itemCount: accounts.length,
-            separatorBuilder: (BuildContext context, int index) =>
-                const SizedBox(width: AppSpacing.sm),
-            itemBuilder: (BuildContext context, int index) {
-              final account = accounts[index];
-              final balance = CurrencyFormatter.format(
-                account.openingBalanceMinor,
-                currencyCode: account.currency,
-              );
-              return ChoiceChip(
-                avatar: Container(
-                  width: AppDimens.dotMd,
-                  height: AppDimens.dotMd,
-                  decoration: BoxDecoration(
-                    color: Color(account.colorValue),
-                    shape: BoxShape.circle,
-                  ),
-                ),
-                label: Text('${account.name} · $balance'),
-                selected: account.uid == selectedUid,
-                onSelected: (_) => onSelected(account.uid),
-              );
-            },
-          ),
-        ),
-      ],
-    );
-  }
-}
 
 class _CalculatorKeypad extends StatelessWidget {
   const _CalculatorKeypad({required this.onKeyTap, required this.onClearAll});

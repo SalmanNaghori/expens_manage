@@ -161,8 +161,15 @@ void main() {
     ).thenReturn(const CategoriesSuccess(<Never>[]));
 
     final accountsCubit = _MockAccountsCubit();
-    when(() => accountsCubit.load(showArchived: any(named: 'showArchived'))).thenAnswer((_) async {});
-    when(() => accountsCubit.state).thenReturn(const AccountsSuccess(accounts: <AccountWithBalance>[], showArchived: false));
+    when(
+      () => accountsCubit.load(showArchived: any(named: 'showArchived')),
+    ).thenAnswer((_) async {});
+    when(() => accountsCubit.state).thenReturn(
+      const AccountsSuccess(
+        accounts: <AccountWithBalance>[],
+        showArchived: false,
+      ),
+    );
 
     sl
       ..registerLazySingleton<SettingsCubit>(() => settingsCubit)
