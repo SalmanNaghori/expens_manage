@@ -127,7 +127,11 @@ class ExpenseManagerApp extends StatefulWidget {
 
 class _ExpenseManagerAppState extends State<ExpenseManagerApp>
     with WidgetsBindingObserver {
-  late final GoRouter _router = AppRouter.createRouter();
+  late final GoRouter _router = AppRouter.createRouter(
+    requireOnboarding:
+        sl.isRegistered<AppInitializer>() &&
+        sl<AppInitializer>().needsOnboarding,
+  );
 
   @override
   void initState() {

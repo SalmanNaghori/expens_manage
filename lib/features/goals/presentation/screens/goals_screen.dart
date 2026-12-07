@@ -18,6 +18,7 @@ import 'package:expens_manage/features/settings/presentation/controller/currency
 import 'package:expens_manage/shared/widgets/amount_text.dart';
 import 'package:expens_manage/shared/widgets/app_scaffold.dart';
 import 'package:expens_manage/shared/widgets/category_avatar.dart';
+import 'package:expens_manage/shared/widgets/color_picker_widget.dart';
 import 'package:expens_manage/shared/widgets/empty_state.dart';
 import 'package:expens_manage/shared/widgets/gradient_hero_card.dart';
 import 'package:expens_manage/shared/widgets/shimmer_loader.dart';
@@ -433,7 +434,6 @@ class _GoalFormSheetState extends State<_GoalFormSheet> {
   @override
   Widget build(BuildContext context) {
     final currency = context.watch<CurrencyCubit>().state.defaultCurrency;
-    final palette = AppChartPalette.of(context);
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
 
     return Padding(
@@ -490,25 +490,10 @@ class _GoalFormSheetState extends State<_GoalFormSheet> {
                     }).toList(),
                   ),
                   const SizedBox(height: AppSpacing.md),
-                  Wrap(
-                    spacing: AppSpacing.sm,
-                    children: palette.take(6).map((Color c) {
-                      final selected = _colorValue == c.toARGB32();
-                      return GestureDetector(
-                        onTap: () => setState(() => _colorValue = c.toARGB32()),
-                        child: CircleAvatar(
-                          radius: AppDimens.r12,
-                          backgroundColor: c,
-                          child: selected
-                              ? const Icon(
-                                  Icons.check_rounded,
-                                  size: AppDimens.iconXs,
-                                  color: AppColors.onHero,
-                                )
-                              : null,
-                        ),
-                      );
-                    }).toList(),
+                  ColorPickerWidget(
+                    selectedColorValue: _colorValue,
+                    onColorSelected: (int val) =>
+                        setState(() => _colorValue = val),
                   ),
                   const SizedBox(height: AppSpacing.md),
                   ListTile(

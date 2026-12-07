@@ -493,7 +493,10 @@ class _IncomeVsExpenseCard extends StatelessWidget {
                   return BarTooltipItem(
                     '${p.label} · ${isIncome ? 'Income' : 'Expense'}\n'
                     '${CurrencyFormatter.formatCompact(valMinor, currencyCode: currency)}',
-                    textTheme.labelSmall!.copyWith(fontWeight: FontWeight.w700),
+                    textTheme.labelSmall!.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: scheme.onSurface,
+                    ),
                   );
                 },
           ),
@@ -658,6 +661,7 @@ class _TrendLineCard extends StatelessWidget {
                       '$label: ${CurrencyFormatter.formatCompact(minor, currencyCode: currency)}',
                       textTheme.labelSmall!.copyWith(
                         fontWeight: FontWeight.w700,
+                        color: scheme.onSurface,
                       ),
                     );
                   }).toList();

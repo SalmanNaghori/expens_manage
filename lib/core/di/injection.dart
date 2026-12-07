@@ -58,6 +58,7 @@ import 'package:expens_manage/features/loans/presentation/controller/loans_cubit
 import 'package:expens_manage/features/notifications/data/repositories/notification_repository_impl.dart';
 import 'package:expens_manage/features/notifications/domain/repositories/notification_repository.dart';
 import 'package:expens_manage/features/notifications/presentation/controller/notification_cubit.dart';
+import 'package:expens_manage/features/onboarding/presentation/controller/onboarding_cubit.dart';
 import 'package:expens_manage/features/permissions/data/repositories/permission_preferences_repository.dart';
 import 'package:expens_manage/features/permissions/data/services/platform_permission_service.dart';
 import 'package:expens_manage/features/permissions/domain/services/permission_service.dart';
@@ -639,6 +640,17 @@ Future<void> configureDependencies({Talker? talker}) async {
       permissionCubit: sl<PermissionCubit>(),
       getLoansWithSummary: sl<GetLoansWithSummaryUseCase>(),
       refreshNotifier: sl<DataRefreshNotifier>(),
+      talker: sl<Talker>(),
+    ),
+  );
+  sl.registerFactory<OnboardingCubit>(
+    () => OnboardingCubit(
+      preferences: sl<SharedPreferences>(),
+      profileRepository: sl<ProfileRepository>(),
+      activeProfileCubit: sl<ActiveProfileCubit>(),
+      accountRepository: sl<AccountRepository>(),
+      currencyCubit: sl<CurrencyCubit>(),
+      settingsCubit: sl<SettingsCubit>(),
       talker: sl<Talker>(),
     ),
   );

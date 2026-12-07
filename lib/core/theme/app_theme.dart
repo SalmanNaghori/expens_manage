@@ -43,6 +43,19 @@ abstract final class AppTheme {
         ? const Color(0xFFDCD3CD)
         : const Color(0xFF3A322D);
 
+    final primaryColor = isLight
+        ? const Color(0xFFC77C69)
+        : const Color(0xFFD98C7A);
+    final onPrimaryColor = isLight
+        ? const Color(0xFFFFFFFF)
+        : const Color(0xFF171412);
+    final primaryContainer = isLight
+        ? const Color(0xFFF7E8E4)
+        : const Color(0xFF4A2A22);
+    final onPrimaryContainer = isLight
+        ? const Color(0xFF3E1D15)
+        : const Color(0xFFFADAD3);
+
     final overlayStyle = SystemUiOverlayStyle(
       statusBarColor: const Color(0x00000000),
       statusBarIconBrightness: isLight ? Brightness.dark : Brightness.light,
@@ -56,22 +69,34 @@ abstract final class AppTheme {
     );
 
     final effectiveScheme = scheme.copyWith(
-      primary: isLight ? const Color(0xFF171412) : const Color(0xFFE8DFDA),
-      onPrimary: isLight ? const Color(0xFFF6F1ED) : const Color(0xFF171412),
-      primaryContainer: isLight
-          ? const Color(0xFF171412)
-          : const Color(0xFF3A322D),
-      onPrimaryContainer: isLight
-          ? const Color(0xFFF6F1ED)
-          : const Color(0xFFF4EFEA),
-      secondary: colors.expense,
+      primary: primaryColor,
+      onPrimary: onPrimaryColor,
+      primaryContainer: primaryContainer,
+      onPrimaryContainer: onPrimaryContainer,
+      secondary: colors.transfer,
       onSecondary: const Color(0xFFFFFFFF),
       secondaryContainer: isLight
-          ? const Color(0xFFEFE7E2)
-          : const Color(0xFF2A2420),
-      onSecondaryContainer: onSurface,
+          ? const Color(0xFFE8EEF3)
+          : const Color(0xFF2B3A48),
+      onSecondaryContainer: isLight
+          ? const Color(0xFF1E2B37)
+          : const Color(0xFFD0E1F0),
       tertiary: colors.income,
+      onTertiary: const Color(0xFFFFFFFF),
+      tertiaryContainer: isLight
+          ? const Color(0xFFE2F2EA)
+          : const Color(0xFF1B422F),
+      onTertiaryContainer: isLight
+          ? const Color(0xFF143825)
+          : const Color(0xFFC2E8D5),
       error: colors.expense,
+      onError: const Color(0xFFFFFFFF),
+      errorContainer: isLight
+          ? const Color(0xFFFCEBE8)
+          : const Color(0xFF5A251B),
+      onErrorContainer: isLight
+          ? const Color(0xFF4A1910)
+          : const Color(0xFFFADAD3),
       surface: bg,
       surfaceContainerLow: surface,
       surfaceContainer: field,
@@ -81,7 +106,7 @@ abstract final class AppTheme {
           : const Color(0xFF3D342E),
       onSurface: onSurface,
       onSurfaceVariant: onSurfaceVariant,
-      outline: outlineVariant,
+      outline: isLight ? const Color(0xFFBDB3AC) : const Color(0xFF756A63),
       outlineVariant: outlineVariant,
     );
 
@@ -100,6 +125,8 @@ abstract final class AppTheme {
         centerTitle: false,
         systemOverlayStyle: overlayStyle,
         foregroundColor: onSurface,
+        iconTheme: IconThemeData(color: onSurface),
+        actionsIconTheme: IconThemeData(color: onSurface),
         titleTextStyle: textTheme.titleLarge?.copyWith(
           fontWeight: FontWeight.w700,
           color: onSurface,
@@ -117,6 +144,10 @@ abstract final class AppTheme {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: field,
+        labelStyle: TextStyle(color: onSurfaceVariant),
+        hintStyle: TextStyle(color: onSurfaceVariant),
+        prefixIconColor: onSurfaceVariant,
+        suffixIconColor: onSurfaceVariant,
         contentPadding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.md,
           vertical: AppSpacing.md,
@@ -131,14 +162,14 @@ abstract final class AppTheme {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-          borderSide: BorderSide(color: effectiveScheme.primary, width: 1.5),
+          borderSide: BorderSide(color: primaryColor, width: 1.5),
         ),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           minimumSize: const Size.fromHeight(AppSpacing.buttonHeight),
-          backgroundColor: effectiveScheme.primary,
-          foregroundColor: effectiveScheme.onPrimary,
+          backgroundColor: primaryColor,
+          foregroundColor: onPrimaryColor,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
           ),
@@ -162,7 +193,7 @@ abstract final class AppTheme {
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          foregroundColor: onSurface,
+          foregroundColor: primaryColor,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
           ),
@@ -175,12 +206,33 @@ abstract final class AppTheme {
         shape: const StadiumBorder(),
         side: BorderSide(color: outlineVariant),
         backgroundColor: surface,
-        selectedColor: effectiveScheme.primaryContainer,
+        disabledColor: field,
+        selectedColor: primaryContainer,
+        secondarySelectedColor: primaryContainer,
         labelStyle: textTheme.labelMedium?.copyWith(color: onSurface),
+        secondaryLabelStyle: textTheme.labelMedium?.copyWith(
+          color: onPrimaryContainer,
+        ),
+        iconTheme: IconThemeData(color: onSurfaceVariant),
+      ),
+      segmentedButtonTheme: SegmentedButtonThemeData(
+        style: SegmentedButton.styleFrom(
+          selectedBackgroundColor: primaryContainer,
+          selectedForegroundColor: onPrimaryContainer,
+          foregroundColor: onSurfaceVariant,
+          side: BorderSide(color: outlineVariant),
+        ),
+      ),
+      tabBarTheme: TabBarThemeData(
+        labelColor: primaryColor,
+        unselectedLabelColor: onSurfaceVariant,
+        indicatorColor: primaryColor,
+        dividerColor: outlineVariant,
       ),
       bottomSheetTheme: BottomSheetThemeData(
         showDragHandle: true,
-        backgroundColor: bg,
+        backgroundColor: surface,
+        dragHandleColor: onSurfaceVariant,
         surfaceTintColor: Colors.transparent,
         shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(
@@ -191,12 +243,35 @@ abstract final class AppTheme {
       dialogTheme: DialogThemeData(
         backgroundColor: surface,
         surfaceTintColor: Colors.transparent,
+        titleTextStyle: textTheme.titleLarge?.copyWith(
+          color: onSurface,
+          fontWeight: FontWeight.w700,
+        ),
+        contentTextStyle: textTheme.bodyMedium?.copyWith(
+          color: onSurfaceVariant,
+        ),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
         ),
       ),
+      popupMenuTheme: PopupMenuThemeData(
+        color: surface,
+        surfaceTintColor: Colors.transparent,
+        textStyle: textTheme.bodyMedium?.copyWith(color: onSurface),
+      ),
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
+        backgroundColor: primaryColor,
+        foregroundColor: onPrimaryColor,
+        elevation: 2,
+      ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
+        backgroundColor: isLight
+            ? const Color(0xFF211C19)
+            : const Color(0xFFF6F1ED),
+        contentTextStyle: textTheme.bodyMedium?.copyWith(
+          color: isLight ? const Color(0xFFF4EFEA) : const Color(0xFF171412),
+        ),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
         ),

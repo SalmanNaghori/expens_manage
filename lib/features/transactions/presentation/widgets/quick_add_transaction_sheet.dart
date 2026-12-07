@@ -13,7 +13,7 @@ import 'package:expens_manage/features/accounts/domain/entities/account.dart';
 import 'package:expens_manage/features/categories/domain/entities/category.dart';
 import 'package:expens_manage/features/transactions/domain/entities/transaction_entry.dart';
 import 'package:expens_manage/features/transactions/presentation/controller/transactions_cubit.dart';
-import 'package:expens_manage/shared/widgets/category_avatar.dart';
+import 'package:expens_manage/shared/widgets/category_selector.dart';
 import 'package:expens_manage/shared/widgets/staggered_entrance.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -522,72 +522,15 @@ class _QuickAddTransactionSheetState extends State<QuickAddTransactionSheet> {
                       ),
                     ),
                     const SizedBox(height: AppSpacing.xs),
-                    SizedBox(
-                      height: 82,
-                      child: ListView.separated(
-                        scrollDirection: Axis.horizontal,
-                        itemCount: visibleCategories.length,
-                        separatorBuilder: (BuildContext context, int index) =>
-                            const SizedBox(width: AppSpacing.ms),
-                        itemBuilder: (BuildContext context, int index) {
-                          final cat = visibleCategories[index];
-                          final isSelected = cat.uid == _categoryUid;
-                          final catColor = Color(cat.colorValue);
-                          return GestureDetector(
-                            onTap: () {
-                              HapticFeedback.selectionClick();
-                              setState(() {
-                                _categoryUid = isSelected ? '' : cat.uid;
-                                _errorText = null;
-                              });
-                            },
-                            child: SizedBox(
-                              width: 66,
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                children: <Widget>[
-                                  AnimatedContainer(
-                                    duration: disableAnimations
-                                        ? AppDurations.zero
-                                        : AppDurations.fast,
-                                    padding: const EdgeInsets.all(AppDimens.s3),
-                                    decoration: BoxDecoration(
-                                      shape: BoxShape.circle,
-                                      border: Border.all(
-                                        color: isSelected
-                                            ? catColor
-                                            : colorScheme.outlineVariant
-                                                  .withValues(alpha: 0),
-                                        width: AppDimens.s2,
-                                      ),
-                                    ),
-                                    child: CategoryAvatar(
-                                      iconName: cat.iconName,
-                                      colorValue: cat.colorValue,
-                                      size: AppDimens.avatarLg,
-                                    ),
-                                  ),
-                                  const SizedBox(height: AppSpacing.xs),
-                                  Text(
-                                    cat.name,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    textAlign: TextAlign.center,
-                                    style: textTheme.labelSmall?.copyWith(
-                                      color: isSelected
-                                          ? colorScheme.onSurface
-                                          : colorScheme.onSurfaceVariant,
-                                      fontWeight: isSelected
-                                          ? FontWeight.w700
-                                          : FontWeight.w500,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          );
-                        },
-                      ),
+                    CategorySelector(
+                      categories: visibleCategories,
+                      selectedCategoryUid: _categoryUid,
+                      onCategorySelected: (String uid) {
+                        setState(() {
+                          _categoryUid = uid;
+                          _errorText = null;
+                        });
+                      },
                     ),
                     const SizedBox(height: AppSpacing.sm),
                   ],
@@ -741,7 +684,7 @@ class _TypeSelectorRow extends StatelessWidget {
                   label,
                   style: Theme.of(context).textTheme.labelLarge?.copyWith(
                     color: isSelected
-                        ? AppColors.onHero
+                        ? AppColors.onColor(activeColor)
                         : scheme.onSurfaceVariant,
                   ),
                 ),

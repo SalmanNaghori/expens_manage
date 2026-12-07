@@ -1,4 +1,5 @@
 import 'package:animations/animations.dart';
+import 'package:expens_manage/core/bootstrap/app_initializer.dart';
 import 'package:expens_manage/core/di/injection.dart';
 import 'package:expens_manage/core/theme/app_colors.dart';
 import 'package:expens_manage/core/theme/app_durations.dart';
@@ -23,6 +24,8 @@ import 'package:expens_manage/features/loans/presentation/controller/loans_cubit
 import 'package:expens_manage/features/loans/presentation/screens/loan_detail_screen.dart';
 import 'package:expens_manage/features/loans/presentation/screens/loans_screen.dart';
 import 'package:expens_manage/features/more/presentation/screens/more_screen.dart';
+import 'package:expens_manage/features/onboarding/presentation/controller/onboarding_cubit.dart';
+import 'package:expens_manage/features/onboarding/presentation/screens/onboarding_screen.dart';
 import 'package:expens_manage/features/plan/presentation/screens/plan_screen.dart';
 import 'package:expens_manage/features/reports/presentation/controller/pdf_export_cubit.dart';
 import 'package:expens_manage/features/reports/presentation/controller/reports_cubit.dart';
@@ -48,8 +51,10 @@ import 'package:talker_flutter/talker_flutter.dart';
 /// Typed route paths for top-level and nested navigation.
 abstract final class AppRoutes {
   static const String home = '/home';
+  static const String onboarding = '/onboarding';
   static const String transactions = '/transactions';
   static const String reports = '/reports';
+  static const String pdfExport = '/reports/pdf-export';
   static const String plan = '/plan';
   static const String budgets = '/budgets';
   static const String more = '/more';
@@ -64,7 +69,6 @@ abstract final class AppRoutes {
   static const String recycleBin = '/more/recycle-bin';
   static const String debugLogs = '/more/debug-logs';
   static const String addTransaction = '/add-transaction';
-  static const String pdfExport = '/reports/pdf-export';
 }
 
 /// Application [GoRouter] configuration with a floating 4-tab + center Add
@@ -103,11 +107,40 @@ abstract final class AppRouter {
   }
 
   /// Creates the configured [GoRouter] instance.
-  static GoRouter createRouter() {
+  static GoRouter createRouter({bool requireOnboarding = false}) {
     return GoRouter(
       navigatorKey: _rootNavigatorKey,
-      initialLocation: AppRoutes.home,
+      initialLocation: requireOnboarding
+          ? AppRoutes.onboarding
+          : AppRoutes.home,
+      redirect: (BuildContext context, GoRouterState state) {
+        if (!sl.isRegistered<AppInitializer>()) {
+          return null;
+        }
+        final needsOnboarding = sl<AppInitializer>().needsOnboarding;
+        final isOnboarding = state.matchedLocation == AppRoutes.onboarding;
+        if (needsOnboarding && !isOnboarding) {
+          return AppRoutes.onboarding;
+        }
+        if (!needsOnboarding && isOnboarding) {
+          return AppRoutes.home;
+        }
+        return null;
+      },
       routes: <RouteBase>[
+        GoRoute(
+          parentNavigatorKey: _rootNavigatorKey,
+          path: AppRoutes.onboarding,
+          pageBuilder: (BuildContext context, GoRouterState state) {
+            return _sharedAxisPage(
+              state: state,
+              child: BlocProvider<OnboardingCubit>(
+                create: (_) => sl<OnboardingCubit>(),
+                child: const OnboardingScreen(),
+              ),
+            );
+          },
+        ),
         StatefulShellRoute(
           navigatorContainerBuilder:
               (
@@ -250,6 +283,19 @@ abstract final class AppRouter {
         ),
         GoRoute(
           parentNavigatorKey: _rootNavigatorKey,
+          path: AppRoutes.pdfExport,
+          pageBuilder: (BuildContext context, GoRouterState state) {
+            return _sharedAxisPage(
+              state: state,
+              child: BlocProvider<PdfExportCubit>(
+                create: (_) => sl<PdfExportCubit>()..loadOptions(),
+                child: const PdfReportExportScreen(),
+              ),
+            );
+          },
+        ),
+        GoRoute(
+          parentNavigatorKey: _rootNavigatorKey,
           path: AppRoutes.importExport,
           pageBuilder: (BuildContext context, GoRouterState state) {
             return _sharedAxisPage(
@@ -385,19 +431,6 @@ abstract final class AppRouter {
             );
           },
         ),
-        GoRoute(
-          parentNavigatorKey: _rootNavigatorKey,
-          path: AppRoutes.pdfExport,
-          pageBuilder: (BuildContext context, GoRouterState state) {
-            return _sharedAxisPage(
-              state: state,
-              child: BlocProvider<PdfExportCubit>(
-                create: (_) => sl<PdfExportCubit>()..loadOptions(),
-                child: const PdfReportExportScreen(),
-              ),
-            );
-          },
-        ),
       ],
     );
   }
@@ -464,9 +497,7 @@ class _AddTransactionRouteLoaderState
                 BlocProvider<CategoriesCubit>(
                   create: (_) => sl<CategoriesCubit>()..load(),
                 ),
-                BlocProvider<TagsCubit>(
-                  create: (_) => sl<TagsCubit>()..load(),
-                ),
+                BlocProvider<TagsCubit>(create: (_) => sl<TagsCubit>()..load()),
               ],
               child: AddTransactionScreen(
                 accounts: data.$1,

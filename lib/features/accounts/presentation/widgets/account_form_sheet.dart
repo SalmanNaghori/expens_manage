@@ -7,6 +7,7 @@ import 'package:expens_manage/core/utils/money_utils.dart';
 import 'package:expens_manage/features/accounts/domain/entities/account.dart';
 import 'package:expens_manage/features/accounts/presentation/controller/accounts_cubit.dart';
 import 'package:expens_manage/features/settings/presentation/controller/currency_cubit.dart';
+import 'package:expens_manage/shared/widgets/color_picker_widget.dart';
 import 'package:expens_manage/shared/widgets/currency_picker_sheet.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -241,21 +242,9 @@ class _AccountFormSheetState extends State<AccountFormSheet> {
             ],
           ),
           const SizedBox(height: AppSpacing.md),
-          Wrap(
-            spacing: AppSpacing.sm,
-            children: _palette.map((int colorVal) {
-              final selected = colorVal == _colorValue;
-              return ChoiceChip(
-                label: const SizedBox(width: 12, height: 12),
-                selected: selected,
-                backgroundColor: Color(colorVal),
-                selectedColor: Color(colorVal),
-                side: selected
-                    ? BorderSide(color: colorScheme.onSurface, width: 2)
-                    : BorderSide.none,
-                onSelected: (_) => setState(() => _colorValue = colorVal),
-              );
-            }).toList(),
+          ColorPickerWidget(
+            selectedColorValue: _colorValue,
+            onColorSelected: (int val) => setState(() => _colorValue = val),
           ),
           if (_errorText != null) ...<Widget>[
             const SizedBox(height: AppSpacing.sm),

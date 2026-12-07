@@ -55,6 +55,14 @@ class AppColors extends ThemeExtension<AppColors> {
   /// Translucent shimmer highlight color.
   static const Color shimmerHighlight = Color(0x40FFFFFF);
 
+  /// Calculates a high-contrast foreground color (dark charcoal or white)
+  /// for a given background color [bg].
+  static Color onColor(Color bg) {
+    return bg.computeLuminance() > 0.45
+        ? const Color(0xFF171412)
+        : const Color(0xFFFFFFFF);
+  }
+
   /// Positive / income color (sage green).
   final Color income;
 

@@ -85,7 +85,7 @@ abstract final class AppTextStyles {
       fontFamily: fontFamily,
       fontWeight: FontWeight.w700,
       fontFeatures: _tabularFigures,
-      color: color,
+      color: color ?? Theme.of(context).colorScheme.onSurface,
     );
   }
 }

@@ -5,10 +5,10 @@ import 'package:expens_manage/features/categories/domain/entities/category.dart'
 import 'package:expens_manage/features/reports/domain/entities/pdf_report_config.dart';
 import 'package:expens_manage/features/reports/presentation/controller/pdf_export_cubit.dart';
 import 'package:expens_manage/features/reports/presentation/controller/pdf_export_state.dart';
-import 'package:expens_manage/features/tags/domain/entities/tag.dart';
 import 'package:expens_manage/features/transactions/domain/entities/transaction_entry.dart';
 import 'package:expens_manage/shared/widgets/app_scaffold.dart';
 import 'package:expens_manage/shared/widgets/empty_state.dart';
+import 'package:expens_manage/shared/widgets/tag_selector.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:printing/printing.dart';
@@ -206,25 +206,18 @@ class PdfReportExportScreen extends StatelessWidget {
                   style: Theme.of(context).textTheme.titleSmall,
                 ),
                 const SizedBox(height: AppSpacing.xs),
-                Wrap(
-                  spacing: AppSpacing.xs,
-                  runSpacing: AppSpacing.xs,
-                  children: state.tags.map((Tag tag) {
-                    final selected = cfg.tagUids.contains(tag.uid);
-                    return FilterChip(
-                      label: Text(tag.name),
-                      selected: selected,
-                      onSelected: (bool on) {
-                        final next = Set<String>.from(cfg.tagUids);
-                        if (on) {
-                          next.add(tag.uid);
-                        } else {
-                          next.remove(tag.uid);
-                        }
-                        cubit.updateConfig(cfg.copyWith(tagUids: next));
-                      },
-                    );
-                  }).toList(),
+                TagSelector(
+                  tags: state.tags,
+                  selectedTagUids: cfg.tagUids.toList(),
+                  onTagToggled: (String uid) {
+                    final next = Set<String>.from(cfg.tagUids);
+                    if (next.contains(uid)) {
+                      next.remove(uid);
+                    } else {
+                      next.add(uid);
+                    }
+                    cubit.updateConfig(cfg.copyWith(tagUids: next));
+                  },
                 ),
               ],
               const SizedBox(height: AppSpacing.sm),

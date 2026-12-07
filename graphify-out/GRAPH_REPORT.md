@@ -1,16 +1,16 @@
-# Graph Report - expens_manage  (2026-12-04)
+# Graph Report - expens_manage  (2026-12-07)
 
 ## Corpus Check
-- 457 files · ~227,402 words
+- 429 files · ~223,703 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 5882 nodes · 8844 edges · 417 communities (392 shown, 25 thin omitted)
+- 5901 nodes · 8969 edges · 416 communities (391 shown, 25 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `ad37d147`
+- Built from commit: `190ce8da`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -18,14 +18,14 @@
 - objectbox.g.dart
 - app_strings.dart
 - app_dimens.dart
-- injection.dart
+- base_local_repository_test.dart
 - notification_cubit.dart
 - transactions_cubit.dart
 - app_scaffold.dart
 - export_service.dart
-- AccountLocalDataSource
+- budgets_cubit.dart
 - app_router.dart
-- package:material_ui/material_ui.dart
+- import_export_repository_impl.dart
 - dashboard_state.dart
 - budgets_screen.dart
 - sync_entity.dart
@@ -33,7 +33,7 @@
 - add_transaction_screen.dart
 - project-understanding/SKILL.md
 - profile_migration_service.dart
-- package:expens_manage/core/error/app_exception.dart
+- onboarding_state.dart
 - reports_calculator.dart
 - local_file_backup_service.dart
 - Evidence and status notes moved out of the universal kit
@@ -44,29 +44,29 @@
 - app_spacing.dart
 - bank_profile_mapper.dart
 - import_export_state.dart
-- dart_plugin_registrant.dart
+- injection.dart
 - dashboard_cubit.dart
 - rules-overlay.md
 - recurring_rule_ob.dart
 - reports_state.dart
 - transaction_entry.dart
-- account_seeder.dart
+- package:shared_preferences/shared_preferences.dart
 - bank_profile_ob.dart
 - loan_ob.dart
-- CurrencyCubit
+- loans_state.dart
 - pdf_report_config.dart
-- app_card.dart
+- active_profile_cubit.dart
 - budget_ob.dart
 - permissions_and_notifications_test.dart
 - loan_payment_ob.dart
-- chart_card.dart
+- package:material_ui/material_ui.dart
 - SyncEntity
 - account_ob.dart
 - budget_calculator.dart
 - category_ob.dart
 - currency_converter.dart
 - import_batch_ob.dart
-- tags_screen.dart
+- dashboard_planning_card.dart
 - goal_contribution_ob.dart
 - goal_ob.dart
 - loan_usecases.dart
@@ -80,7 +80,7 @@
 - trash_cubit.dart
 - categories_screen.dart
 - import_batch.dart
-- package:expens_manage/features/categories/domain/entities/category.dart
+- account_repository_impl.dart
 - account.dart
 - account_form_sheet.dart
 - person_ob.dart
@@ -89,52 +89,52 @@
 - Definition of Done — Checklist
 - app_durations.dart
 - currency_catalog.dart
-- import_export_local_data_source.dart
-- loan_local_data_source.dart
-- widget_test.dart
-- TagsCubit
+- import_export_screen.dart
+- chart_card.dart
+- activity_and_quick_add_widget_test.dart
+- tags_screen.dart
 - tag_ob.dart
-- dashboard_balance_hero.dart
-- transaction_local_data_source.dart
+- objectbox_outbox_repository.dart
+- permission_preferences_repository.dart
 - Security checklist
 - bank_profile.dart
 - Standard
 - int?
 - transaction_filter.dart
 - Standard
-- pdf_chart_builder.dart
+- pdf_summary_builder.dart
 - @Entity
-- app_initializer.dart
+- loan_local_data_source.dart
 - add_loan_screen.dart
 - Standard
 - Standard
 - Standard
 - loan_payment.dart
-- Architecture Map (as implemented)
+- ADR-0001: Feature First Structure (L3 Clean Architecture)
 - Standard
 - List
 - guardrails/README.md
 - String?
-- account_carousel.dart
+- budget_detail_screen.dart
 - reports_cubit.dart
-- settings_screen.dart
+- currency_cubit.dart
 - goals_screen.dart
 - app_bottom_bar.dart
 - SOP: Observability — Logging, Crash Reporting, Analytics
 - transactions_state.dart
-- docs/adr/README.md
+- tags_state.dart
 - Standard
 - local_guest_auth_repository.dart
-- dependencies
+- VoidCallback?
 - Standard
-- account_repository_impl.dart
-- goal_local_data_source.dart
+- package:talker_flutter/talker_flutter.dart
+- status_chip.dart
 - Standard
 - Standard
 - permission_state.dart
 - manifest.json
 - SOP: Configuration
-- link_hooks_result.json
+- category_repository_impl.dart
 - SOP: Error Handling
 - 4. Mandatory workflow
 - category_avatar.dart
@@ -157,13 +157,13 @@
 - .agents/skills/flutter-workflow/assets/project/project-rules.md
 - .agents/skills/flutter-workflow/assets/project/README.md
 - .agents/skills/flutter-workflow/assets/project/remediation-backlog.md
-- .agents/skills/flutter-workflow/assets/templates/AGENTS.md
+- package:expens_manage/objectbox.g.dart
 - .agents/skills/flutter-workflow/assets/templates/CHANGELOG.md
 - .agents/skills/flutter-workflow/assets/templates/CLAUDE.md
 - .agents/skills/flutter-workflow/assets/templates/CONTRIBUTING.md
 - .agents/skills/flutter-workflow/assets/templates/README.md
 - .agents/skills/flutter-workflow/references/ADOPT.md
-- active_profile_cubit.dart
+- widget_test.dart
 - .agents/skills/flutter-workflow/references/CHANGELOG.md
 - .agents/skills/flutter-workflow/references/checklists/architecture-compliance.md
 - .agents/skills/flutter-workflow/references/checklists/brownfield-audit.md
@@ -265,10 +265,10 @@
 - .agents/skills/flutter-workflow/scripts/check_compliance.py
 - .agents/skills/flutter-workflow/SKILL.md
 - .gitignore
-- MainActivity
+- MainActivity.kt
 - SOP: Repository
 - SOP: State Management
-- base_local_repository_test.dart
+- step8_profile_and_trash_test.dart
 - Project-Specific Rules (greenfield stub)
 - SOP: Dependency Injection
 - SOP: Feature Architecture
@@ -276,7 +276,7 @@
 - SOP: Models and Data
 - SOP: Performance
 - SOP: Release, Versioning and Store Compliance
-- transaction_detail_sheet.dart
+- app_card.dart
 - Codebase Audit Report
 - SOP: Accessibility
 - SOP: Persistence, Caching and Offline
@@ -287,7 +287,7 @@
 - Project-Specific Rules
 - Stack-specific rule lines generalised in rules/ (verbatim originals)
 - SOP: Forms and Validation
-- sop/README.md
+- SOP: Platform Integration — Permissions, Push Notifications, Native Code
 - SOP: Theming and Responsive Layout
 - 4. Traced flows
 - Expense Manager: Project Rules (always follow)
@@ -304,7 +304,7 @@
 - ADR-0006: Hive for structured cache, AES-wrapped GetStorage for session
 - ADR-0007: GlobalEventBus for realtime and cross-feature updates
 - ADR-0008: Environment configuration via --dart-define-from-file
-- goal_detail_screen.dart
+- app_text_styles.dart
 - Contributing
 - PR review checklist (reviewer)
 - graphify reference: extra exports and benchmark
@@ -315,14 +315,14 @@
 - [Unreleased]
 - Release checklist
 - Guardrails: Security
+- goal_local_data_source.dart
 - Contributing
-- pdf_file_service.dart
-- transactions_screen.dart
-- main.dart
-- shimmer_loader.dart
+- reports_screen.dart
+- New feature checklist
+- transaction_repository_impl.dart
 - xlsx_codec.dart
-- ADR-0006: Error Handling with Typed AppException and Manual Mappers
-- ADR-0007: Observability with Talker (No Crash/Analytics in v1)
+- ADR-0004: Routing with go_router
+- docs/adr/README.md
 - .github/pull_request_template.md
 - Diagnose bugs systematically
 - Guardrails: AI-Assisted Development
@@ -331,16 +331,16 @@
 - Managed Graphify integration
 - Project-local agent context
 - Architecture Compliance Check
-- State
+- staggered_entrance.dart
 - Guardrails: Architecture, Structure, Dependency Injection
 - graphify reference: query, path, explain
 - Apply Ponytail minimalism
 - Write implementation plans
 - Flutter project agent conventions
 - Architectural Decision Records
-- platform_permission_service.dart
+- permission_cubit.dart
 - Flutter workflow standards
-- build_pdf_report_data_usecase.dart
+- tags_test.dart
 - Guardrails: Networking and Error Handling
 - Guardrails
 - Verify before completion
@@ -378,80 +378,80 @@
 - flutter/dependency-inventory.md
 - flutter/remediation-backlog.md
 - PONYTAIL.md
-- category_local_data_source.dart
+- dart:math
+- .agents/skills/flutter-workflow/assets/adr/README.md
 - goal_usecases.dart
-- budget_detail_screen.dart
-- goal_usecases_test.dart
-- ADR-0004: Routing with go_router
-- PermissionCubit
+- accounts_state.dart
+- package:expens_manage/features/goals/domain/entities/goal.dart
+- platform_permission_service.dart
+- sop/README.md
 - notification_state.dart
 - package:expens_manage/core/sync/sync_entity.dart
-- dart:math
+- transaction_local_data_source.dart
 - goal_repository_impl.dart
-- pdf_export_cubit.dart
+- pdf_report_generator_test.dart
 - DateTime
 - goal_contribution.dart
 - goals_cubit.dart
-- package:flutter_bloc/flutter_bloc.dart
+- package:expens_manage/core/theme/app_spacing.dart
 - package:expens_manage/features/accounts/domain/entities/account.dart
-- plan_screen.dart
-- app_text_styles.dart
-- notification_preferences.dart
+- .agents/skills/flutter-workflow/assets/templates/AGENTS.md
+- BudgetsCubit
+- budgets_state.dart
 - pdf_row_grouper.dart
-- currency_cubit.dart
+- ADR-0007: Observability with Talker (No Crash/Analytics in v1)
 - app_initializer_and_sync_test.dart
-- period_selector.dart
-- package:expens_manage/objectbox.g.dart
-- pdf_report_export_screen.dart
-- package:expens_manage/core/utils/date_utils.dart
-- .agents/skills/flutter-workflow/agents/openai.yaml
-- CategoriesCubit
-- New feature checklist
+- date_utils.dart
+- import_export_local_data_source.dart
+- backup_service.dart
+- csv_parser.dart
+- category_local_data_source.dart
+- pdf_chart_builder.dart
+- onboarding_screen.dart
 - trash_item.dart
 - app_tokens.dart
-- budget_repository_impl.dart
+- goal_usecases_test.dart
 - .agents/skills/flutter-workflow/assets/adr/TEMPLATE.md
-- import_export_repository_impl.dart
+- permission_service.dart
 - .agents/skills/flutter-workflow/references/profiles/reference/rules-overlay.md
 - .agents/skills/flutter-workflow/references/sop/architecture.md
+- Adopt the Flutter workflow in a project or AI IDE
 - AppColors
-- transaction_repository_impl.dart
-- package:expens_manage/core/utils/money_utils.dart
+- app_exception.dart
 - base_local_repository.dart
-- AppColorsX
-- package:expens_manage/core/sync/sync_status.dart
-- objectbox_outbox_repository.dart
-- Brownfield audit checklist
-- .agents/skills/flutter-workflow/assets/adr/README.md
+- _BudgetFormSheetState
+- package:expens_manage/features/transactions/domain/entities/transaction_entry.dart
+- GoalRepository
+- .agents/skills/flutter-workflow/references/agent.md
 
 ## God Nodes (most connected - your core abstractions)
 1. `files` - 125 edges
-2. `CurrencyCubit` - 56 edges
+2. `CurrencyCubit` - 57 edges
 3. `Evidence and status notes moved out of the universal kit` - 36 edges
 4. `TransactionsCubit` - 34 edges
 5. `LoansCubit` - 28 edges
-6. `BudgetsCubit` - 27 edges
-7. `DeviceIdProvider` - 26 edges
-8. `CategoryRepository` - 24 edges
+6. `DeviceIdProvider` - 27 edges
+7. `BudgetsCubit` - 27 edges
+8. `CategoryRepository` - 25 edges
 9. `TransactionRepository` - 24 edges
-10. `TagsCubit` - 22 edges
+10. `AccountRepository` - 22 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `_FakeDeviceIdProvider` --implements--> `DeviceIdProvider`  [EXTRACTED]
   test/features/goals/domain/usecases/goal_usecases_test.dart → lib/core/utils/device_id_provider.dart
-- `_FakeTransactionRepository` --implements--> `TransactionRepository`  [EXTRACTED]
-  test/features/transactions/domain/usecases/save_transaction_usecase_test.dart → lib/features/transactions/domain/repositories/transaction_repository.dart
 - `_FakeNotificationService` --implements--> `NotificationService`  [EXTRACTED]
   test/core/bootstrap/app_initializer_and_sync_test.dart → lib/core/notifications/notification_service.dart
 - `_FakeNotificationService` --implements--> `NotificationService`  [EXTRACTED]
   test/features/dashboard/dashboard_verification_test.dart → lib/core/notifications/notification_service.dart
 - `_NoopNotificationService` --implements--> `NotificationService`  [EXTRACTED]
   test/features/loans/domain/usecases/amortization_calculator_test.dart → lib/core/notifications/notification_service.dart
+- `_SpyNotificationService` --implements--> `NotificationService`  [EXTRACTED]
+  test/features/permissions/permissions_and_notifications_test.dart → lib/core/notifications/notification_service.dart
 
 ## Import Cycles
 - None detected.
 
-## Communities (417 total, 25 thin omitted)
+## Communities (416 total, 25 thin omitted)
 
 ### Community 0 - "objectbox.g.dart"
 Cohesion: 0.01
@@ -465,45 +465,45 @@ Nodes (69): accountNameLabel, accountsTitle, accountTypeLabel, addAccount, addBu
 Cohesion: 0.03
 Nodes (66): accountCarouselHeight, AppDimens, avatarLg, avatarMd, avatarSm, bottomBarClearance, bottomBarHeight, budgetCardWidth (+58 more)
 
-### Community 3 - "injection.dart"
-Cohesion: 0.03
-Nodes (90): BankProfileOb, GetIt, ImportBatchOb, activeTalker, configureDependencies, objectBoxStore, preferences, sl (+82 more)
+### Community 3 - "base_local_repository_test.dart"
+Cohesion: 0.10
+Nodes (21): class _MockAccountLocalDataSource extends, AccountLocalDataSource, ObjectBoxAccountLocalDataSource, package:expens_manage/features/accounts/data/repositories/account_repository_impl.dart, package:mocktail/mocktail.dart, _FakeNotificationService, buildAccount, enqueue (+13 more)
 
 ### Community 4 - "notification_cubit.dart"
-Cohesion: 0.08
-Nodes (24): getPreferences, _keyPrefix, NotificationRepositoryImpl, _preferences, _profileScope, savePreferences, getPreferences, NotificationRepository (+16 more)
+Cohesion: 0.11
+Nodes (18): NotificationRepositoryImpl, getPreferences, NotificationRepository, savePreferences, close, _getLoansWithSummary, _notificationService, onAppResumed (+10 more)
 
 ### Community 5 - "transactions_cubit.dart"
-Cohesion: 0.06
-Nodes (38): TransactionRepository, BulkTransactionsUseCase, call, deleteAll, DeleteTransactionUseCase, RestoreTransactionUseCase, _transactionRepository, updateCategory (+30 more)
+Cohesion: 0.07
+Nodes (31): BulkTransactionsUseCase, call, deleteAll, DeleteTransactionUseCase, RestoreTransactionUseCase, _transactionRepository, updateCategory, _accountRepository (+23 more)
 
 ### Community 6 - "app_scaffold.dart"
 Cohesion: 0.15
 Nodes (12): appBar, applyBottomSafeArea, AppScaffold, AppSheetContainer, body, bottomNavigationBar, build, child (+4 more)
 
 ### Community 7 - "export_service.dart"
-Cohesion: 0.09
-Nodes (21): dart:convert, _encodeCsvInIsolate, _encodeXlsxInIsolate, exportMultiSheetXlsx, ExportService, exportTransactionsCsv, exportTransactionsPdf, sheets (+13 more)
+Cohesion: 0.15
+Nodes (12): _encodeCsvInIsolate, _encodeXlsxInIsolate, exportMultiSheetXlsx, ExportService, exportTransactionsCsv, exportTransactionsPdf, sheets, _XlsxExportArgs (+4 more)
 
-### Community 8 - "AccountLocalDataSource"
-Cohesion: 0.25
-Nodes (8): AccountLocalDataSource, ObjectBoxAccountLocalDataSource, _FakeNotificationService, Mock, _MockAccountLocalDataSource, _FakeAccountDataSource, _MockAccountRepo, _MockCategoryRepo
+### Community 8 - "budgets_cubit.dart"
+Cohesion: 0.04
+Nodes (46): copyWithSyncMetadata, delete, entityType, findLocalByUid, getAll, getByUid, _localDataSource, persistLocal (+38 more)
 
 ### Community 9 - "app_router.dart"
-Cohesion: 0.05
-Nodes (43): accounts, addTransaction, AppRoutes, _AppShellScaffold, args, budgets, build, categories (+35 more)
+Cohesion: 0.04
+Nodes (55): accounts, addTransaction, AppRoutes, args, budgets, build, categories, createRouter (+47 more)
 
-### Community 10 - "package:material_ui/material_ui.dart"
-Cohesion: 0.05
-Nodes (48): accent, createState, data, _expanded, _FeatureGridTile, _FeatureTileData, icon, onTap (+40 more)
+### Community 10 - "import_export_repository_impl.dart"
+Cohesion: 0.10
+Nodes (20): copyWithSyncMetadata, delete, entityType, findLocalByUid, getAll, getByUid, ImportBatchRepositoryImpl, _localDataSource (+12 more)
 
 ### Community 11 - "dashboard_state.dart"
-Cohesion: 0.06
-Nodes (45): DashboardCubit, accounts, activeLoansCount, budgets, categories, copyWith, DashboardError, DashboardInitial (+37 more)
+Cohesion: 0.05
+Nodes (48): DashboardCubit, accounts, activeLoansCount, budgets, categories, copyWith, DashboardError, DashboardInitial (+40 more)
 
 ### Community 12 - "budgets_screen.dart"
-Cohesion: 0.04
-Nodes (66): BudgetsCubit, budgets, BudgetsError, BudgetsInitial, BudgetsLoading, BudgetsState, BudgetsSuccess, categories (+58 more)
+Cohesion: 0.05
+Nodes (41): _alertPercent, _AnimatedPaceProgressBar, barColor, bottomPadding, budgets, categories, _categoryUid, createState (+33 more)
 
 ### Community 13 - "sync_entity.dart"
 Cohesion: 0.11
@@ -512,11 +512,11 @@ Nodes (17): bool get, create,
 
 ### Community 14 - "quick_add_transaction_sheet.dart"
 Cohesion: 0.05
-Nodes (39): accounts, _accountUid, categories, _categoryUid, createState, _dateUtc, disableAnimations, dispose (+31 more)
+Nodes (41): _AccountChipRow, accounts, _accountUid, categories, _categoryUid, createState, _dateUtc, disableAnimations (+33 more)
 
 ### Community 15 - "add_transaction_screen.dart"
 Cohesion: 0.04
-Nodes (49): accounts, _accountUid, categories, _categoryUid, createHeroRectTween, createState, currencySymbol, _dateUtc (+41 more)
+Nodes (50): accounts, _accountUid, AddTransactionScreen, _AddTransactionScreenState, categories, _categoryUid, createHeroRectTween, createState (+42 more)
 
 ### Community 16 - "project-understanding/SKILL.md"
 Cohesion: 0.06
@@ -526,33 +526,33 @@ Nodes (30): Compounding knowledge, What this is not, What to do about it, When t
 Cohesion: 0.07
 Nodes (30): AccountOb, BudgetOb, CategoryOb, GoalContributionOb, GoalOb, _deviceIdProvider, migrateIfNeeded, _preferences (+22 more)
 
-### Community 18 - "package:expens_manage/core/error/app_exception.dart"
-Cohesion: 0.06
-Nodes (37): DeviceIdProvider, _accountRepository, ArchiveAccountUseCase, call, _deviceIdProvider, SaveAccountUseCase, parse, StatementPdfParser (+29 more)
+### Community 18 - "onboarding_state.dart"
+Cohesion: 0.15
+Nodes (12): accountName, accountNameError, copyWith, currencyCode, errorMessage, incomeError, isSaving, monthlyIncomeText (+4 more)
 
 ### Community 19 - "reports_calculator.dart"
 Cohesion: 0.05
-Nodes (41): Equatable, BudgetPeriodWindow, BudgetProgress, UpcomingEmi, ImportPreviewRow, LoanWithSummary, accountsWithBalances, amountMinor (+33 more)
+Nodes (39): Equatable, BudgetPeriodWindow, BudgetProgress, ImportPreviewRow, accountsWithBalances, amountMinor, budgetProgress, build (+31 more)
 
 ### Community 20 - "local_file_backup_service.dart"
 Cohesion: 0.07
-Nodes (28): _accountFromJson, _accountRepository, _bankProfileFromJson, _bankProfileRepository, _budgetFromJson, _budgetRepository, buildBackupJsonString, buildBackupXlsxBytes (+20 more)
+Nodes (26): _accountFromJson, _accountRepository, _bankProfileFromJson, _bankProfileRepository, _budgetFromJson, _budgetRepository, buildBackupJsonString, buildBackupXlsxBytes (+18 more)
 
 ### Community 21 - "Evidence and status notes moved out of the universal kit"
 Cohesion: 0.06
 Nodes (36): Evidence and status notes moved out of the universal kit, From `checklists/architecture-compliance.md`, From `checklists/definition-of-done.md`, From `checklists/greenfield-kickoff.md`, From `guardrails/ai-development.md`, From `guardrails/architecture.md`, From `guardrails/dependencies.md`, From `guardrails/networking.md` (+28 more)
 
 ### Community 22 - "app_colors.dart"
-Cohesion: 0.07
-Nodes (28): AppColors get, AppChartPalette, cardShadow, copyWith, dark, expense, heroDecor, heroEnd (+20 more)
+Cohesion: 0.06
+Nodes (31): AppColors get, BuildContext, AppChartPalette, AppColorsX, cardShadow, copyWith, dark, expense (+23 more)
 
 ### Community 23 - "dashboard_verification_test.dart"
-Cohesion: 0.08
-Nodes (25): package:expens_manage/features/dashboard/presentation/screens/dashboard_screen.dart, package:get_it/get_it.dart, activeProfileCubit, buildCubit, cancelAllReminders, cancelReminder, currencyCubit, delete (+17 more)
+Cohesion: 0.05
+Nodes (45): delete, getAll, getByUid, save, package:expens_manage/core/sync/sync_status.dart, package:expens_manage/core/utils/hash_utils.dart, package:expens_manage/features/accounts/domain/usecases/get_accounts_with_balances_usecase.dart, package:expens_manage/features/categories/domain/entities/category.dart (+37 more)
 
 ### Community 24 - "StatelessWidget"
-Cohesion: 0.03
-Nodes (68): accounts, amountMinor, child, color, currency, _DetailRow, _DetailsTab, _HeroStat (+60 more)
+Cohesion: 0.04
+Nodes (70): _AppShellScaffold, _BudgetSummaryHero, LoansCubit, _submit, accounts, amountMinor, build, child (+62 more)
 
 ### Community 25 - "transaction_ob.dart"
 Cohesion: 0.07
@@ -567,16 +567,16 @@ Cohesion: 0.08
 Nodes (25): amountMinor, BankProfileMapper, _cell, copyWith, dateUtc, dedupeHash, errorMessage, _fallbackDateFormats (+17 more)
 
 ### Community 28 - "import_export_state.dart"
-Cohesion: 0.06
-Nodes (44): ImportExportCubit, accounts, categories, committedBatch, copyWith, currentStep, duplicateCount, errorCount (+36 more)
-
-### Community 29 - "dart_plugin_registrant.dart"
 Cohesion: 0.09
-Nodes (22): @pragma, _PluginRegistrant, register, package:android_file_picker/android_file_picker.dart, package:file_picker_darwin/file_picker_darwin.dart, package:file_picker_linux/file_picker_linux.dart, package:flutter_local_notifications_linux/flutter_local_notifications_linux.dart, package:flutter_local_notifications_windows/flutter_local_notifications_windows.dart (+14 more)
+Nodes (24): accounts, categories, committedBatch, copyWith, currentStep, duplicateCount, errorCount, ImportExportError (+16 more)
+
+### Community 29 - "injection.dart"
+Cohesion: 0.03
+Nodes (91): BankProfileOb, dart:typed_data, GetIt, ImportBatchOb, activeTalker, configureDependencies, objectBoxStore, preferences (+83 more)
 
 ### Community 30 - "dashboard_cubit.dart"
-Cohesion: 0.04
-Nodes (54): dart:async, _controller, DataRefreshNotifier, dispose, global, notify, stream, _budgetRepository (+46 more)
+Cohesion: 0.06
+Nodes (31): dart:async, _controller, DataRefreshNotifier, dispose, global, notify, stream, _categoryRepository (+23 more)
 
 ### Community 31 - "rules-overlay.md"
 Cohesion: 0.07
@@ -587,17 +587,17 @@ Cohesion: 0.09
 Nodes (22): accountUid, amountMinor, categoryUid, createdAtMs, deletedAtMs, deviceId, endDateUtcMs, frequency (+14 more)
 
 ### Community 33 - "reports_state.dart"
-Cohesion: 0.13
-Nodes (20): ReportsCubit, allAccounts, categories, endDateUtc, message, previousSnapshot, props, ReportsError (+12 more)
+Cohesion: 0.14
+Nodes (19): ReportsCubit, allAccounts, categories, endDateUtc, message, previousSnapshot, props, ReportsError (+11 more)
 
 ### Community 34 - "transaction_entry.dart"
 Cohesion: 0.09
 Nodes (21): income,
   expense,, accountUid, amountMinor, categoryUid, copyWith, dateUtc, dedupeHash, fromString (+13 more)
 
-### Community 35 - "account_seeder.dart"
-Cohesion: 0.06
-Nodes (33): _deviceIdKey, getDeviceId, _preferences, SharedPreferencesDeviceIdProvider, _accountRepository, AccountSeeder, _deviceIdProvider, _preferences (+25 more)
+### Community 35 - "package:shared_preferences/shared_preferences.dart"
+Cohesion: 0.09
+Nodes (23): _deviceIdKey, getDeviceId, _preferences, SharedPreferencesDeviceIdProvider, getPreferences, _keyPrefix, _preferences, _profileScope (+15 more)
 
 ### Community 36 - "bank_profile_ob.dart"
 Cohesion: 0.09
@@ -607,17 +607,17 @@ Nodes (21): amountColumn, balanceColumn, createdAtMs, creditColumn, dateColumn, 
 Cohesion: 0.09
 Nodes (21): createdAtMs, deletedAtMs, deviceId, direction, emiMinor, fromDomain, id, interestRateBps (+13 more)
 
-### Community 38 - "CurrencyCubit"
-Cohesion: 0.07
-Nodes (42): Cubit, _BudgetSummaryHero, LoansCubit, accounts, loans, LoansError, LoansInitial, LoansLoading (+34 more)
+### Community 38 - "loans_state.dart"
+Cohesion: 0.29
+Nodes (9): accounts, loans, LoansError, LoansInitial, LoansLoading, LoansState, LoansSuccess, message (+1 more)
 
 ### Community 39 - "pdf_report_config.dart"
 Cohesion: 0.05
 Nodes (41): double?, accounts, accountsByUid, accountUid, budgets, categoriesByUid, categoryUids, closingBalanceMinor (+33 more)
 
-### Community 40 - "app_card.dart"
-Cohesion: 0.04
-Nodes (44): Color, CustomPainter, EdgeInsetsGeometry, Gradient?, build, ChartLegend, ChartLegendItem, color (+36 more)
+### Community 40 - "active_profile_cubit.dart"
+Cohesion: 0.17
+Nodes (11): activeProfile, _activeProfileKey, activeProfileUid, createProfile, _deviceIdProvider, load, _preferences, _profileRepository (+3 more)
 
 ### Community 41 - "budget_ob.dart"
 Cohesion: 0.10
@@ -625,19 +625,19 @@ Nodes (20): alertThresholdPercent, categoryUid, createdAtMs, deletedAtMs, device
 
 ### Community 42 - "permissions_and_notifications_test.dart"
 Cohesion: 0.08
-Nodes (24): Brightness, package:expens_manage/features/notifications/data/repositories/notification_repository_impl.dart, cancelAllCalls, cancelAllReminders, cancelReminder, checkStatus, delete, getAll (+16 more)
+Nodes (25): Brightness, package:expens_manage/features/notifications/data/repositories/notification_repository_impl.dart, package:expens_manage/features/permissions/presentation/widgets/notification_permission_banner.dart, cancelAllCalls, cancelAllReminders, cancelReminder, checkStatus, delete (+17 more)
 
 ### Community 43 - "loan_payment_ob.dart"
 Cohesion: 0.10
 Nodes (20): createdAtMs, deletedAtMs, deviceId, dueDateMs, fromDomain, id, installmentNumber, interestMinor (+12 more)
 
-### Community 44 - "chart_card.dart"
-Cohesion: 0.06
-Nodes (33): IconData, build, ChartCard, chartHeight, child, emptyIcon, emptyMessage, footer (+25 more)
+### Community 44 - "package:material_ui/material_ui.dart"
+Cohesion: 0.03
+Nodes (73): Color, dart:ui, IconData, accent, amountMinor, color, currencyCode, DashboardBalanceHero (+65 more)
 
 ### Community 45 - "SyncEntity"
 Cohesion: 0.13
-Nodes (22): BaseLocalRepository, SyncEntity, AccountRepositoryImpl, Account, BudgetRepositoryImpl, Budget, CategoryRepositoryImpl, Category (+14 more)
+Nodes (21): BaseLocalRepository, SyncEntity, AccountRepositoryImpl, Account, BudgetRepositoryImpl, Budget, CategoryRepositoryImpl, Category (+13 more)
 
 ### Community 46 - "account_ob.dart"
 Cohesion: 0.10
@@ -659,9 +659,9 @@ Nodes (14): convert, ConvertedAmount, CurrencyConverter, ExchangeRateEntry, from
 Cohesion: 0.10
 Nodes (19): accountUid, bankProfileUid, createdAtMs, deletedAtMs, deviceId, errorCount, fileName, fileType (+11 more)
 
-### Community 51 - "tags_screen.dart"
-Cohesion: 0.05
-Nodes (43): ColorScheme, _buildBudgetsPreview, _buildEmisPreview, _buildGoalsPreview, color, createState, _expanded, _ExpandToggle (+35 more)
+### Community 51 - "dashboard_planning_card.dart"
+Cohesion: 0.08
+Nodes (24): _buildBudgetsPreview, _buildEmisPreview, _buildGoalsPreview, color, createState, DashboardPlanningCard, _DashboardPlanningCardState, _expanded (+16 more)
 
 ### Community 52 - "goal_contribution_ob.dart"
 Cohesion: 0.10
@@ -673,7 +673,7 @@ Nodes (19): colorValue, createdAtMs, deadlineMs, defaultAccountUid, deletedAtMs,
 
 ### Community 54 - "loan_usecases.dart"
 Cohesion: 0.03
-Nodes (87): copyWithSyncMetadata, delete, entityType, findLocalByUid, getAll, getByLoanUid, getByUid, _localDataSource (+79 more)
+Nodes (82): copyWithSyncMetadata, delete, entityType, findLocalByUid, getAll, getByLoanUid, getByUid, _localDataSource (+74 more)
 
 ### Community 55 - "transaction_template_ob.dart"
 Cohesion: 0.10
@@ -689,7 +689,7 @@ Nodes (17): amountMinor, createdAtMs, dateUtcMs, deletedAtMs, deviceId, id, Ledg
 
 ### Community 58 - "notification_service.dart"
 Cohesion: 0.11
-Nodes (19): FlutterLocalNotificationsPlugin, cancelAllReminders, cancelReminder, FlutterLocalNotificationsService, initialize, _initialized, NotificationService, _plugin (+11 more)
+Nodes (18): FlutterLocalNotificationsPlugin, cancelAllReminders, cancelReminder, FlutterLocalNotificationsService, initialize, _initialized, NotificationService, _plugin (+10 more)
 
 ### Community 59 - "What You Must Do When Invoked"
 Cohesion: 0.08
@@ -704,13 +704,13 @@ Cohesion: 0.12
 Nodes (16): colorValue, createdAtMs, deletedAtMs, deviceId, fromDomain, id, mainCurrency, name (+8 more)
 
 ### Community 62 - "trash_cubit.dart"
-Cohesion: 0.17
-Nodes (16): deleteForever, items, load, props, restore, TrashCubit, TrashLoaded, TrashLoading (+8 more)
+Cohesion: 0.15
+Nodes (16): TrashService, deleteForever, items, load, props, restore, TrashCubit, TrashLoaded (+8 more)
 
 ### Community 63 - "categories_screen.dart"
-Cohesion: 0.05
-Nodes (39): Category? existing,
-  CategoryType, AppDateUtils, endOfDayUtc, formatShortDate, greeting, nowUtc, startOfDayUtc, toIsoUtcString (+31 more)
+Cohesion: 0.07
+Nodes (36): Category? existing,
+  CategoryType, CategoriesCubit, categories, CategoriesError, CategoriesInitial, CategoriesLoading, CategoriesState, CategoriesSuccess (+28 more)
 
 ### Community 64 - "import_batch.dart"
 Cohesion: 0.12
@@ -718,17 +718,17 @@ Nodes (15): csv,
   xlsx,
   xls,, accountUid, bankProfileUid, copyWith, errorCount, fileName, fileType, fromString (+7 more)
 
-### Community 65 - "package:expens_manage/features/categories/domain/entities/category.dart"
-Cohesion: 0.05
-Nodes (40): copyWithSyncMetadata, delete, entityType, findLocalByUid, getAll, getByUid, _localDataSource, persistLocal (+32 more)
+### Community 65 - "account_repository_impl.dart"
+Cohesion: 0.14
+Nodes (13): copyWithSyncMetadata, delete, entityType, findLocalByUid, getAll, getByUid, _localDataSource, persistLocal (+5 more)
 
 ### Community 66 - "account.dart"
 Cohesion: 0.12
 Nodes (15): AccountType, bankName, colorValue, copyWith, currency, fromString, isArchived, name (+7 more)
 
 ### Community 67 - "account_form_sheet.dart"
-Cohesion: 0.06
-Nodes (41): int get, AccountsCubit, accounts, AccountsError, AccountsInitial, AccountsLoading, AccountsState, AccountsSuccess (+33 more)
+Cohesion: 0.07
+Nodes (31): AccountsCubit, AccountsScreen, _AccountsSkeleton, _AccountTile, build, item, AccountFormSheet, _AccountFormSheetState (+23 more)
 
 ### Community 68 - "person_ob.dart"
 Cohesion: 0.12
@@ -740,47 +740,47 @@ Nodes (15): AttachmentOb, createdAtMs, deletedAtMs, deviceId, filePath, id, mime
 
 ### Community 70 - "agent.md"
 Cohesion: 0.08
-Nodes (21): Project profile (active), Required files, This project (fill in), Greenfield vs brownfield, Templates, A. Greenfield (recommended), Adopt the Flutter workflow in a project or AI IDE, B. Existing app (not greenfield) (+13 more)
+Nodes (22): Project profile (active), Required files, This project (fill in), Greenfield vs brownfield, Templates, 1. Inventory (facts only), 2. Ask once, 3. Pattern drift (counts with evidence) (+14 more)
 
 ### Community 71 - "Definition of Done — Checklist"
 Cohesion: 0.09
 Nodes (21): 10. Scope and documentation, 11. Compliance, 1. Structure and naming, 2. Reuse, 3. Dependencies, 4. Architecture, 5. UI states and separation, 6. Error handling and async (+13 more)
 
 ### Community 72 - "app_durations.dart"
-Cohesion: 0.13
-Nodes (14): AppCurves, AppDurations, chart, emphasized, fast, normal, shimmer, slow (+6 more)
+Cohesion: 0.14
+Nodes (13): AppCurves, AppDurations, chart, emphasized, fast, normal, shimmer, slow (+5 more)
 
 ### Community 73 - "currency_catalog.dart"
 Cohesion: 0.14
 Nodes (13): all, code, CurrencyCatalog, CurrencyInfo, decimalDigits, findByCode, flag, locale (+5 more)
 
-### Community 74 - "import_export_local_data_source.dart"
-Cohesion: 0.14
-Nodes (14): _batchBox, _findBatchObByUid, _findProfileObByUid, getAllBatches, getAllProfiles, getBatchByUid, getProfileByUid, ImportExportLocalDataSource (+6 more)
+### Community 74 - "import_export_screen.dart"
+Cohesion: 0.15
+Nodes (20): ImportExportCubit, _accountUid, _backupAndShare, build, _categoryUid, createState, _exportAndShare, _ExportBackupView (+12 more)
 
-### Community 75 - "loan_local_data_source.dart"
-Cohesion: 0.14
-Nodes (14): _findLoanObByUid, _findPaymentObByUid, getAllLoans, getLoanByUid, getPaymentByUid, getPaymentsByLoanUid, _loanBox, LoanLocalDataSource (+6 more)
+### Community 75 - "chart_card.dart"
+Cohesion: 0.11
+Nodes (17): build, ChartCard, chartHeight, child, emptyIcon, emptyMessage, footer, headerBottom (+9 more)
 
-### Community 76 - "widget_test.dart"
-Cohesion: 0.06
-Nodes (37): AppRouter, CurrencyState, SettingsCubit, SettingsState, _pickDefaultCurrency, MockCubit, _MockCurrencyCubit, _MockTransactionsCubit (+29 more)
+### Community 76 - "activity_and_quick_add_widget_test.dart"
+Cohesion: 0.13
+Nodes (14): _MockCurrencyCubit, _MockTransactionsCubit, package:bloc_test/bloc_test.dart, package:expens_manage/features/transactions/presentation/controller/transactions_state.dart, package:expens_manage/features/transactions/presentation/screens/add_transaction_screen.dart, package:expens_manage/features/transactions/presentation/screens/transactions_screen.dart, package:expens_manage/features/transactions/presentation/widgets/quick_add_transaction_sheet.dart, accounts (+6 more)
 
-### Community 77 - "TagsCubit"
-Cohesion: 0.18
-Nodes (15): TagsCubit, message, props, searchQuery, tags, TagsError, TagsInitial, TagsLoading (+7 more)
+### Community 77 - "tags_screen.dart"
+Cohesion: 0.04
+Nodes (67): AnimationController, ColorScheme, _AddTransactionRouteLoader, _AddTransactionRouteLoaderState, AccountCarousel, _AccountCarouselState, _openTransactionsForCategory, DashboardFeatureGrid (+59 more)
 
 ### Community 78 - "tag_ob.dart"
 Cohesion: 0.12
 Nodes (15): colorValue, createdAtMs, deletedAtMs, deviceId, fromDomain, id, name, profileUid (+7 more)
 
-### Community 79 - "dashboard_balance_hero.dart"
-Cohesion: 0.08
-Nodes (28): dart:ui, accent, amountMinor, color, currencyCode, DashboardBalanceHero, DashboardQuickActionsRow, hide (+20 more)
+### Community 79 - "objectbox_outbox_repository.dart"
+Cohesion: 0.13
+Nodes (14): _box, enqueue, getPending, markSynced, ObjectBoxOutboxRepository, enqueue, getPending, markSynced (+6 more)
 
-### Community 80 - "transaction_local_data_source.dart"
-Cohesion: 0.20
-Nodes (10): class, _box, _findObByUid, getAll, getByUid, ObjectBoxTransactionLocalDataSource, put, TransactionLocalDataSource (+2 more)
+### Community 80 - "permission_preferences_repository.dart"
+Cohesion: 0.18
+Nodes (10): canPromptNow, hasShownIntro, introShownKey, lastPromptMsKey, markIntroShown, PermissionPreferencesRepository, _preferences, recordPromptTimestamp (+2 more)
 
 ### Community 81 - "Security checklist"
 Cohesion: 0.09
@@ -806,25 +806,25 @@ Nodes (14): accountUid, apply, categoryUid, copyWith, endDateUtc, hasActiveFilte
 Cohesion: 0.09
 Nodes (21): Anti-patterns, Design tokens (UNIVERSAL, HIGH), Dialogs / sheets (UNIVERSAL), Examples, Exceptions, Forms (RECOMMENDED), Images and icons (UNIVERSAL), Lists (UNIVERSAL) (+13 more)
 
-### Community 87 - "pdf_chart_builder.dart"
+### Community 87 - "pdf_summary_builder.dart"
 Cohesion: 0.09
-Nodes (25): _barRow, buildCategoryBreakdownCard, buildIncomeVsExpenseCard, buildMonthlyTrendCard, _chartBox, _legendDot, PdfChartBuilder, buildFooter (+17 more)
+Nodes (24): buildFooter, buildHeader, PdfHeaderFooterBuilder, generate, PdfReportService, buildAccountsSection, buildBudgetsSection, buildLoansSection (+16 more)
 
 ### Community 88 - "@Entity"
 Cohesion: 0.15
 Nodes (13): @Entity, BudgetOb, CategoryOb, GoalContributionOb, GoalOb, BankProfileOb, ImportBatchOb, LoanOb (+5 more)
 
-### Community 89 - "app_initializer.dart"
-Cohesion: 0.12
-Nodes (16): _accountSeeder, _activeProfileCubit, AppInitializer, _categorySeeder, defaultCurrencyCode, initialize, initializedKey, _notificationService (+8 more)
+### Community 89 - "loan_local_data_source.dart"
+Cohesion: 0.14
+Nodes (14): _findLoanObByUid, _findPaymentObByUid, getAllLoans, getLoanByUid, getPaymentByUid, getPaymentsByLoanUid, _loanBox, LoanLocalDataSource (+6 more)
 
 ### Community 90 - "add_loan_screen.dart"
 Cohesion: 0.09
-Nodes (22): accounts, _accountUid, build, createState, _direction, dispose, _errorText, initState (+14 more)
+Nodes (23): accounts, _accountUid, AddLoanScreen, _AddLoanScreenState, build, createState, _direction, dispose (+15 more)
 
 ### Community 91 - "Standard"
-Cohesion: 0.10
-Nodes (20): Anti-patterns, Concurrency (RECOMMENDED), Consuming (UNIVERSAL), Cross-Bloc communication (UNIVERSAL), Cubit methods (UNIVERSAL), Debounce / throttle (UNIVERSAL), Dependencies (UNIVERSAL, HIGH), Emit safety (UNIVERSAL, HIGH) (+12 more)
+Cohesion: 0.17
+Nodes (12): Concurrency (RECOMMENDED), Consuming (UNIVERSAL), Cross-Bloc communication (UNIVERSAL), Cubit methods (UNIVERSAL), Debounce / throttle (UNIVERSAL), Dependencies (UNIVERSAL, HIGH), Emit safety (UNIVERSAL, HIGH), Events (UNIVERSAL, HIGH) (+4 more)
 
 ### Community 92 - "Standard"
 Cohesion: 0.10
@@ -838,17 +838,17 @@ Nodes (20): Anti-patterns, Connectivity and offline (OPTIONAL; see `persistence-
 Cohesion: 0.15
 Nodes (12): copyWith, dueDateUtc, installmentNumber, interestMinor, isPaid, linkedTransactionUid, loanUid, paidDateUtc (+4 more)
 
-### Community 95 - "Architecture Map (as implemented)"
-Cohesion: 0.10
-Nodes (17): 1. Layer / feature layout, 2. Composition root, 3. Vertical slice (one happy path), 4. Cross-cutting, 5. Key project types (used by guardrail checks), 6. Features, Architecture Map (as implemented), 1. Layer / feature layout (+9 more)
+### Community 95 - "ADR-0001: Feature First Structure (L3 Clean Architecture)"
+Cohesion: 0.07
+Nodes (25): 1. Layer / feature layout, 2. Composition root, 3. Vertical slice (one happy path), 4. Cross-cutting, 5. Key project types (used by guardrail checks), 6. Features, Architecture Map (as implemented), ADR-0001: Feature First Structure (L3 Clean Architecture) (+17 more)
 
 ### Community 96 - "Standard"
 Cohesion: 0.10
 Nodes (19): Anti-patterns, Bloc/Cubit test template (UNIVERSAL), Examples, Exceptions, Golden tests (OPTIONAL — TEST-21), Integration tests (UNIVERSAL for critical journeys — TEST-20; OPTIONAL elsewhere), Minimum required (UNIVERSAL, HIGH), Principles (+11 more)
 
 ### Community 97 - "List"
-Cohesion: 0.10
-Nodes (18): AppUser, displayName, isGuest, props, uid, copyWith, defaultCurrency, exchangeRates (+10 more)
+Cohesion: 0.08
+Nodes (24): AppUser, displayName, isGuest, props, uid, budgetAlertsEnabled, copyWith, emiRemindersEnabled (+16 more)
 
 ### Community 98 - "guardrails/README.md"
 Cohesion: 0.11
@@ -858,37 +858,37 @@ Nodes (9): Guardrails: Accessibility, Guardrails: Dependencies, Guardrails: Loca
 Cohesion: 0.22
 Nodes (8): entityType, entityUid, lastError, operation, payloadJson, props, retryCount, String?
 
-### Community 100 - "account_carousel.dart"
-Cohesion: 0.09
-Nodes (22): AppTheme, _build, dark, light, seed, accounts, build, createState (+14 more)
+### Community 100 - "budget_detail_screen.dart"
+Cohesion: 0.05
+Nodes (46): accounts, build, createState, dispose, hideBalances, onAccountTap, _pageController, amountMinor (+38 more)
 
 ### Community 101 - "reports_cubit.dart"
-Cohesion: 0.08
-Nodes (24): dart:io, close, create, ObjectBoxStore, store, _accountUid, _budgetRepository, _categoryRepository (+16 more)
+Cohesion: 0.06
+Nodes (31): dart:io, close, create, ObjectBoxStore, store, buildFilename, PdfFileService, printPdf (+23 more)
 
-### Community 102 - "settings_screen.dart"
-Cohesion: 0.11
-Nodes (22): build, NotificationCubit, NotificationError, NotificationLoaded, NotificationLoading, NotificationState, build, createState (+14 more)
+### Community 102 - "currency_cubit.dart"
+Cohesion: 0.18
+Nodes (10): defaultCurrencyKey, exchangeRatesKey, _persistRates, _preferences, _readRates, removeExchangeRate, setDefaultCurrency, setExchangeRate (+2 more)
 
 ### Community 103 - "goals_screen.dart"
-Cohesion: 0.09
-Nodes (23): accounts, _colorValue, createState, cubit, currency, _deadlineUtc, _defaultAccountUid, dispose (+15 more)
+Cohesion: 0.06
+Nodes (47): Cubit, GoalsCubit, accounts, goals, GoalsError, GoalsInitial, GoalsLoading, GoalsState (+39 more)
 
 ### Community 104 - "app_bottom_bar.dart"
-Cohesion: 0.06
-Nodes (29): build, enabled, NotificationPreferenceTile, onChanged, onEnable, onOpenSettings, PermissionStatusTile, status (+21 more)
+Cohesion: 0.11
+Nodes (17): AppBottomBar, AppBottomBarItem, build, disableAnimations, _handleTabTap, icon, isAddOpen, item (+9 more)
 
 ### Community 105 - "SOP: Observability — Logging, Crash Reporting, Analytics"
 Cohesion: 0.15
 Nodes (12): Analytics (RECOMMENDED when the product needs it), Anti-patterns, Crash reporting (UNIVERSAL, HIGH), Exceptions, Logger (UNIVERSAL, HIGH), Performance monitoring (OPTIONAL), Principles, Privacy and consent (UNIVERSAL) (+4 more)
 
 ### Community 106 - "transactions_state.dart"
-Cohesion: 0.13
-Nodes (18): accounts, allTransactions, categories, dayLocal, filter, groups, isMultiSelect, message (+10 more)
+Cohesion: 0.12
+Nodes (19): accounts, allTransactions, categories, dayLocal, filter, groups, isMultiSelect, message (+11 more)
 
-### Community 107 - "docs/adr/README.md"
-Cohesion: 0.06
-Nodes (28): ADR-0001: Feature First Structure (L3 Clean Architecture), Alternatives considered, Consequences, Context, Decision, Migration, Problem, Review trigger (+20 more)
+### Community 107 - "tags_state.dart"
+Cohesion: 0.14
+Nodes (16): copyWith, defaultCurrency, exchangeRates, props, message, props, searchQuery, tags (+8 more)
 
 ### Community 108 - "Standard"
 Cohesion: 0.11
@@ -898,21 +898,21 @@ Nodes (18): Anti-patterns, Cancellation (UNIVERSAL), Concurrency policies (RECOM
 Cohesion: 0.22
 Nodes (8): getCurrentUser, _guestUser, LocalGuestAuthRepository, AuthRepository, getCurrentUser, package:expens_manage/features/auth/domain/entities/app_user.dart, package:expens_manage/features/auth/domain/repositories/auth_repository.dart, static const AppUser
 
-### Community 110 - "dependencies"
-Cohesion: 0.06
-Nodes (32): assets, assets_for_linking, dependencies, status, timestamp, /Users/salmansmacbookpro/.pub-cache/hosted/pub.dev/objective_c-9.6.2/src/ffi.h, /Users/salmansmacbookpro/.pub-cache/hosted/pub.dev/objective_c-9.6.2/src/foundation.h, /Users/salmansmacbookpro/.pub-cache/hosted/pub.dev/objective_c-9.6.2/src/include/analyze_snapshot_api.h (+24 more)
+### Community 110 - "VoidCallback?"
+Cohesion: 0.05
+Nodes (39): EdgeInsetsGeometry, build, enabled, NotificationPreferenceTile, onChanged, onEnable, onOpenSettings, PermissionStatusTile (+31 more)
 
 ### Community 111 - "Standard"
 Cohesion: 0.11
 Nodes (18): Anti-patterns, Data, Directories and files, Examples, Exceptions, Members, Presentation, Principles (+10 more)
 
-### Community 112 - "account_repository_impl.dart"
-Cohesion: 0.15
-Nodes (12): copyWithSyncMetadata, delete, entityType, findLocalByUid, getAll, getByUid, _localDataSource, persistLocal (+4 more)
+### Community 112 - "package:talker_flutter/talker_flutter.dart"
+Cohesion: 0.03
+Nodes (63): configureGlobalHandlers, createTalker, runGuarded, TalkerSetup, DeviceIdProvider, _accountRepository, AccountSeeder, _deviceIdProvider (+55 more)
 
-### Community 113 - "goal_local_data_source.dart"
-Cohesion: 0.18
-Nodes (12): _box, _findObByUid, getAll, getByGoalUid, getByUid, GoalContributionLocalDataSource, GoalLocalDataSource, ObjectBoxGoalContributionLocalDataSource (+4 more)
+### Community 113 - "status_chip.dart"
+Cohesion: 0.14
+Nodes (13): CustomPainter, AnimatedProgressRing, build, center, color, paint, progress, _ProgressRingPainter (+5 more)
 
 ### Community 114 - "Standard"
 Cohesion: 0.11
@@ -923,8 +923,8 @@ Cohesion: 0.11
 Nodes (18): Anti-patterns, Build and release (UNIVERSAL, HIGH), Deep links and notifications (UNIVERSAL), Dependencies (UNIVERSAL), Examples, Exceptions, Local persistence (UNIVERSAL), Logging (UNIVERSAL, HIGH) (+10 more)
 
 ### Community 116 - "permission_state.dart"
-Cohesion: 0.17
-Nodes (11): canShowReminderBanner, copyWith, hasShownIntro, isChecking, isNotificationBlocked, isNotificationGranted, justGrantedFromSettings, lastPromptAtUtc (+3 more)
+Cohesion: 0.13
+Nodes (13): AppPermissionStatus, PermissionType, canShowReminderBanner, copyWith, hasShownIntro, isChecking, isNotificationBlocked, isNotificationGranted (+5 more)
 
 ### Community 117 - "manifest.json"
 Cohesion: 0.22
@@ -934,9 +934,9 @@ Nodes (8): antigravity, flutter, generatedAt, generator, platforms, profiles, sc
 Cohesion: 0.11
 Nodes (17): Anti-patterns, Assets (UNIVERSAL), Code generation configuration (RECOMMENDED), Environments (UNIVERSAL), Examples, Exceptions, Feature flags (OPTIONAL), Flutter/Dart version (UNIVERSAL) (+9 more)
 
-### Community 119 - "link_hooks_result.json"
-Cohesion: 0.25
-Nodes (7): build_end, build_start, code_assets, data_assets, dependencies, file:///Users/salmansmacbookpro/Documents/Developer/my_project_demo/expens_manage/.dart_tool/package_config.json, file:///Users/salmansmacbookpro/Documents/Developer/my_project_demo/expens_manage/pubspec.yaml
+### Community 119 - "category_repository_impl.dart"
+Cohesion: 0.14
+Nodes (13): copyWithSyncMetadata, delete, entityType, findLocalByUid, getAll, getByUid, _localDataSource, persistLocal (+5 more)
 
 ### Community 120 - "SOP: Error Handling"
 Cohesion: 0.11
@@ -948,15 +948,15 @@ Nodes (17): 1. Purpose, 2. What is where, 3. Hierarchy and conflict resolution, 
 
 ### Community 122 - "category_avatar.dart"
 Cohesion: 0.06
-Nodes (31): Duration, TransactionType, amountMinor, AmountText, build, color, currencyCode, hide (+23 more)
+Nodes (29): Duration, TransactionType, amountMinor, AmountText, build, color, currencyCode, hide (+21 more)
 
 ### Community 123 - "uuid_utils.dart"
 Cohesion: 0.33
 Nodes (5): generateV4, _uuid, UuidUtils, package:uuid/uuid.dart, static const Uuid
 
 ### Community 124 - "activity_date_group.dart"
-Cohesion: 0.07
-Nodes (27): _StickyTabHeaderDelegate, account, accountsByUid, ActivityDateGroup, categoriesByUid, category, currencyCode, dateLabel (+19 more)
+Cohesion: 0.04
+Nodes (53): _StickyTabHeaderDelegate, TransactionsCubit, build, _buildList, createState, _deleteWithUndo, dispose, _openQuickAdd (+45 more)
 
 ### Community 125 - "Inline reference notes removed from sop/ (verbatim originals)"
 Cohesion: 0.12
@@ -1026,9 +1026,9 @@ Nodes (4): mode, sha256, source, .agents/skills/flutter-workflow/assets/project/
 Cohesion: 0.50
 Nodes (4): mode, sha256, source, .agents/skills/flutter-workflow/assets/project/remediation-backlog.md
 
-### Community 142 - ".agents/skills/flutter-workflow/assets/templates/AGENTS.md"
-Cohesion: 0.50
-Nodes (4): mode, sha256, source, .agents/skills/flutter-workflow/assets/templates/AGENTS.md
+### Community 142 - "package:expens_manage/objectbox.g.dart"
+Cohesion: 0.09
+Nodes (24): Box, _box, _findObByUid, getAll, getByUid, put, _box, BudgetLocalDataSource (+16 more)
 
 ### Community 143 - ".agents/skills/flutter-workflow/assets/templates/CHANGELOG.md"
 Cohesion: 0.50
@@ -1050,9 +1050,9 @@ Nodes (4): mode, sha256, source, .agents/skills/flutter-workflow/assets/template
 Cohesion: 0.50
 Nodes (4): mode, sha256, source, .agents/skills/flutter-workflow/references/ADOPT.md
 
-### Community 148 - "active_profile_cubit.dart"
+### Community 148 - "widget_test.dart"
 Cohesion: 0.11
-Nodes (20): _profileName, activeProfile, ActiveProfileCubit, _activeProfileKey, ActiveProfileState, activeProfileUid, createProfile, _deviceIdProvider (+12 more)
+Nodes (21): CurrencyState, MockCubit, package:expens_manage/core/theme/app_theme.dart, package:expens_manage/features/reports/presentation/controller/reports_cubit.dart, package:expens_manage/main.dart, package:expens_manage/shared/widgets/app_bottom_bar.dart, _MockCurrencyCubit, main (+13 more)
 
 ### Community 149 - ".agents/skills/flutter-workflow/references/CHANGELOG.md"
 Cohesion: 0.50
@@ -1458,9 +1458,9 @@ Nodes (4): mode, sha256, source, .agents/skills/flutter-workflow/SKILL.md
 Cohesion: 0.50
 Nodes (4): .gitignore, mode, sha256, source
 
-### Community 250 - "MainActivity"
-Cohesion: 0.27
-Nodes (6): MainActivity, Bundle, FlutterActivity, FlutterEngine, IntArray, MethodChannel
+### Community 250 - "MainActivity.kt"
+Cohesion: 0.60
+Nodes (3): MainActivity, Bundle, FlutterActivity
 
 ### Community 251 - "SOP: Repository"
 Cohesion: 0.12
@@ -1470,16 +1470,16 @@ Nodes (16): Anti-patterns, Caching (OPTIONAL), Contract (UNIVERSAL, HIGH), Data 
 Cohesion: 0.12
 Nodes (16): Anti-patterns, Choosing an approach (UNIVERSAL, HIGH), Cross-feature and realtime updates (RECOMMENDED, HIGH), Examples, Exceptions, How each situation is represented (UNIVERSAL), Pagination contract (UNIVERSAL, HIGH), Principles (+8 more)
 
-### Community 256 - "base_local_repository_test.dart"
-Cohesion: 0.14
-Nodes (13): class _MockAccountLocalDataSource extends, package:expens_manage/features/accounts/data/repositories/account_repository_impl.dart, package:mocktail/mocktail.dart, buildAccount, enqueue, getDeviceId, getPending, items (+5 more)
+### Community 256 - "step8_profile_and_trash_test.dart"
+Cohesion: 0.10
+Nodes (20): package:expens_manage/features/transactions/data/repositories/transaction_repository_impl.dart, accDs, accountRepo, delete, enqueue, getAll, getByUid, getDeviceId (+12 more)
 
 ### Community 257 - "Project-Specific Rules (greenfield stub)"
 Cohesion: 0.12
 Nodes (15): A. Structure, B. Dependency injection, C. State management, D. Networking and data, E. Routing, F. UI, G. Security, H. Testing (+7 more)
 
 ### Community 258 - "SOP: Dependency Injection"
-Cohesion: 0.12
+Cohesion: 0.13
 Nodes (15): Anti-patterns, Container (RECOMMENDED; PROJECT-SPECIFIC choice recorded in an ADR + PR-B1), Examples, Exceptions, Injecting into widgets (UNIVERSAL), Lifecycle and disposal (UNIVERSAL), Principles, Purpose (+7 more)
 
 ### Community 259 - "SOP: Feature Architecture"
@@ -1502,9 +1502,9 @@ Nodes (15): Animations (RECOMMENDED), Anti-patterns, Examples, Exceptions, Memor
 Cohesion: 0.12
 Nodes (15): Anti-patterns, Branching for releases (RECOMMENDED), Exceptions, Feature flags and remote config (RECOMMENDED), Flavors / environments (UNIVERSAL), Forced and soft updates (UNIVERSAL for backend-coupled apps), Principles, Purpose (+7 more)
 
-### Community 264 - "transaction_detail_sheet.dart"
-Cohesion: 0.12
-Nodes (16): TransactionRepositoryImpl, TransactionEntry, account, build, category, currencyCode, _DetailRow, label (+8 more)
+### Community 264 - "app_card.dart"
+Cohesion: 0.15
+Nodes (12): Gradient?, AppCard, borderColor, build, child, color, gradient, margin (+4 more)
 
 ### Community 265 - "Codebase Audit Report"
 Cohesion: 0.13
@@ -1527,7 +1527,7 @@ Cohesion: 0.14
 Nodes (13): Anti-patterns, Exceptions, Main / nightly (RECOMMENDED), PR pipeline (UNIVERSAL, HIGH), Principles, Purpose, Recommended implementation, Release pipeline (UNIVERSAL) (+5 more)
 
 ### Community 270 - "SOP: Dependency Management"
-Cohesion: 0.15
+Cohesion: 0.14
 Nodes (13): Anti-patterns, Before adding a dependency (UNIVERSAL, HIGH), Classification (UNIVERSAL), Examples, Exceptions, Principles, Purpose, Recommended implementation (+5 more)
 
 ### Community 271 - "SOP: Living Documentation"
@@ -1546,9 +1546,9 @@ Nodes (13): From rules/ai-agent.rules, From rules/bloc.rules, From rules/depende
 Cohesion: 0.15
 Nodes (12): Anti-patterns, Exceptions, Inputs (UNIVERSAL), Principles, Purpose, Recommended implementation, Scope, SOP: Forms and Validation (+4 more)
 
-### Community 275 - "sop/README.md"
-Cohesion: 0.11
-Nodes (15): Anti-patterns, Background and lifecycle (UNIVERSAL), Exceptions, Native code (UNIVERSAL), Permissions (UNIVERSAL, HIGH), Principles, Purpose, Push notifications (UNIVERSAL when used) (+7 more)
+### Community 275 - "SOP: Platform Integration — Permissions, Push Notifications, Native Code"
+Cohesion: 0.15
+Nodes (12): Anti-patterns, Background and lifecycle (UNIVERSAL), Exceptions, Native code (UNIVERSAL), Permissions (UNIVERSAL, HIGH), Principles, Purpose, Push notifications (UNIVERSAL when used) (+4 more)
 
 ### Community 276 - "SOP: Theming and Responsive Layout"
 Cohesion: 0.14
@@ -1614,9 +1614,9 @@ Nodes (9): ADR-0007: GlobalEventBus for realtime and cross-feature updates, Alte
 Cohesion: 0.20
 Nodes (9): ADR-0008: Environment configuration via --dart-define-from-file, Alternatives considered, Consequences, Context, Decision, Evidence, Migration, Problem (+1 more)
 
-### Community 292 - "goal_detail_screen.dart"
-Cohesion: 0.12
-Nodes (22): GoalsCubit, accounts, goals, GoalsError, GoalsInitial, GoalsLoading, GoalsState, GoalsSuccess (+14 more)
+### Community 292 - "app_text_styles.dart"
+Cohesion: 0.15
+Nodes (12): amountHero, amountMedium, amountSmall, AppTextStyles, buildTextTheme, displayAmount, fontFamily, _tabularFigures (+4 more)
 
 ### Community 293 - "Contributing"
 Cohesion: 0.22
@@ -1658,37 +1658,37 @@ Nodes (7): 1. Freeze, 2. Version and docs, 3. Quality gates, 4. Build and compli
 Cohesion: 0.25
 Nodes (7): Build and release, Guardrails: Security, Inputs, Logging and telemetry, Network, Secrets and configuration, Tokens and storage
 
-### Community 303 - "Contributing"
+### Community 303 - "goal_local_data_source.dart"
+Cohesion: 0.18
+Nodes (12): _box, _findObByUid, getAll, getByGoalUid, getByUid, GoalContributionLocalDataSource, GoalLocalDataSource, ObjectBoxGoalContributionLocalDataSource (+4 more)
+
+### Community 304 - "Contributing"
 Cohesion: 0.25
 Nodes (7): 1. Setup, 2. Where things go, 3. Branches and commits, 4. Pull requests, 5. Changing the rules, 6. Releases, Contributing
 
-### Community 304 - "pdf_file_service.dart"
-Cohesion: 0.11
-Nodes (16): dart:typed_data, buildBackupJsonString, buildBackupXlsxBytes, currentSchemaVersion, exportBackupJson, exportBackupXlsx, restoreBackupFromJsonString, restoreBackupFromXlsxBytes (+8 more)
+### Community 305 - "reports_screen.dart"
+Cohesion: 0.05
+Nodes (43): amountMinor, appColors, budgets, _BudgetVsActualCard, _buildAxisTitles, _CashFlowCard, categories, color (+35 more)
 
-### Community 305 - "transactions_screen.dart"
-Cohesion: 0.07
-Nodes (35): TransactionsCubit, build, _buildList, createState, _deleteWithUndo, dispose, _openQuickAdd, _pickDateRange (+27 more)
+### Community 306 - "New feature checklist"
+Cohesion: 0.40
+Nodes (4): Before code, Before PR, Build order, New feature checklist
 
-### Community 306 - "main.dart"
-Cohesion: 0.11
-Nodes (18): GoRouter, _bootstrap, build, createState, didChangeAppLifecycleState, dispose, ExpenseManagerApp, _ExpenseManagerAppState (+10 more)
-
-### Community 307 - "shimmer_loader.dart"
-Cohesion: 0.13
-Nodes (15): AnimationController, build, _controller, createState, didChangeDependencies, dispose, height, itemCount (+7 more)
+### Community 307 - "transaction_repository_impl.dart"
+Cohesion: 0.15
+Nodes (12): copyWithSyncMetadata, delete, entityType, findLocalByUid, getAll, getByUid, _localDataSource, persistLocal (+4 more)
 
 ### Community 308 - "xlsx_codec.dart"
 Cohesion: 0.12
 Nodes (15): _addUtf8File, _buildSheetXml, _columnIndexFromRef, _columnName, decodeFirstSheet, decodeSheet, _decodeZip, encodeSheets (+7 more)
 
-### Community 309 - "ADR-0006: Error Handling with Typed AppException and Manual Mappers"
-Cohesion: 0.22
-Nodes (8): ADR-0006: Error Handling with Typed AppException and Manual Mappers, Alternatives considered, Consequences, Context, Decision, Migration, Problem, Review trigger
+### Community 309 - "ADR-0004: Routing with go_router"
+Cohesion: 0.12
+Nodes (16): ADR-0004: Routing with go_router, Alternatives considered, Consequences, Context, Decision, Migration, Problem, Review trigger (+8 more)
 
-### Community 310 - "ADR-0007: Observability with Talker (No Crash/Analytics in v1)"
-Cohesion: 0.22
-Nodes (8): ADR-0007: Observability with Talker (No Crash/Analytics in v1), Alternatives considered, Consequences, Context, Decision, Migration, Problem, Review trigger
+### Community 310 - "docs/adr/README.md"
+Cohesion: 0.06
+Nodes (28): ADR-0002: State Management with flutter_bloc (Cubit), Alternatives considered, Consequences, Context, Decision, Migration, Problem, Review trigger (+20 more)
 
 ### Community 311 - ".github/pull_request_template.md"
 Cohesion: 0.25
@@ -1722,9 +1722,9 @@ Nodes (5): Commands, Flutter workflow, Originality rules, Project knowledge, Pro
 Cohesion: 0.33
 Nodes (5): Architecture Compliance Check, Mechanical checks (run from the Flutter application root), Output summary (attach to PR / agent report), Result matrix, Violation report format
 
-### Community 319 - "State"
-Cohesion: 0.10
-Nodes (29): _AddTransactionRouteLoader, _AddTransactionRouteLoaderState, AccountCarousel, _AccountCarouselState, CategoriesScreen, _CategoriesScreenState, DashboardFeatureGrid, _DashboardFeatureGridState (+21 more)
+### Community 319 - "staggered_entrance.dart"
+Cohesion: 0.15
+Nodes (13): build, child, createState, disableAnimations, _hasAnimated, index, initState, maxStaggerIndex (+5 more)
 
 ### Community 320 - "Guardrails: Architecture, Structure, Dependency Injection"
 Cohesion: 0.33
@@ -1750,17 +1750,17 @@ Nodes (4): Credential exposure gate, Flutter project agent conventions, Optional
 Cohesion: 0.40
 Nodes (4): Architectural Decision Records, Index, Rules, When an ADR is required
 
-### Community 326 - "platform_permission_service.dart"
-Cohesion: 0.06
-Nodes (31): _channel, _checkAndroidNotificationStatus, _checkIosNotificationStatus, checkStatus, _notificationsPlugin, openAppSettings, PlatformPermissionService, _preferences (+23 more)
+### Community 326 - "permission_cubit.dart"
+Cohesion: 0.15
+Nodes (12): _awaitingSettingsReturn, clearJustGrantedFlag, openSettings, _permissionService, _preferencesRepository, recordNotNowOrDismiss, refreshStatus, requestNotifications (+4 more)
 
 ### Community 327 - "Flutter workflow standards"
 Cohesion: 0.40
 Nodes (4): Changed, Flutter workflow standards, Revision 5, [Unreleased]
 
-### Community 328 - "build_pdf_report_data_usecase.dart"
-Cohesion: 0.04
-Nodes (55): GetLoansWithSummaryUseCase, _budgetRepository, BuildPdfReportDataUseCase, call, _categoryRepository, _currencyCubit, _getAccountsWithBalances, _getLoansWithSummary (+47 more)
+### Community 328 - "tags_test.dart"
+Cohesion: 0.05
+Nodes (45): copyWithSyncMetadata, delete, entityType, findLocalByUid, getAll, getByUid, _localDataSource, persistLocal (+37 more)
 
 ### Community 329 - "Guardrails: Networking and Error Handling"
 Cohesion: 0.40
@@ -1814,49 +1814,53 @@ Nodes (3): Added, Changelog, [Unreleased]
 Cohesion: 0.50
 Nodes (3): Explicit team skill, Platform support, Portable layout
 
-### Community 372 - "category_local_data_source.dart"
-Cohesion: 0.25
-Nodes (8): _box, CategoryLocalDataSource, _findObByUid, getAll, getByUid, ObjectBoxCategoryLocalDataSource, put, package:expens_manage/features/categories/data/models/category_ob.dart
+### Community 371 - "dart:math"
+Cohesion: 0.14
+Nodes (13): dart:math, CurrencyFormatter, decimalDigitsFor, format, formatCompact, symbolFor, _defaultDecimalDigits, formatMinorUnits (+5 more)
+
+### Community 372 - ".agents/skills/flutter-workflow/assets/adr/README.md"
+Cohesion: 0.50
+Nodes (4): mode, sha256, source, .agents/skills/flutter-workflow/assets/adr/README.md
 
 ### Community 373 - "goal_usecases.dart"
-Cohesion: 0.10
-Nodes (20): GoalRepositoryImpl, Goal, GoalRepository, call, _contributionRepository, contributions, _deviceIdProvider, goal (+12 more)
-
-### Community 374 - "budget_detail_screen.dart"
 Cohesion: 0.12
-Nodes (15): amountMinor, _budgetStatusLabel, budgetUid, build, color, currency, _DailySpendChartCard, _findCategory (+7 more)
+Nodes (15): call, _contributionRepository, contributions, _deviceIdProvider, goal, GoalCalculator, _goalRepository, GoalWithProgress (+7 more)
 
-### Community 375 - "goal_usecases_test.dart"
-Cohesion: 0.10
-Nodes (20): delete, getAll, getByGoalUid, getByUid, GoalContributionRepository, save, package:expens_manage/features/goals/domain/entities/goal_contribution.dart, package:expens_manage/features/goals/domain/entities/goal.dart (+12 more)
+### Community 374 - "accounts_state.dart"
+Cohesion: 0.23
+Nodes (11): int get, accounts, AccountsError, AccountsInitial, AccountsLoading, AccountsState, AccountsSuccess, message (+3 more)
 
-### Community 376 - "ADR-0004: Routing with go_router"
-Cohesion: 0.12
-Nodes (16): ADR-0004: Routing with go_router, Alternatives considered, Consequences, Context, Decision, Migration, Problem, Review trigger (+8 more)
+### Community 375 - "package:expens_manage/features/goals/domain/entities/goal.dart"
+Cohesion: 0.18
+Nodes (10): delete, getAll, getByGoalUid, getByUid, GoalContributionRepository, save, package:expens_manage/features/goals/domain/entities/goal_contribution.dart, package:expens_manage/features/goals/domain/entities/goal.dart (+2 more)
 
-### Community 377 - "PermissionCubit"
-Cohesion: 0.14
-Nodes (14): DashboardScreen, PermissionCubit, build, NotificationPermissionBanner, accepted, build, icon, openPermissionExplanationSheet (+6 more)
+### Community 376 - "platform_permission_service.dart"
+Cohesion: 0.17
+Nodes (11): _checkAndroidNotificationStatus, _checkIosNotificationStatus, checkStatus, _deniedCountKey, _notificationsPlugin, openAppSettings, _preferences, request (+3 more)
+
+### Community 377 - "sop/README.md"
+Cohesion: 0.13
+Nodes (11): Anti-patterns, Examples, Exceptions, Principles, Purpose, Recommended implementation, Scope, SOP: BLoC / Cubit (flutter_bloc) (+3 more)
 
 ### Community 378 - "notification_state.dart"
-Cohesion: 0.15
-Nodes (11): NotificationPreferences, copyWith, isEffectivelyEnabled, isPermissionGranted, message, permissionStatus, preferences, props (+3 more)
+Cohesion: 0.20
+Nodes (13): NotificationCubit, copyWith, isEffectivelyEnabled, isPermissionGranted, message, NotificationError, NotificationLoaded, NotificationLoading (+5 more)
 
 ### Community 379 - "package:expens_manage/core/sync/sync_entity.dart"
 Cohesion: 0.22
 Nodes (8): colorValue, copyWith, fromJson, name, profileUid, props, toJson, package:expens_manage/core/sync/sync_entity.dart
 
-### Community 380 - "dart:math"
-Cohesion: 0.13
-Nodes (14): dart:math, CurrencyFormatter, decimalDigitsFor, format, formatCompact, symbolFor, _defaultDecimalDigits, formatMinorUnits (+6 more)
+### Community 380 - "transaction_local_data_source.dart"
+Cohesion: 0.20
+Nodes (10): class, _box, _findObByUid, getAll, getByUid, ObjectBoxTransactionLocalDataSource, put, TransactionLocalDataSource (+2 more)
 
 ### Community 381 - "goal_repository_impl.dart"
 Cohesion: 0.12
 Nodes (15): copyWithSyncMetadata, delete, entityType, findLocalByUid, getAll, getByGoalUid, getByUid, GoalContributionRepositoryImpl (+7 more)
 
-### Community 382 - "pdf_export_cubit.dart"
-Cohesion: 0.10
-Nodes (19): _accountRepository, _activeProfileCubit, _buildReportData, cancelGeneration, _categoryRepository, generatePreview, _generationSeq, loadOptions (+11 more)
+### Community 382 - "pdf_report_generator_test.dart"
+Cohesion: 0.05
+Nodes (44): CategoryRepository, _accountRepository, _activeProfileCubit, _buildReportData, cancelGeneration, _categoryRepository, generatePreview, _generationSeq (+36 more)
 
 ### Community 383 - "DateTime"
 Cohesion: 0.14
@@ -1867,88 +1871,88 @@ Cohesion: 0.15
 Nodes (12): accountUid, amountMinor, copyWith, dateUtc, fromJson, goalUid, isWithdrawal, linkedTransactionUid (+4 more)
 
 ### Community 385 - "goals_cubit.dart"
-Cohesion: 0.17
-Nodes (11): AddGoalContributionUseCase, GetGoalsWithProgressUseCase, SaveGoalUseCase, _accountRepository, _addContribution, deleteGoal, _getGoalsWithProgress, _goalRepository (+3 more)
+Cohesion: 0.15
+Nodes (12): AddGoalContributionUseCase, GetGoalsWithProgressUseCase, SaveGoalUseCase, _accountRepository, _addContribution, deleteGoal, _getGoalsWithProgress, _goalRepository (+4 more)
 
-### Community 386 - "package:flutter_bloc/flutter_bloc.dart"
-Cohesion: 0.09
-Nodes (20): configureGlobalHandlers, createTalker, runGuarded, TalkerSetup, _openQuickAdd, build, _editRate, ExchangeRatesScreen (+12 more)
+### Community 386 - "package:expens_manage/core/theme/app_spacing.dart"
+Cohesion: 0.03
+Nodes (96): GoRouter, AppTheme, _build, dark, light, seed, DashboardScreen, _openQuickAdd (+88 more)
 
 ### Community 387 - "package:expens_manage/features/accounts/domain/entities/account.dart"
 Cohesion: 0.06
-Nodes (31): AccountRepository, delete, getAll, getByUid, save, account, AccountBalanceCalculator, _accountRepository (+23 more)
+Nodes (36): AccountRepository, delete, getAll, getByUid, save, account, AccountBalanceCalculator, _accountRepository (+28 more)
 
-### Community 388 - "plan_screen.dart"
-Cohesion: 0.15
-Nodes (13): _activeTab, build, createState, dispose, initState, _PlanView, _PlanViewState, _tabController (+5 more)
+### Community 388 - ".agents/skills/flutter-workflow/assets/templates/AGENTS.md"
+Cohesion: 0.50
+Nodes (4): mode, sha256, source, .agents/skills/flutter-workflow/assets/templates/AGENTS.md
 
-### Community 389 - "app_text_styles.dart"
-Cohesion: 0.15
-Nodes (12): amountHero, amountMedium, amountSmall, AppTextStyles, buildTextTheme, displayAmount, fontFamily, _tabularFigures (+4 more)
-
-### Community 390 - "notification_preferences.dart"
+### Community 389 - "BudgetsCubit"
 Cohesion: 0.18
-Nodes (10): budgetAlertsEnabled, copyWith, emiRemindersEnabled, fromJson, masterEnabled, profileUid, props, recurringRemindersEnabled (+2 more)
+Nodes (11): BudgetsCubit, BudgetDetailScreen, _confirmDelete, _BudgetCategoryCard, BudgetsBody, BudgetsScreen, _BudgetsSuccessBody, build (+3 more)
+
+### Community 390 - "budgets_state.dart"
+Cohesion: 0.25
+Nodes (10): budgets, BudgetsError, BudgetsInitial, BudgetsLoading, BudgetsState, BudgetsSuccess, categories, message (+2 more)
 
 ### Community 391 - "pdf_row_grouper.dart"
 Cohesion: 0.17
 Nodes (11): double get, bottom, centerY, char, groupCharsIntoRows, left, PdfPositionedChar, PdfRowGrouper (+3 more)
 
-### Community 392 - "currency_cubit.dart"
-Cohesion: 0.18
-Nodes (10): defaultCurrencyKey, exchangeRatesKey, _persistRates, _preferences, _readRates, removeExchangeRate, setDefaultCurrency, setExchangeRate (+2 more)
+### Community 392 - "ADR-0007: Observability with Talker (No Crash/Analytics in v1)"
+Cohesion: 0.22
+Nodes (8): ADR-0007: Observability with Talker (No Crash/Analytics in v1), Alternatives considered, Consequences, Context, Decision, Migration, Problem, Review trigger
 
 ### Community 393 - "app_initializer_and_sync_test.dart"
 Cohesion: 0.03
-Nodes (65): _FakeProfileRepo, BudgetRepository, _box, copyWithSyncMetadata, delete, entityType, findLocalByUid, getAll (+57 more)
+Nodes (86): _FakeProfileRepo, _accountSeeder, _activeProfileCubit, AppInitializer, _categorySeeder, defaultCurrencyCode, initialize, initializedKey (+78 more)
 
-### Community 394 - "period_selector.dart"
-Cohesion: 0.20
-Nodes (9): accounts, build, label, onAccountSelected, onPresetSelected, PeriodSelector, ReportPeriodPreset, selectedAccountUid (+1 more)
+### Community 394 - "date_utils.dart"
+Cohesion: 0.22
+Nodes (8): AppDateUtils, endOfDayUtc, formatShortDate, greeting, nowUtc, startOfDayUtc, toIsoUtcString, toUtc
 
-### Community 395 - "package:expens_manage/objectbox.g.dart"
-Cohesion: 0.09
-Nodes (24): Box, _box, _findObByUid, getAll, getByUid, put, _box, BudgetLocalDataSource (+16 more)
+### Community 395 - "import_export_local_data_source.dart"
+Cohesion: 0.14
+Nodes (14): _batchBox, _findBatchObByUid, _findProfileObByUid, getAllBatches, getAllProfiles, getBatchByUid, getProfileByUid, ImportExportLocalDataSource (+6 more)
 
-### Community 396 - "pdf_report_export_screen.dart"
-Cohesion: 0.36
-Nodes (7): PdfExportCubit, build, PdfReportExportScreen, _pickDateRange, package:expens_manage/features/reports/presentation/controller/pdf_export_cubit.dart, package:expens_manage/features/reports/presentation/controller/pdf_export_state.dart, package:expens_manage/shared/widgets/empty_state.dart
+### Community 396 - "backup_service.dart"
+Cohesion: 0.22
+Nodes (8): buildBackupJsonString, buildBackupXlsxBytes, currentSchemaVersion, exportBackupJson, exportBackupXlsx, restoreBackupFromJsonString, restoreBackupFromXlsxBytes, restoreBackupJson
 
-### Community 397 - "package:expens_manage/core/utils/date_utils.dart"
-Cohesion: 0.33
-Nodes (5): dedupeHash, HashUtils, normalizeNarration, package:crypto/crypto.dart, package:expens_manage/core/utils/date_utils.dart
+### Community 397 - "csv_parser.dart"
+Cohesion: 0.13
+Nodes (13): dart:convert, dedupeHash, HashUtils, normalizeNarration, bytes, _CsvParseArgs, delimiter, parse (+5 more)
 
-### Community 398 - ".agents/skills/flutter-workflow/agents/openai.yaml"
-Cohesion: 0.50
-Nodes (4): mode, sha256, source, .agents/skills/flutter-workflow/agents/openai.yaml
+### Community 398 - "category_local_data_source.dart"
+Cohesion: 0.25
+Nodes (8): _box, CategoryLocalDataSource, _findObByUid, getAll, getByUid, ObjectBoxCategoryLocalDataSource, put, package:expens_manage/features/categories/data/models/category_ob.dart
 
-### Community 399 - "CategoriesCubit"
-Cohesion: 0.29
-Nodes (11): CategoriesCubit, categories, CategoriesError, CategoriesInitial, CategoriesLoading, CategoriesState, CategoriesSuccess, message (+3 more)
+### Community 399 - "pdf_chart_builder.dart"
+Cohesion: 0.22
+Nodes (8): _barRow, buildCategoryBreakdownCard, buildIncomeVsExpenseCard, buildMonthlyTrendCard, _chartBox, _legendDot, PdfChartBuilder, package:expens_manage/features/reports/domain/usecases/reports_calculator.dart
 
-### Community 400 - "New feature checklist"
-Cohesion: 0.40
-Nodes (4): Before code, Before PR, Build order, New feature checklist
+### Community 400 - "onboarding_screen.dart"
+Cohesion: 0.07
+Nodes (30): AppRouter, OnboardingCubit, _accountController, build, createState, dispose, _finish, _incomeController (+22 more)
 
 ### Community 401 - "trash_item.dart"
-Cohesion: 0.15
-Nodes (12): daysRemaining, deletedAtUtc, goal, groupLabel, props, subtitle, title, TrashEntityType (+4 more)
+Cohesion: 0.14
+Nodes (13): daysRemaining, deletedAtUtc, goal, groupLabel, props, subtitle, title, TrashEntityType (+5 more)
 
 ### Community 402 - "app_tokens.dart"
 Cohesion: 0.14
 Nodes (13): @Deprecated, AppTokens, radiusLg, radiusMd, radiusSm, seedColor, spaceLg, spaceMd (+5 more)
 
-### Community 403 - "budget_repository_impl.dart"
-Cohesion: 0.15
-Nodes (12): copyWithSyncMetadata, delete, entityType, findLocalByUid, getAll, getByUid, _localDataSource, persistLocal (+4 more)
+### Community 403 - "goal_usecases_test.dart"
+Cohesion: 0.18
+Nodes (10): package:expens_manage/features/goals/domain/repositories/goal_repository.dart, delete, _FakeDeviceIdProvider, getAll, getByGoalUid, getByUid, getDeviceId, main (+2 more)
 
 ### Community 404 - ".agents/skills/flutter-workflow/assets/adr/TEMPLATE.md"
 Cohesion: 0.50
 Nodes (4): mode, sha256, source, .agents/skills/flutter-workflow/assets/adr/TEMPLATE.md
 
-### Community 405 - "import_export_repository_impl.dart"
-Cohesion: 0.15
-Nodes (12): copyWithSyncMetadata, delete, entityType, findLocalByUid, getAll, getByUid, _localDataSource, persistLocal (+4 more)
+### Community 405 - "permission_service.dart"
+Cohesion: 0.29
+Nodes (6): PlatformPermissionService, checkStatus, openAppSettings, PermissionService, request, _FakePermissionService
 
 ### Community 406 - ".agents/skills/flutter-workflow/references/profiles/reference/rules-overlay.md"
 Cohesion: 0.50
@@ -1958,54 +1962,50 @@ Nodes (4): mode, sha256, source, .agents/skills/flutter-workflow/references/prof
 Cohesion: 0.50
 Nodes (4): mode, sha256, source, .agents/skills/flutter-workflow/references/sop/architecture.md
 
-### Community 408 - "AppColors"
+### Community 408 - "Adopt the Flutter workflow in a project or AI IDE"
+Cohesion: 0.40
+Nodes (5): A. Greenfield (recommended), Adopt the Flutter workflow in a project or AI IDE, B. Existing app (not greenfield), C. What is universal vs not, D. Strip checklist (other AI account)
+
+### Community 409 - "AppColors"
 Cohesion: 1.00
 Nodes (3): @immutable, AppColors, ThemeExtension
 
-### Community 409 - "transaction_repository_impl.dart"
-Cohesion: 0.14
-Nodes (13): copyWithSyncMetadata, delete, entityType, findLocalByUid, getAll, getByUid, _localDataSource, persistLocal (+5 more)
-
-### Community 410 - "package:expens_manage/core/utils/money_utils.dart"
-Cohesion: 0.18
-Nodes (13): Exception, AppException, cause, DuplicateException, message, NotFoundException, ParseException, StorageException (+5 more)
+### Community 410 - "app_exception.dart"
+Cohesion: 0.24
+Nodes (11): Exception, AppException, cause, DuplicateException, message, NotFoundException, ParseException, StorageException (+3 more)
 
 ### Community 411 - "base_local_repository.dart"
 Cohesion: 0.17
 Nodes (11): copyWithSyncMetadata, _deviceIdProvider, _enqueueOutbox, entityType, findLocalByUid, _outboxRepository, persistLocal, _refreshNotifier (+3 more)
 
-### Community 414 - "package:expens_manage/core/sync/sync_status.dart"
-Cohesion: 0.05
-Nodes (45): delete, getAll, getByUid, save, buildAccountsSection, buildBudgetsSection, buildLoansSection, buildOverviewKpis (+37 more)
+### Community 414 - "package:expens_manage/features/transactions/domain/entities/transaction_entry.dart"
+Cohesion: 0.07
+Nodes (27): _budgetRepository, BuildPdfReportDataUseCase, call, _categoryRepository, _currencyCubit, _getAccountsWithBalances, _getLoansWithSummary, _tagRepository (+19 more)
 
-### Community 415 - "objectbox_outbox_repository.dart"
-Cohesion: 0.13
-Nodes (14): _box, enqueue, getPending, markSynced, ObjectBoxOutboxRepository, enqueue, getPending, markSynced (+6 more)
+### Community 425 - "GoalRepository"
+Cohesion: 0.40
+Nodes (5): GoalRepositoryImpl, Goal, GoalRepository, _FakeGoalRepo, _InMemoryGoalRepository
 
-### Community 419 - "Brownfield audit checklist"
-Cohesion: 0.33
-Nodes (6): 1. Inventory (facts only), 2. Ask once, 3. Pattern drift (counts with evidence), 4. Risk sweep (security / release), 5. Output, Brownfield audit checklist
-
-### Community 420 - ".agents/skills/flutter-workflow/assets/adr/README.md"
+### Community 427 - ".agents/skills/flutter-workflow/references/agent.md"
 Cohesion: 0.50
-Nodes (4): mode, sha256, source, .agents/skills/flutter-workflow/assets/adr/README.md
+Nodes (4): mode, sha256, source, .agents/skills/flutter-workflow/references/agent.md
 
 ## Knowledge Gaps
-- **4155 isolated node(s):** `build_start`, `build_end`, `file:///Users/salmansmacbookpro/Documents/Developer/my_project_demo/expens_manage/.dart_tool/package_config.json`, `file:///Users/salmansmacbookpro/Documents/Developer/my_project_demo/expens_manage/pubspec.yaml`, `code_assets` (+4150 more)
+- **4183 isolated node(s):** `schemaVersion`, `generator`, `generatedAt`, `antigravity`, `flutter` (+4178 more)
   These have ≤1 connection - possible missing edges or undocumented components.
 - **25 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `build` connect `dashboard_state.dart` to `PermissionCubit`, `package:flutter_bloc/flutter_bloc.dart`, `categories_screen.dart`?**
+- **Why does `files` connect `files` to `manifest.json`, `.agents/skills/flutter-workflow/references/sop/performance.md`, `.agents/skills/flutter-workflow/assets/.cursor/rules/flutter-ai.mdc`, `.agents/skills/flutter-workflow/assets/.github/copilot-instructions.md`, `.agents/skills/flutter-workflow/assets/.github/pull_request_template.md`, `.agents/skills/flutter-workflow/assets/project/architecture-map.md`, `.agents/skills/flutter-workflow/assets/project/audit-report.md`, `.agents/skills/flutter-workflow/assets/project/dependency-inventory.md`, `.agents/skills/flutter-workflow/assets/project/features.md`, `.agents/skills/flutter-workflow/assets/project/project-rules.md`, `.agents/skills/flutter-workflow/assets/project/README.md`, `.agents/skills/flutter-workflow/assets/project/remediation-backlog.md`, `.agents/skills/flutter-workflow/assets/templates/CHANGELOG.md`, `.agents/skills/flutter-workflow/assets/templates/CLAUDE.md`, `.agents/skills/flutter-workflow/assets/templates/CONTRIBUTING.md`, `.agents/skills/flutter-workflow/assets/templates/README.md`, `.agents/skills/flutter-workflow/references/ADOPT.md`, `.agents/skills/flutter-workflow/references/CHANGELOG.md`, `.agents/skills/flutter-workflow/references/checklists/architecture-compliance.md`, `.agents/skills/flutter-workflow/references/checklists/brownfield-audit.md`, `.agents/skills/flutter-workflow/references/checklists/definition-of-done.md`, `.agents/skills/flutter-workflow/references/checklists/exception-request.md`, `.agents/skills/flutter-workflow/references/checklists/greenfield-kickoff.md`, `.agents/skills/flutter-workflow/references/checklists/new-feature.md`, `.agents/skills/flutter-workflow/references/checklists/pr-review.md`, `.agents/skills/flutter-workflow/references/checklists/release.md`, `.agents/skills/flutter-workflow/references/guardrails/accessibility.md`, `.agents/skills/flutter-workflow/references/guardrails/ai-development.md`, `.agents/skills/flutter-workflow/references/guardrails/architecture.md`, `.agents/skills/flutter-workflow/references/guardrails/dependencies.md`, `.agents/skills/flutter-workflow/references/guardrails/documentation.md`, `.agents/skills/flutter-workflow/references/guardrails/localization.md`, `.agents/skills/flutter-workflow/references/guardrails/networking.md`, `.agents/skills/flutter-workflow/references/guardrails/observability.md`, `.agents/skills/flutter-workflow/references/guardrails/performance.md`, `.agents/skills/flutter-workflow/references/guardrails/persistence.md`, `.agents/skills/flutter-workflow/references/guardrails/platform.md`, `.agents/skills/flutter-workflow/references/guardrails/release.md`, `.agents/skills/flutter-workflow/references/guardrails/routing.md`, `.agents/skills/flutter-workflow/references/guardrails/security.md`, `.agents/skills/flutter-workflow/references/guardrails/state-management.md`, `.agents/skills/flutter-workflow/references/guardrails/testing.md`, `.agents/skills/flutter-workflow/references/guardrails/ui.md`, `.agents/skills/flutter-workflow/references/initial_prompt.txt`, `.agents/skills/flutter-workflow/references/profiles/README.md`, `.agents/skills/flutter-workflow/references/profiles/reference/adr/0001-layer-first-structure.md`, `.agents/skills/flutter-workflow/references/profiles/reference/adr/0002-get-it-service-locator.md`, `.agents/skills/flutter-workflow/references/profiles/reference/adr/0003-flutter-bloc-basecubit-status.md`, `.agents/skills/flutter-workflow/references/profiles/reference/adr/0004-auto-route-navigation.md`, `.agents/skills/flutter-workflow/references/profiles/reference/adr/0005-dio-either-single-model-layer.md`, `.agents/skills/flutter-workflow/references/profiles/reference/adr/0006-hive-and-encrypted-getstorage.md`, `.agents/skills/flutter-workflow/references/profiles/reference/adr/0007-global-event-bus-realtime.md`, `.agents/skills/flutter-workflow/references/profiles/reference/adr/0008-env-config-dart-define.md`, `.agents/skills/flutter-workflow/references/profiles/reference/architecture-map.md`, `.agents/skills/flutter-workflow/references/profiles/reference/audit-report.md`, `.agents/skills/flutter-workflow/references/profiles/reference/dependency-inventory.md`, `.agents/skills/flutter-workflow/references/profiles/reference/project-rules.md`, `.agents/skills/flutter-workflow/references/profiles/reference/README.md`, `.agents/skills/flutter-workflow/references/profiles/reference/remediation-backlog.md`, `.agents/skills/flutter-workflow/references/REPOSEED.md`, `.agents/skills/flutter-workflow/references/rules/accessibility.rules`, `.agents/skills/flutter-workflow/references/rules/ai-agent.rules`, `.agents/skills/flutter-workflow/references/rules/architecture.rules`, `.agents/skills/flutter-workflow/references/rules/bloc.rules`, `.agents/skills/flutter-workflow/references/rules/dependency.rules`, `.agents/skills/flutter-workflow/references/rules/docs.rules`, `.agents/skills/flutter-workflow/references/rules/error.rules`, `.agents/skills/flutter-workflow/references/rules/flutter.rules`, `.agents/skills/flutter-workflow/references/rules/localization.rules`, `.agents/skills/flutter-workflow/references/rules/naming.rules`, `.agents/skills/flutter-workflow/references/rules/networking.rules`, `.agents/skills/flutter-workflow/references/rules/observability.rules`, `.agents/skills/flutter-workflow/references/rules/performance.rules`, `.agents/skills/flutter-workflow/references/rules/persistence.rules`, `.agents/skills/flutter-workflow/references/rules/platform.rules`, `.agents/skills/flutter-workflow/references/rules/README.md`, `.agents/skills/flutter-workflow/references/rules/release.rules`, `.agents/skills/flutter-workflow/references/rules/routing.rules`, `.agents/skills/flutter-workflow/references/rules/security.rules`, `.agents/skills/flutter-workflow/references/rules/state.rules`, `.agents/skills/flutter-workflow/references/rules/testing.rules`, `.agents/skills/flutter-workflow/references/rules/ui.rules`, `.agents/skills/flutter-workflow/references/sop/accessibility.md`, `.agents/skills/flutter-workflow/references/sop/async-programming.md`, `.agents/skills/flutter-workflow/references/sop/bloc.md`, `.agents/skills/flutter-workflow/references/sop/ci-cd.md`, `.agents/skills/flutter-workflow/references/sop/code-quality.md`, `.agents/skills/flutter-workflow/references/sop/configuration.md`, `.agents/skills/flutter-workflow/references/sop/definition-of-done.md`, `.agents/skills/flutter-workflow/references/sop/dependency-injection.md`, `.agents/skills/flutter-workflow/references/sop/dependency-management.md`, `.agents/skills/flutter-workflow/references/sop/error-handling.md`, `.agents/skills/flutter-workflow/references/sop/feature-architecture.md`, `.agents/skills/flutter-workflow/references/sop/forms-and-validation.md`, `.agents/skills/flutter-workflow/references/sop/git-and-pr.md`, `.agents/skills/flutter-workflow/references/sop/living-docs.md`, `.agents/skills/flutter-workflow/references/sop/localization.md`, `.agents/skills/flutter-workflow/references/sop/models-and-data.md`, `.agents/skills/flutter-workflow/references/sop/networking.md`, `.agents/skills/flutter-workflow/references/sop/observability.md`, `.agents/skills/flutter-workflow/references/sop/persistence-and-offline.md`, `.agents/skills/flutter-workflow/references/sop/platform-integration.md`, `.agents/skills/flutter-workflow/references/sop/project-structure.md`, `.agents/skills/flutter-workflow/references/sop/README.md`, `.agents/skills/flutter-workflow/references/sop/release-and-versioning.md`, `.agents/skills/flutter-workflow/references/sop/repository.md`, `.agents/skills/flutter-workflow/references/sop/routing.md`, `.agents/skills/flutter-workflow/references/sop/security.md`, `.agents/skills/flutter-workflow/references/sop/state-management.md`, `.agents/skills/flutter-workflow/references/sop/testing.md`, `.agents/skills/flutter-workflow/references/sop/theming-and-responsive.md`, `.agents/skills/flutter-workflow/references/sop/ui-architecture.md`, `.agents/skills/flutter-workflow/scripts/check_compliance.py`, `.agents/skills/flutter-workflow/SKILL.md`, `.gitignore`, `.agents/skills/flutter-workflow/assets/adr/README.md`, `.agents/skills/flutter-workflow/assets/templates/AGENTS.md`, `.agents/skills/flutter-workflow/assets/adr/TEMPLATE.md`, `.agents/skills/flutter-workflow/references/profiles/reference/rules-overlay.md`, `.agents/skills/flutter-workflow/references/sop/architecture.md`, `.agents/skills/flutter-workflow/references/agent.md`?**
   _High betweenness centrality (0.006) - this node is a cross-community bridge._
-- **Why does `files` connect `files` to `manifest.json`, `.agents/skills/flutter-workflow/references/sop/performance.md`, `.agents/skills/flutter-workflow/assets/.cursor/rules/flutter-ai.mdc`, `.agents/skills/flutter-workflow/assets/.github/copilot-instructions.md`, `.agents/skills/flutter-workflow/assets/.github/pull_request_template.md`, `.agents/skills/flutter-workflow/assets/project/architecture-map.md`, `.agents/skills/flutter-workflow/assets/project/audit-report.md`, `.agents/skills/flutter-workflow/assets/project/dependency-inventory.md`, `.agents/skills/flutter-workflow/assets/project/features.md`, `.agents/skills/flutter-workflow/assets/project/project-rules.md`, `.agents/skills/flutter-workflow/assets/project/README.md`, `.agents/skills/flutter-workflow/assets/project/remediation-backlog.md`, `.agents/skills/flutter-workflow/assets/templates/AGENTS.md`, `.agents/skills/flutter-workflow/assets/templates/CHANGELOG.md`, `.agents/skills/flutter-workflow/assets/templates/CLAUDE.md`, `.agents/skills/flutter-workflow/assets/templates/CONTRIBUTING.md`, `.agents/skills/flutter-workflow/assets/templates/README.md`, `.agents/skills/flutter-workflow/references/ADOPT.md`, `.agents/skills/flutter-workflow/references/CHANGELOG.md`, `.agents/skills/flutter-workflow/references/checklists/architecture-compliance.md`, `.agents/skills/flutter-workflow/references/checklists/brownfield-audit.md`, `.agents/skills/flutter-workflow/references/checklists/definition-of-done.md`, `.agents/skills/flutter-workflow/references/checklists/exception-request.md`, `.agents/skills/flutter-workflow/references/checklists/greenfield-kickoff.md`, `.agents/skills/flutter-workflow/references/checklists/new-feature.md`, `.agents/skills/flutter-workflow/references/checklists/pr-review.md`, `.agents/skills/flutter-workflow/references/checklists/release.md`, `.agents/skills/flutter-workflow/references/guardrails/accessibility.md`, `.agents/skills/flutter-workflow/references/guardrails/ai-development.md`, `.agents/skills/flutter-workflow/references/guardrails/architecture.md`, `.agents/skills/flutter-workflow/references/guardrails/dependencies.md`, `.agents/skills/flutter-workflow/references/guardrails/documentation.md`, `.agents/skills/flutter-workflow/references/guardrails/localization.md`, `.agents/skills/flutter-workflow/references/guardrails/networking.md`, `.agents/skills/flutter-workflow/references/guardrails/observability.md`, `.agents/skills/flutter-workflow/references/guardrails/performance.md`, `.agents/skills/flutter-workflow/references/guardrails/persistence.md`, `.agents/skills/flutter-workflow/references/guardrails/platform.md`, `.agents/skills/flutter-workflow/references/guardrails/release.md`, `.agents/skills/flutter-workflow/references/guardrails/routing.md`, `.agents/skills/flutter-workflow/references/guardrails/security.md`, `.agents/skills/flutter-workflow/references/guardrails/state-management.md`, `.agents/skills/flutter-workflow/references/guardrails/testing.md`, `.agents/skills/flutter-workflow/references/guardrails/ui.md`, `.agents/skills/flutter-workflow/references/initial_prompt.txt`, `.agents/skills/flutter-workflow/references/profiles/README.md`, `.agents/skills/flutter-workflow/references/profiles/reference/adr/0001-layer-first-structure.md`, `.agents/skills/flutter-workflow/references/profiles/reference/adr/0002-get-it-service-locator.md`, `.agents/skills/flutter-workflow/references/profiles/reference/adr/0003-flutter-bloc-basecubit-status.md`, `.agents/skills/flutter-workflow/references/profiles/reference/adr/0004-auto-route-navigation.md`, `.agents/skills/flutter-workflow/references/profiles/reference/adr/0005-dio-either-single-model-layer.md`, `.agents/skills/flutter-workflow/references/profiles/reference/adr/0006-hive-and-encrypted-getstorage.md`, `.agents/skills/flutter-workflow/references/profiles/reference/adr/0007-global-event-bus-realtime.md`, `.agents/skills/flutter-workflow/references/profiles/reference/adr/0008-env-config-dart-define.md`, `.agents/skills/flutter-workflow/references/profiles/reference/architecture-map.md`, `.agents/skills/flutter-workflow/references/profiles/reference/audit-report.md`, `.agents/skills/flutter-workflow/references/profiles/reference/dependency-inventory.md`, `.agents/skills/flutter-workflow/references/profiles/reference/project-rules.md`, `.agents/skills/flutter-workflow/references/profiles/reference/README.md`, `.agents/skills/flutter-workflow/references/profiles/reference/remediation-backlog.md`, `.agents/skills/flutter-workflow/references/REPOSEED.md`, `.agents/skills/flutter-workflow/references/rules/accessibility.rules`, `.agents/skills/flutter-workflow/references/rules/ai-agent.rules`, `.agents/skills/flutter-workflow/references/rules/architecture.rules`, `.agents/skills/flutter-workflow/references/rules/bloc.rules`, `.agents/skills/flutter-workflow/references/rules/dependency.rules`, `.agents/skills/flutter-workflow/references/rules/docs.rules`, `.agents/skills/flutter-workflow/references/rules/error.rules`, `.agents/skills/flutter-workflow/references/rules/flutter.rules`, `.agents/skills/flutter-workflow/references/rules/localization.rules`, `.agents/skills/flutter-workflow/references/rules/naming.rules`, `.agents/skills/flutter-workflow/references/rules/networking.rules`, `.agents/skills/flutter-workflow/references/rules/observability.rules`, `.agents/skills/flutter-workflow/references/rules/performance.rules`, `.agents/skills/flutter-workflow/references/rules/persistence.rules`, `.agents/skills/flutter-workflow/references/rules/platform.rules`, `.agents/skills/flutter-workflow/references/rules/README.md`, `.agents/skills/flutter-workflow/references/rules/release.rules`, `.agents/skills/flutter-workflow/references/rules/routing.rules`, `.agents/skills/flutter-workflow/references/rules/security.rules`, `.agents/skills/flutter-workflow/references/rules/state.rules`, `.agents/skills/flutter-workflow/references/rules/testing.rules`, `.agents/skills/flutter-workflow/references/rules/ui.rules`, `.agents/skills/flutter-workflow/references/sop/accessibility.md`, `.agents/skills/flutter-workflow/references/sop/async-programming.md`, `.agents/skills/flutter-workflow/references/sop/bloc.md`, `.agents/skills/flutter-workflow/references/sop/ci-cd.md`, `.agents/skills/flutter-workflow/references/sop/code-quality.md`, `.agents/skills/flutter-workflow/references/sop/configuration.md`, `.agents/skills/flutter-workflow/references/sop/definition-of-done.md`, `.agents/skills/flutter-workflow/references/sop/dependency-injection.md`, `.agents/skills/flutter-workflow/references/sop/dependency-management.md`, `.agents/skills/flutter-workflow/references/sop/error-handling.md`, `.agents/skills/flutter-workflow/references/sop/feature-architecture.md`, `.agents/skills/flutter-workflow/references/sop/forms-and-validation.md`, `.agents/skills/flutter-workflow/references/sop/git-and-pr.md`, `.agents/skills/flutter-workflow/references/sop/living-docs.md`, `.agents/skills/flutter-workflow/references/sop/localization.md`, `.agents/skills/flutter-workflow/references/sop/models-and-data.md`, `.agents/skills/flutter-workflow/references/sop/networking.md`, `.agents/skills/flutter-workflow/references/sop/observability.md`, `.agents/skills/flutter-workflow/references/sop/persistence-and-offline.md`, `.agents/skills/flutter-workflow/references/sop/platform-integration.md`, `.agents/skills/flutter-workflow/references/sop/project-structure.md`, `.agents/skills/flutter-workflow/references/sop/README.md`, `.agents/skills/flutter-workflow/references/sop/release-and-versioning.md`, `.agents/skills/flutter-workflow/references/sop/repository.md`, `.agents/skills/flutter-workflow/references/sop/routing.md`, `.agents/skills/flutter-workflow/references/sop/security.md`, `.agents/skills/flutter-workflow/references/sop/state-management.md`, `.agents/skills/flutter-workflow/references/sop/testing.md`, `.agents/skills/flutter-workflow/references/sop/theming-and-responsive.md`, `.agents/skills/flutter-workflow/references/sop/ui-architecture.md`, `.agents/skills/flutter-workflow/scripts/check_compliance.py`, `.agents/skills/flutter-workflow/SKILL.md`, `.gitignore`, `.agents/skills/flutter-workflow/agents/openai.yaml`, `.agents/skills/flutter-workflow/assets/adr/TEMPLATE.md`, `.agents/skills/flutter-workflow/references/profiles/reference/rules-overlay.md`, `.agents/skills/flutter-workflow/references/sop/architecture.md`, `.agents/skills/flutter-workflow/assets/adr/README.md`?**
-  _High betweenness centrality (0.006) - this node is a cross-community bridge._
-- **Why does `TagsCubit` connect `TagsCubit` to `injection.dart`, `CurrencyCubit`, `build_pdf_report_data_usecase.dart`, `app_router.dart`, `dashboard_state.dart`, `widget_test.dart`, `add_transaction_screen.dart`, `tags_screen.dart`, `State`?**
+- **Why does `CategoryRepository` connect `pdf_report_generator_test.dart` to `package:expens_manage/features/transactions/domain/entities/transaction_entry.dart`, `base_local_repository_test.dart`, `reports_cubit.dart`, `transactions_cubit.dart`, `budgets_cubit.dart`, `app_router.dart`, `SyncEntity`, `package:talker_flutter/talker_flutter.dart`, `profile_migration_service.dart`, `local_file_backup_service.dart`, `widget_test.dart`, `loan_usecases.dart`, `dashboard_verification_test.dart`, `injection.dart`, `dashboard_cubit.dart`?**
+  _High betweenness centrality (0.005) - this node is a cross-community bridge._
+- **Why does `AccountsCubit` connect `account_form_sheet.dart` to `package:expens_manage/features/accounts/domain/entities/account.dart`, `goals_screen.dart`, `app_router.dart`, `onboarding_screen.dart`, `accounts_state.dart`, `injection.dart`?**
   _High betweenness centrality (0.004) - this node is a cross-community bridge._
-- **What connects `build_start`, `build_end`, `file:///Users/salmansmacbookpro/Documents/Developer/my_project_demo/expens_manage/.dart_tool/package_config.json` to the rest of the system?**
-  _4155 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **What connects `schemaVersion`, `generator`, `generatedAt` to the rest of the system?**
+  _4183 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `objectbox.g.dart` be split into smaller, more focused modules?**
   _Cohesion score 0.013333333333333334 - nodes in this community are weakly interconnected._
 - **Should `app_strings.dart` be split into smaller, more focused modules?**

@@ -10,6 +10,7 @@ import 'package:expens_manage/features/transactions/presentation/controller/tran
 import 'package:expens_manage/features/transactions/presentation/controller/transactions_state.dart';
 import 'package:expens_manage/shared/widgets/app_card.dart';
 import 'package:expens_manage/shared/widgets/app_scaffold.dart';
+import 'package:expens_manage/shared/widgets/color_picker_widget.dart';
 import 'package:expens_manage/shared/widgets/empty_state.dart';
 import 'package:expens_manage/shared/widgets/shimmer_loader.dart';
 import 'package:flutter/services.dart';
@@ -377,7 +378,6 @@ class _TagFormSheetState extends State<_TagFormSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final palette = AppChartPalette.of(context);
     return Padding(
       padding: EdgeInsets.fromLTRB(
         AppSpacing.md,
@@ -402,26 +402,9 @@ class _TagFormSheetState extends State<_TagFormSheet> {
             ),
           ),
           const SizedBox(height: AppSpacing.md),
-          Wrap(
-            spacing: AppSpacing.sm,
-            runSpacing: AppSpacing.sm,
-            children: palette.map((Color c) {
-              final selected = _colorValue == c.toARGB32();
-              return GestureDetector(
-                onTap: () => setState(() => _colorValue = c.toARGB32()),
-                child: CircleAvatar(
-                  radius: AppDimens.r12,
-                  backgroundColor: c,
-                  child: selected
-                      ? const Icon(
-                          Icons.check_rounded,
-                          size: AppDimens.iconXs,
-                          color: AppColors.onHero,
-                        )
-                      : null,
-                ),
-              );
-            }).toList(),
+          ColorPickerWidget(
+            selectedColorValue: _colorValue,
+            onColorSelected: (int val) => setState(() => _colorValue = val),
           ),
           if (_errorText != null) ...<Widget>[
             const SizedBox(height: AppSpacing.xs),

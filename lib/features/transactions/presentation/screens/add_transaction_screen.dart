@@ -21,7 +21,7 @@ import 'package:expens_manage/features/tags/presentation/controller/tags_state.d
 import 'package:expens_manage/features/tags/presentation/screens/tags_screen.dart';
 import 'package:expens_manage/features/transactions/domain/entities/transaction_entry.dart';
 import 'package:expens_manage/features/transactions/presentation/controller/transactions_cubit.dart';
-import 'package:expens_manage/shared/widgets/category_avatar.dart';
+import 'package:expens_manage/shared/widgets/category_selector.dart';
 import 'package:expens_manage/shared/widgets/staggered_entrance.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -527,103 +527,39 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                     const SizedBox(height: AppSpacing.xs),
                     StaggeredEntrance(
                       index: 3,
-                      child: SizedBox(
-                        height: 82,
-                        child: ListView.separated(
-                          scrollDirection: Axis.horizontal,
-                          itemCount:
-                              visibleCategories.length +
-                              (categoriesCubit != null ? 1 : 0),
-                          separatorBuilder: (BuildContext context, int index) =>
-                              const SizedBox(width: AppSpacing.ms),
-                          itemBuilder: (BuildContext context, int index) {
-                            if (index == visibleCategories.length) {
-                              return _InlineAddCategoryChip(
-                                onTap: () async {
-                                  unawaited(HapticFeedback.selectionClick());
-                                  final created = await openCategoryFormSheet(
-                                    context,
-                                    initialType: _type == TransactionType.income
-                                        ? CategoryType.income
-                                        : CategoryType.expense,
-                                  );
-                                  if (created != null && mounted) {
-                                    setState(() {
-                                      if (!_categories.any(
-                                        (Category c) => c.uid == created.uid,
-                                      )) {
-                                        _categories = <Category>[
-                                          ..._categories,
-                                          created,
-                                        ];
-                                      }
-                                      _categoryUid = created.uid;
-                                      _errorText = null;
-                                    });
-                                  }
-                                },
-                              );
-                            }
-                            final cat = visibleCategories[index];
-                            final isSelected = cat.uid == _categoryUid;
-                            final catColor = Color(cat.colorValue);
-                            return GestureDetector(
-                              onTap: () {
-                                HapticFeedback.selectionClick();
-                                setState(() {
-                                  _categoryUid = isSelected ? '' : cat.uid;
-                                  _errorText = null;
-                                });
+                      child: CategorySelector(
+                        categories: visibleCategories,
+                        selectedCategoryUid: _categoryUid,
+                        onCategorySelected: (String uid) {
+                          setState(() {
+                            _categoryUid = uid;
+                            _errorText = null;
+                          });
+                        },
+                        onAddCategory: categoriesCubit == null
+                            ? null
+                            : () async {
+                                final created = await openCategoryFormSheet(
+                                  context,
+                                  initialType: _type == TransactionType.income
+                                      ? CategoryType.income
+                                      : CategoryType.expense,
+                                );
+                                if (created != null && mounted) {
+                                  setState(() {
+                                    if (!_categories.any(
+                                      (Category c) => c.uid == created.uid,
+                                    )) {
+                                      _categories = <Category>[
+                                        ..._categories,
+                                        created,
+                                      ];
+                                    }
+                                    _categoryUid = created.uid;
+                                    _errorText = null;
+                                  });
+                                }
                               },
-                              child: SizedBox(
-                                width: 66,
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: <Widget>[
-                                    AnimatedContainer(
-                                      duration: disableAnimations
-                                          ? AppDurations.zero
-                                          : AppDurations.fast,
-                                      padding: const EdgeInsets.all(
-                                        AppDimens.s3,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        shape: BoxShape.circle,
-                                        border: Border.all(
-                                          color: isSelected
-                                              ? catColor
-                                              : colorScheme.outlineVariant
-                                                    .withValues(alpha: 0),
-                                          width: AppDimens.s2,
-                                        ),
-                                      ),
-                                      child: CategoryAvatar(
-                                        iconName: cat.iconName,
-                                        colorValue: cat.colorValue,
-                                        size: AppDimens.avatarLg,
-                                      ),
-                                    ),
-                                    const SizedBox(height: AppSpacing.xs),
-                                    Text(
-                                      cat.name,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      textAlign: TextAlign.center,
-                                      style: textTheme.labelSmall?.copyWith(
-                                        color: isSelected
-                                            ? colorScheme.onSurface
-                                            : colorScheme.onSurfaceVariant,
-                                        fontWeight: isSelected
-                                            ? FontWeight.w700
-                                            : FontWeight.w500,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            );
-                          },
-                        ),
                       ),
                     ),
                     const SizedBox(height: AppSpacing.sm),
@@ -766,7 +702,7 @@ class _TypeSelectorBar extends StatelessWidget {
                   label,
                   style: Theme.of(context).textTheme.labelLarge?.copyWith(
                     color: isSelected
-                        ? AppColors.onHero
+                        ? AppColors.onColor(activeColor)
                         : scheme.onSurfaceVariant,
                   ),
                 ),
@@ -1043,55 +979,6 @@ class _KeypadGrid extends StatelessWidget {
           ),
         );
       }).toList(),
-    );
-  }
-}
-
-class _InlineAddCategoryChip extends StatelessWidget {
-  const _InlineAddCategoryChip({required this.onTap});
-
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
-
-    return GestureDetector(
-      onTap: onTap,
-      child: SizedBox(
-        width: 66,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            Container(
-              width: AppDimens.avatarLg + AppDimens.s6,
-              height: AppDimens.avatarLg + AppDimens.s6,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: scheme.surfaceContainerLow,
-                border: Border.all(color: scheme.outlineVariant),
-              ),
-              child: Icon(
-                Icons.add_rounded,
-                size: AppDimens.iconMd,
-                color: scheme.primary,
-              ),
-            ),
-            const SizedBox(height: AppSpacing.xs),
-            Text(
-              'Add',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
-              style: textTheme.labelSmall?.copyWith(
-                color: scheme.primary,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

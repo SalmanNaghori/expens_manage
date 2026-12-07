@@ -10,6 +10,7 @@ import 'package:expens_manage/features/transactions/domain/usecases/transaction_
 import 'package:expens_manage/features/transactions/presentation/controller/transactions_cubit.dart';
 import 'package:expens_manage/shared/widgets/app_scaffold.dart';
 import 'package:expens_manage/shared/widgets/category_avatar.dart';
+import 'package:expens_manage/shared/widgets/color_picker_widget.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -82,249 +83,216 @@ Future<Category?> openCategoryFormSheet(
 
           return AppSheetContainer(
             child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: <Widget>[
-                  Row(
-                    children: <Widget>[
-                      CategoryAvatar(
-                        iconName: iconName,
-                        colorValue: colorValue,
-                        size: AppDimens.avatarMd,
-                      ),
-                      const SizedBox(width: AppSpacing.sm),
-                      Text(
-                        existing == null
-                            ? AppStrings.addCategory
-                            : AppStrings.editCategory,
-                        style: textTheme.titleLarge,
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  SegmentedButton<CategoryType>(
-                    segments: const <ButtonSegment<CategoryType>>[
-                      ButtonSegment<CategoryType>(
-                        value: CategoryType.expense,
-                        label: Text(AppStrings.expenseLabel),
-                      ),
-                      ButtonSegment<CategoryType>(
-                        value: CategoryType.income,
-                        label: Text(AppStrings.incomeLabel),
-                      ),
-                    ],
-                    selected: <CategoryType>{type},
-                    onSelectionChanged: (Set<CategoryType> selection) {
-                      HapticFeedback.selectionClick();
-                      setModalState(() {
-                        type = selection.first;
-                        parentUid = null;
-                      });
-                    },
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  TextField(
-                    controller: nameController,
-                    autofocus: existing == null,
-                    textCapitalization: TextCapitalization.words,
-                    decoration: InputDecoration(
-                      labelText: AppStrings.categoryNameLabel,
-                      errorText: validationError,
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                Row(
+                  children: <Widget>[
+                    CategoryAvatar(
+                      iconName: iconName,
+                      colorValue: colorValue,
+                      size: AppDimens.avatarMd,
                     ),
-                    onChanged: (_) {
-                      if (validationError != null) {
-                        setModalState(() => validationError = null);
-                      }
-                    },
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  Text(
-                    'Icon',
-                    style: textTheme.labelMedium?.copyWith(
-                      color: scheme.onSurfaceVariant,
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.xs),
-                  Wrap(
-                    spacing: AppSpacing.xs,
-                    runSpacing: AppSpacing.xs,
-                    children: _categoryIconOptions.map((String option) {
-                      final isSelected = option == iconName;
-                      return InkWell(
-                        borderRadius: BorderRadius.circular(
-                          AppSpacing.radiusMd,
-                        ),
-                        onTap: () {
-                          HapticFeedback.selectionClick();
-                          setModalState(() => iconName = option);
-                        },
-                        child: Container(
-                          width: 44,
-                          height: 44,
-                          decoration: BoxDecoration(
-                            color: isSelected
-                                ? Color(colorValue).withValues(alpha: 0.16)
-                                : scheme.surfaceContainerLow,
-                            borderRadius: BorderRadius.circular(
-                              AppSpacing.radiusMd,
-                            ),
-                            border: Border.all(
-                              color: isSelected
-                                  ? Color(colorValue)
-                                  : scheme.outlineVariant,
-                              width: isSelected ? 1.5 : 1,
-                            ),
-                          ),
-                          child: Icon(
-                            CategoryAvatar.resolveIcon(option),
-                            size: AppDimens.iconMd,
-                            color: isSelected
-                                ? Color(colorValue)
-                                : scheme.onSurfaceVariant,
-                          ),
-                        ),
-                      );
-                    }).toList(),
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  Text(
-                    'Color',
-                    style: textTheme.labelMedium?.copyWith(
-                      color: scheme.onSurfaceVariant,
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.xs),
-                  Wrap(
-                    spacing: AppSpacing.sm,
-                    runSpacing: AppSpacing.sm,
-                    children: palette.map((Color swatch) {
-                      final swatchValue = swatch.toARGB32();
-                      final isSelected = swatchValue == colorValue;
-                      return InkWell(
-                        customBorder: const CircleBorder(),
-                        onTap: () {
-                          HapticFeedback.selectionClick();
-                          setModalState(() => colorValue = swatchValue);
-                        },
-                        child: Container(
-                          width: 34,
-                          height: 34,
-                          decoration: BoxDecoration(
-                            color: swatch,
-                            shape: BoxShape.circle,
-                            border: isSelected
-                                ? Border.all(
-                                    color: scheme.onSurface,
-                                    width: 2.5,
-                                  )
-                                : null,
-                          ),
-                          child: isSelected
-                              ? Icon(
-                                  Icons.check_rounded,
-                                  size: 18,
-                                  color: scheme.surface,
-                                )
-                              : null,
-                        ),
-                      );
-                    }).toList(),
-                  ),
-                  if (parentOptions.isNotEmpty) ...<Widget>[
-                    const SizedBox(height: AppSpacing.md),
-                    DropdownButtonFormField<String?>(
-                      initialValue: effectiveParent,
-                      decoration: const InputDecoration(
-                        labelText: 'Parent Category (optional)',
-                      ),
-                      items: <DropdownMenuItem<String?>>[
-                        const DropdownMenuItem<String?>(
-                          value: null,
-                          child: Text('None (Top-level)'),
-                        ),
-                        ...parentOptions.map(
-                          (Category c) => DropdownMenuItem<String?>(
-                            value: c.uid,
-                            child: Text(c.name),
-                          ),
-                        ),
-                      ],
-                      onChanged: (String? val) =>
-                          setModalState(() => parentUid = val),
+                    const SizedBox(width: AppSpacing.sm),
+                    Text(
+                      existing == null
+                          ? AppStrings.addCategory
+                          : AppStrings.editCategory,
+                      style: textTheme.titleLarge,
                     ),
                   ],
-                  const SizedBox(height: AppSpacing.md),
-                  TextField(
-                    controller: keywordsController,
-                    decoration: const InputDecoration(
-                      labelText: AppStrings.keywordsLabel,
+                ),
+                const SizedBox(height: AppSpacing.md),
+                SegmentedButton<CategoryType>(
+                  segments: const <ButtonSegment<CategoryType>>[
+                    ButtonSegment<CategoryType>(
+                      value: CategoryType.expense,
+                      label: Text(AppStrings.expenseLabel),
                     ),
+                    ButtonSegment<CategoryType>(
+                      value: CategoryType.income,
+                      label: Text(AppStrings.incomeLabel),
+                    ),
+                  ],
+                  selected: <CategoryType>{type},
+                  onSelectionChanged: (Set<CategoryType> selection) {
+                    HapticFeedback.selectionClick();
+                    setModalState(() {
+                      type = selection.first;
+                      parentUid = null;
+                    });
+                  },
+                ),
+                const SizedBox(height: AppSpacing.md),
+                TextField(
+                  controller: nameController,
+                  autofocus: existing == null,
+                  textCapitalization: TextCapitalization.words,
+                  decoration: InputDecoration(
+                    labelText: AppStrings.categoryNameLabel,
+                    errorText: validationError,
                   ),
-                  const SizedBox(height: AppSpacing.lg),
-                  Row(
-                    children: <Widget>[
-                      Expanded(
-                        child: OutlinedButton(
-                          onPressed: () => Navigator.of(sheetContext).pop(),
-                          child: const Text(AppStrings.cancelLabel),
+                  onChanged: (_) {
+                    if (validationError != null) {
+                      setModalState(() => validationError = null);
+                    }
+                  },
+                ),
+                const SizedBox(height: AppSpacing.md),
+                Text(
+                  'Icon',
+                  style: textTheme.labelMedium?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                Wrap(
+                  spacing: AppSpacing.xs,
+                  runSpacing: AppSpacing.xs,
+                  children: _categoryIconOptions.map((String option) {
+                    final isSelected = option == iconName;
+                    return InkWell(
+                      borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+                      onTap: () {
+                        HapticFeedback.selectionClick();
+                        setModalState(() => iconName = option);
+                      },
+                      child: Container(
+                        width: 44,
+                        height: 44,
+                        decoration: BoxDecoration(
+                          color: isSelected
+                              ? Color(colorValue).withValues(alpha: 0.16)
+                              : scheme.surfaceContainerLow,
+                          borderRadius: BorderRadius.circular(
+                            AppSpacing.radiusMd,
+                          ),
+                          border: Border.all(
+                            color: isSelected
+                                ? Color(colorValue)
+                                : scheme.outlineVariant,
+                            width: isSelected ? 1.5 : 1,
+                          ),
+                        ),
+                        child: Icon(
+                          CategoryAvatar.resolveIcon(option),
+                          size: AppDimens.iconMd,
+                          color: isSelected
+                              ? Color(colorValue)
+                              : scheme.onSurfaceVariant,
                         ),
                       ),
-                      const SizedBox(width: AppSpacing.sm),
-                      Expanded(
-                        child: FilledButton(
-                          onPressed: () async {
-                            final trimmed = nameController.text.trim();
-                            if (trimmed.isEmpty) {
-                              setModalState(
-                                () => validationError =
-                                    'Category name is required.',
-                              );
-                              return;
-                            }
-                            final keywords = keywordsController.text
-                                .split(',')
-                                .map((String e) => e.trim())
-                                .where((String e) => e.isNotEmpty)
-                                .toList();
-                            final ok = await cubit.saveCategory(
-                              existing: existing,
-                              name: trimmed,
-                              type: type,
-                              parentUid: effectiveParent,
-                              iconName: iconName,
-                              colorValue: colorValue,
-                              keywords: keywords,
-                            );
-                            if (!ok || !sheetContext.mounted) {
-                              return;
-                            }
-                            await HapticFeedback.lightImpact();
-                            if (!sheetContext.mounted) {
-                              return;
-                            }
-                            Category? saved;
-                            final nextState = cubit.state;
-                            if (nextState is CategoriesSuccess) {
-                              for (final c in nextState.categories) {
-                                if (existing != null && c.uid == existing.uid) {
-                                  saved = c;
-                                  break;
-                                }
-                                if (c.name == trimmed && c.type == type) {
-                                  saved = c;
-                                }
-                              }
-                            }
-                            Navigator.of(sheetContext).pop(saved);
-                          },
-                          child: const Text(AppStrings.saveLabel),
+                    );
+                  }).toList(),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                Text(
+                  'Color',
+                  style: textTheme.labelMedium?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                ColorPickerWidget(
+                  selectedColorValue: colorValue,
+                  onColorSelected: (int val) =>
+                      setModalState(() => colorValue = val),
+                ),
+                if (parentOptions.isNotEmpty) ...<Widget>[
+                  const SizedBox(height: AppSpacing.md),
+                  DropdownButtonFormField<String?>(
+                    initialValue: effectiveParent,
+                    decoration: const InputDecoration(
+                      labelText: 'Parent Category (optional)',
+                    ),
+                    items: <DropdownMenuItem<String?>>[
+                      const DropdownMenuItem<String?>(
+                        value: null,
+                        child: Text('None (Top-level)'),
+                      ),
+                      ...parentOptions.map(
+                        (Category c) => DropdownMenuItem<String?>(
+                          value: c.uid,
+                          child: Text(c.name),
                         ),
                       ),
                     ],
+                    onChanged: (String? val) =>
+                        setModalState(() => parentUid = val),
                   ),
                 ],
-              ),
-            );
+                const SizedBox(height: AppSpacing.md),
+                TextField(
+                  controller: keywordsController,
+                  decoration: const InputDecoration(
+                    labelText: AppStrings.keywordsLabel,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                Row(
+                  children: <Widget>[
+                    Expanded(
+                      child: OutlinedButton(
+                        onPressed: () => Navigator.of(sheetContext).pop(),
+                        child: const Text(AppStrings.cancelLabel),
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    Expanded(
+                      child: FilledButton(
+                        onPressed: () async {
+                          final trimmed = nameController.text.trim();
+                          if (trimmed.isEmpty) {
+                            setModalState(
+                              () => validationError =
+                                  'Category name is required.',
+                            );
+                            return;
+                          }
+                          final keywords = keywordsController.text
+                              .split(',')
+                              .map((String e) => e.trim())
+                              .where((String e) => e.isNotEmpty)
+                              .toList();
+                          final ok = await cubit.saveCategory(
+                            existing: existing,
+                            name: trimmed,
+                            type: type,
+                            parentUid: effectiveParent,
+                            iconName: iconName,
+                            colorValue: colorValue,
+                            keywords: keywords,
+                          );
+                          if (!ok || !sheetContext.mounted) {
+                            return;
+                          }
+                          await HapticFeedback.lightImpact();
+                          if (!sheetContext.mounted) {
+                            return;
+                          }
+                          Category? saved;
+                          final nextState = cubit.state;
+                          if (nextState is CategoriesSuccess) {
+                            for (final c in nextState.categories) {
+                              if (existing != null && c.uid == existing.uid) {
+                                saved = c;
+                                break;
+                              }
+                              if (c.name == trimmed && c.type == type) {
+                                saved = c;
+                              }
+                            }
+                          }
+                          Navigator.of(sheetContext).pop(saved);
+                        },
+                        child: const Text(AppStrings.saveLabel),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          );
         },
       );
     },

@@ -6,9 +6,9 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:talker_flutter/talker_flutter.dart';
 
-/// Platform-aware [PermissionService] using Android 13+ runtime APIs via
-/// [MethodChannel] and iOS `UNUserNotificationCenter` via
-/// [FlutterLocalNotificationsPlugin].
+/// Dart-level [PermissionService] backed by [FlutterLocalNotificationsPlugin]
+/// (`AndroidFlutterLocalNotificationsPlugin` and
+/// `IOSFlutterLocalNotificationsPlugin`) with persistent prompt-state tracking.
 class PlatformPermissionService implements PermissionService {
   /// Creates a [PlatformPermissionService].
   PlatformPermissionService({
@@ -19,11 +19,9 @@ class PlatformPermissionService implements PermissionService {
        _preferences = preferences,
        _talker = talker;
 
-  static const MethodChannel _channel = MethodChannel(
-    'com.expensmanage.expens_manage/permissions',
-  );
   static const String _requestedOnceKey =
       'expens_manage_notif_requested_once_v1';
+  static const String _deniedCountKey = 'expens_manage_notif_denied_count_v1';
 
   final FlutterLocalNotificationsPlugin _notificationsPlugin;
   final SharedPreferences _preferences;
@@ -31,11 +29,7 @@ class PlatformPermissionService implements PermissionService {
 
   @override
   Future<AppPermissionStatus> checkStatus(PermissionType type) async {
-    if (type != PermissionType.notifications) {
-      return AppPermissionStatus.granted;
-    }
-
-    if (kIsWeb) {
+    if (type != PermissionType.notifications || kIsWeb) {
       return AppPermissionStatus.granted;
     }
 
@@ -52,27 +46,29 @@ class PlatformPermissionService implements PermissionService {
 
   @override
   Future<AppPermissionStatus> request(PermissionType type) async {
-    if (type != PermissionType.notifications) {
+    if (type != PermissionType.notifications || kIsWeb) {
       return AppPermissionStatus.granted;
     }
 
     await _preferences.setBool(_requestedOnceKey, true);
 
-    if (kIsWeb) {
-      return AppPermissionStatus.granted;
-    }
-
     if (defaultTargetPlatform == TargetPlatform.android) {
       try {
-        final raw = await _channel.invokeMethod<String>(
-          'requestNotificationPermission',
-        );
-        return switch (raw) {
-          'granted' => AppPermissionStatus.granted,
-          'denied' => AppPermissionStatus.denied,
-          'permanentlyDenied' => AppPermissionStatus.permanentlyDenied,
-          _ => await _checkAndroidNotificationStatus(),
-        };
+        final android = _notificationsPlugin
+            .resolvePlatformSpecificImplementation<
+              AndroidFlutterLocalNotificationsPlugin
+            >();
+        final granted = await android?.requestNotificationsPermission();
+        if (granted == true) {
+          await _preferences.setInt(_deniedCountKey, 0);
+          return AppPermissionStatus.granted;
+        }
+        final deniedCount = (_preferences.getInt(_deniedCountKey) ?? 0) + 1;
+        await _preferences.setInt(_deniedCountKey, deniedCount);
+        // On Android 13+, two consecutive denials permanently block the OS dialog.
+        return deniedCount >= 2
+            ? AppPermissionStatus.permanentlyDenied
+            : AppPermissionStatus.denied;
       } on MissingPluginException {
         return AppPermissionStatus.granted;
       } catch (error, stack) {
@@ -108,46 +104,28 @@ class PlatformPermissionService implements PermissionService {
 
   @override
   Future<bool> openAppSettings() async {
-    if (kIsWeb) {
-      return false;
-    }
-    if (defaultTargetPlatform == TargetPlatform.android) {
-      try {
-        return await _channel.invokeMethod<bool>('openAppSettings') ?? false;
-      } catch (error, stack) {
-        _talker.handle(error, stack, 'PermissionService.openAppSettings');
-        return false;
-      }
-    }
+    // Kept Dart-only; returns false when no native/settings plugin is wired.
     return false;
   }
 
   Future<AppPermissionStatus> _checkAndroidNotificationStatus() async {
     try {
-      final result = await _channel.invokeMapMethod<String, dynamic>(
-        'checkNotificationStatus',
-      );
-      if (result == null) {
+      final android = _notificationsPlugin
+          .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin
+          >();
+      final enabled = await android?.areNotificationsEnabled();
+      if (enabled == true) {
         return AppPermissionStatus.granted;
       }
-      final granted = result['granted'] as bool? ?? false;
-      if (granted) {
-        return AppPermissionStatus.granted;
-      }
-      final sdkInt = result['sdkInt'] as int? ?? 33;
-      if (sdkInt < 33) {
-        // Pre-Android 13 notifications are enabled unless toggled off in Settings.
-        return AppPermissionStatus.permanentlyDenied;
-      }
-      final shouldShowRationale =
-          result['shouldShowRationale'] as bool? ?? false;
       final requestedOnce = _preferences.getBool(_requestedOnceKey) ?? false;
-      if (!requestedOnce && !shouldShowRationale) {
+      if (!requestedOnce) {
         return AppPermissionStatus.notRequested;
       }
-      return shouldShowRationale
-          ? AppPermissionStatus.denied
-          : AppPermissionStatus.permanentlyDenied;
+      final deniedCount = _preferences.getInt(_deniedCountKey) ?? 0;
+      return deniedCount >= 2
+          ? AppPermissionStatus.permanentlyDenied
+          : AppPermissionStatus.denied;
     } on MissingPluginException {
       return AppPermissionStatus.granted;
     } catch (error, stack) {
