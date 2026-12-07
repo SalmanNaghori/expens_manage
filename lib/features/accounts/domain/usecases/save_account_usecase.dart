@@ -27,6 +27,8 @@ class SaveAccountUseCase {
     required String currency,
     required int openingBalanceMinor,
     required int colorValue,
+    String accountNumberLast4 = '',
+    int creditLimitMinor = 0,
     bool isArchived = false,
   }) async {
     final trimmedName = name.trim();
@@ -55,6 +57,8 @@ class SaveAccountUseCase {
             currency: trimmedCurrency,
             openingBalanceMinor: openingBalanceMinor,
             colorValue: colorValue,
+            accountNumberLast4: accountNumberLast4.trim(),
+            creditLimitMinor: creditLimitMinor,
             isArchived: isArchived,
           )
         : existing.copyWith(
@@ -64,6 +68,8 @@ class SaveAccountUseCase {
             currency: trimmedCurrency,
             openingBalanceMinor: openingBalanceMinor,
             colorValue: colorValue,
+            accountNumberLast4: accountNumberLast4.trim(),
+            creditLimitMinor: creditLimitMinor,
             isArchived: isArchived,
           );
 

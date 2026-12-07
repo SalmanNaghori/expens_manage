@@ -54,6 +54,8 @@ class _AccountFormSheetState extends State<AccountFormSheet> {
   late final TextEditingController _nameController;
   late final TextEditingController _bankController;
   late final TextEditingController _balanceController;
+  late final TextEditingController _last4Controller;
+  late final TextEditingController _creditLimitController;
   late String _currency;
   late AccountType _type;
   late int _colorValue;
@@ -79,6 +81,15 @@ class _AccountFormSheetState extends State<AccountFormSheet> {
               decimalDigits: digits,
             ),
     );
+    _last4Controller = TextEditingController(text: existing?.accountNumberLast4 ?? '');
+    _creditLimitController = TextEditingController(
+      text: existing == null || existing.creditLimitMinor == 0
+          ? ''
+          : MoneyUtils.toDecimalString(
+              existing.creditLimitMinor,
+              decimalDigits: digits,
+            ),
+    );
     _type = existing?.type ?? AccountType.savings;
     _colorValue = existing?.colorValue ?? _palette.first;
   }
@@ -88,6 +99,8 @@ class _AccountFormSheetState extends State<AccountFormSheet> {
     _nameController.dispose();
     _bankController.dispose();
     _balanceController.dispose();
+    _last4Controller.dispose();
+    _creditLimitController.dispose();
     super.dispose();
   }
 
@@ -122,6 +135,16 @@ class _AccountFormSheetState extends State<AccountFormSheet> {
       return;
     }
 
+    int creditLimitMinor = 0;
+    if (_type == AccountType.credit && _creditLimitController.text.trim().isNotEmpty) {
+      try {
+        creditLimitMinor = MoneyUtils.parseToMinorUnits(
+          _creditLimitController.text.trim(),
+          decimalDigits: digits,
+        );
+      } catch (_) {}
+    }
+
     final ok = await context.read<AccountsCubit>().saveAccount(
       existing: widget.existing,
       name: _nameController.text,
@@ -130,6 +153,8 @@ class _AccountFormSheetState extends State<AccountFormSheet> {
       currency: _currency,
       openingBalanceMinor: openingMinor,
       colorValue: _colorValue,
+      accountNumberLast4: _last4Controller.text.trim(),
+      creditLimitMinor: creditLimitMinor,
     );
 
     if (!mounted) {
@@ -187,25 +212,59 @@ class _AccountFormSheetState extends State<AccountFormSheet> {
             ),
           ),
           const SizedBox(height: AppSpacing.sm),
-          DropdownButtonFormField<AccountType>(
-            initialValue: _type,
-            decoration: const InputDecoration(
-              labelText: AppStrings.accountTypeLabel,
-            ),
-            items: AccountType.values
-                .map(
-                  (AccountType t) => DropdownMenuItem<AccountType>(
-                    value: t,
-                    child: Text(t.name.toUpperCase()),
+          Row(
+            children: <Widget>[
+              Expanded(
+                flex: 2,
+                child: DropdownButtonFormField<AccountType>(
+                  initialValue: _type,
+                  decoration: const InputDecoration(
+                    labelText: AppStrings.accountTypeLabel,
                   ),
-                )
-                .toList(),
-            onChanged: (AccountType? value) {
-              if (value != null) {
-                setState(() => _type = value);
-              }
-            },
+                  items: AccountType.values
+                      .map(
+                        (AccountType t) => DropdownMenuItem<AccountType>(
+                          value: t,
+                          child: Text(t.name.toUpperCase()),
+                        ),
+                      )
+                      .toList(),
+                  onChanged: (AccountType? value) {
+                    if (value != null) {
+                      setState(() => _type = value);
+                    }
+                  },
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                flex: 1,
+                child: TextField(
+                  controller: _last4Controller,
+                  textInputAction: TextInputAction.next,
+                  keyboardType: TextInputType.number,
+                  maxLength: 4,
+                  decoration: const InputDecoration(
+                    labelText: 'Last 4 Digits',
+                    counterText: '',
+                  ),
+                ),
+              ),
+            ],
           ),
+          if (_type == AccountType.credit) ...<Widget>[
+            const SizedBox(height: AppSpacing.sm),
+            TextField(
+              controller: _creditLimitController,
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              decoration: const InputDecoration(
+                labelText: 'Credit Limit',
+                hintText: 'e.g. 50000.00',
+              ),
+            ),
+          ],
           const SizedBox(height: AppSpacing.sm),
           Row(
             children: <Widget>[

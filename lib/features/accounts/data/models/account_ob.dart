@@ -23,6 +23,8 @@ class AccountOb {
     required this.currency,
     required this.openingBalanceMinor,
     required this.colorValue,
+    this.accountNumberLast4 = '',
+    this.creditLimitMinor = 0,
     this.isArchived = false,
   });
 
@@ -45,6 +47,8 @@ class AccountOb {
       currency: domain.currency,
       openingBalanceMinor: domain.openingBalanceMinor,
       colorValue: domain.colorValue,
+      accountNumberLast4: domain.accountNumberLast4,
+      creditLimitMinor: domain.creditLimitMinor,
       isArchived: domain.isArchived,
     );
   }
@@ -72,6 +76,8 @@ class AccountOb {
   String currency;
   int openingBalanceMinor;
   int colorValue;
+  String accountNumberLast4;
+  int creditLimitMinor;
   bool isArchived;
 
   /// Converts this ObjectBox record into a domain [Account].
@@ -94,6 +100,8 @@ class AccountOb {
       currency: currency,
       openingBalanceMinor: openingBalanceMinor,
       colorValue: colorValue,
+      accountNumberLast4: accountNumberLast4,
+      creditLimitMinor: creditLimitMinor,
       isArchived: isArchived,
     );
   }

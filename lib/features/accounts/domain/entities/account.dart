@@ -41,6 +41,8 @@ class Account extends SyncEntity {
     required this.currency,
     required this.openingBalanceMinor,
     required this.colorValue,
+    this.accountNumberLast4 = '',
+    this.creditLimitMinor = 0,
     this.isArchived = false,
   });
 
@@ -65,6 +67,12 @@ class Account extends SyncEntity {
   /// ARGB color integer for UI badge/carousel tinting.
   final int colorValue;
 
+  /// Optional masked last 4 digits (e.g. `'4321'`).
+  final String accountNumberLast4;
+
+  /// Optional credit limit in minor units (for Credit Cards).
+  final int creditLimitMinor;
+
   /// Whether the account is archived from active selection.
   final bool isArchived;
 
@@ -77,6 +85,8 @@ class Account extends SyncEntity {
     String? currency,
     int? openingBalanceMinor,
     int? colorValue,
+    String? accountNumberLast4,
+    int? creditLimitMinor,
     bool? isArchived,
     DateTime? updatedAt,
     DateTime? deletedAt,
@@ -101,6 +111,8 @@ class Account extends SyncEntity {
       currency: currency ?? this.currency,
       openingBalanceMinor: openingBalanceMinor ?? this.openingBalanceMinor,
       colorValue: colorValue ?? this.colorValue,
+      accountNumberLast4: accountNumberLast4 ?? this.accountNumberLast4,
+      creditLimitMinor: creditLimitMinor ?? this.creditLimitMinor,
       isArchived: isArchived ?? this.isArchived,
     );
   }
@@ -124,6 +136,8 @@ class Account extends SyncEntity {
     'currency': currency,
     'openingBalanceMinor': openingBalanceMinor,
     'colorValue': colorValue,
+    'accountNumberLast4': accountNumberLast4,
+    'creditLimitMinor': creditLimitMinor,
     'isArchived': isArchived,
   };
 
@@ -144,6 +158,8 @@ class Account extends SyncEntity {
     currency,
     openingBalanceMinor,
     colorValue,
+    accountNumberLast4,
+    creditLimitMinor,
     isArchived,
   ];
 }

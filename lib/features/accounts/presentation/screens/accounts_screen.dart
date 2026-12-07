@@ -6,6 +6,7 @@ import 'package:expens_manage/features/accounts/domain/usecases/get_accounts_wit
 import 'package:expens_manage/features/accounts/presentation/controller/accounts_cubit.dart';
 import 'package:expens_manage/features/accounts/presentation/controller/accounts_state.dart';
 import 'package:expens_manage/features/accounts/presentation/screens/account_detail_screen.dart';
+import 'package:expens_manage/features/accounts/presentation/widgets/account_card.dart';
 import 'package:expens_manage/features/accounts/presentation/widgets/account_form_sheet.dart';
 import 'package:expens_manage/features/trash/data/services/trash_service.dart';
 import 'package:expens_manage/shared/widgets/app_scaffold.dart';
@@ -122,131 +123,82 @@ class _AccountTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final account = item.account;
-    final colorScheme = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
 
     return Hero(
       tag: 'account-${account.uid}',
-      child: Card(
-        child: ListTile(
-          leading: CircleAvatar(
-            backgroundColor: Color(account.colorValue),
-            child: Text(
-              account.name.isEmpty ? '?' : account.name[0].toUpperCase(),
-              style: TextStyle(color: colorScheme.onPrimary),
-            ),
-          ),
-          title: Row(
-            children: <Widget>[
-              Expanded(
-                child: Text(
-                  account.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-              if (account.isArchived)
-                Padding(
-                  padding: const EdgeInsets.only(left: AppSpacing.xs),
-                  child: Chip(
-                    label: Text(
-                      AppStrings.archivedBadge,
-                      style: textTheme.labelSmall,
+      child: AccountCard(
+        item: item,
+        trailing: PopupMenuButton<String>(
+          icon: const Icon(Icons.more_vert_rounded),
+          onSelected: (String value) async {
+            if (value == 'edit') {
+              await AccountFormSheet.show(context, existing: account);
+            } else if (value == 'archive') {
+              await context.read<AccountsCubit>().toggleArchive(account);
+            } else if (value == 'delete') {
+              final cubit = context.read<AccountsCubit>();
+              final confirmed = await showDialog<bool>(
+                context: context,
+                builder: (BuildContext dialogContext) {
+                  return AlertDialog(
+                    title: const Text('Move to recycle bin?'),
+                    content: Text(
+                      'Move "${account.name}" and its transactions to the Recycle Bin? You can restore them within 30 days.',
                     ),
-                    visualDensity: VisualDensity.compact,
-                  ),
-                ),
-            ],
-          ),
-          subtitle: Text(
-            '${account.bankName.isEmpty ? account.type.name : account.bankName}'
-            ' · ${account.currency}',
-          ),
-          trailing: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              Text(
-                CurrencyFormatter.format(
-                  item.balanceMinor,
-                  currencyCode: account.currency,
-                ),
-                style: textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              PopupMenuButton<String>(
-                onSelected: (String value) async {
-                  if (value == 'edit') {
-                    await AccountFormSheet.show(context, existing: account);
-                  } else if (value == 'archive') {
-                    await context.read<AccountsCubit>().toggleArchive(account);
-                  } else if (value == 'delete') {
-                    final cubit = context.read<AccountsCubit>();
-                    final confirmed = await showDialog<bool>(
-                      context: context,
-                      builder: (BuildContext dialogContext) {
-                        return AlertDialog(
-                          title: const Text('Move to recycle bin?'),
-                          content: Text(
-                            'Move "${account.name}" and its transactions to the Recycle Bin? You can restore them within 30 days.',
-                          ),
-                          actions: <Widget>[
-                            TextButton(
-                              onPressed: () =>
-                                  Navigator.of(dialogContext).pop(false),
-                              child: const Text(AppStrings.cancelLabel),
-                            ),
-                            FilledButton(
-                              onPressed: () =>
-                                  Navigator.of(dialogContext).pop(true),
-                              child: const Text('Move to bin'),
-                            ),
-                          ],
-                        );
-                      },
-                    );
-                    if (confirmed == true) {
-                      await sl<TrashService>().moveAccountToTrash(account.uid);
-                      await cubit.load();
-                    }
-                  }
+                    actions: <Widget>[
+                      TextButton(
+                        onPressed: () =>
+                            Navigator.of(dialogContext).pop(false),
+                        child: const Text(AppStrings.cancelLabel),
+                      ),
+                      FilledButton(
+                        onPressed: () =>
+                            Navigator.of(dialogContext).pop(true),
+                        child: const Text('Move to bin'),
+                      ),
+                    ],
+                  );
                 },
-                itemBuilder: (BuildContext context) => <PopupMenuEntry<String>>[
-                  const PopupMenuItem<String>(
-                    value: 'edit',
-                    child: Text(AppStrings.editAccount),
-                  ),
-                  PopupMenuItem<String>(
-                    value: 'archive',
-                    child: Text(
-                      account.isArchived
-                          ? AppStrings.unarchiveAction
-                          : AppStrings.archiveAction,
-                    ),
-                  ),
-                  const PopupMenuItem<String>(
-                    value: 'delete',
-                    child: Text(AppStrings.deleteLabel),
-                  ),
-                ],
-              ),
-            ],
-          ),
-          onTap: () async {
-            await Navigator.of(context).push<void>(
-              MaterialPageRoute<void>(
-                builder: (BuildContext ctx) =>
-                    BlocProvider<AccountsCubit>.value(
-                      value: context.read<AccountsCubit>(),
-                      child: AccountDetailScreen(accountUid: account.uid),
-                    ),
-              ),
-            );
-            if (context.mounted) {
-              await context.read<AccountsCubit>().load();
+              );
+              if (confirmed == true) {
+                await sl<TrashService>().moveAccountToTrash(account.uid);
+                await cubit.load();
+              }
             }
           },
+          itemBuilder: (BuildContext context) => <PopupMenuEntry<String>>[
+            const PopupMenuItem<String>(
+              value: 'edit',
+              child: Text(AppStrings.editAccount),
+            ),
+            PopupMenuItem<String>(
+              value: 'archive',
+              child: Text(
+                account.isArchived
+                    ? AppStrings.unarchiveAction
+                    : AppStrings.archiveAction,
+              ),
+            ),
+            const PopupMenuItem<String>(
+              value: 'delete',
+              child: Text(AppStrings.deleteLabel),
+            ),
+          ],
         ),
+        onTap: () async {
+          await Navigator.of(context).push<void>(
+            MaterialPageRoute<void>(
+              builder: (BuildContext ctx) =>
+                  BlocProvider<AccountsCubit>.value(
+                    value: context.read<AccountsCubit>(),
+                    child: AccountDetailScreen(accountUid: account.uid),
+                  ),
+            ),
+          );
+          if (context.mounted) {
+            await context.read<AccountsCubit>().load();
+          }
+        },
       ),
     );
   }
