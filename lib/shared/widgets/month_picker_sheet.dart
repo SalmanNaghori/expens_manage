@@ -1,0 +1,197 @@
+import 'package:expens_manage/core/theme/app_spacing.dart';
+import 'package:expens_manage/shared/widgets/app_bottom_sheet.dart';
+import 'package:flutter/material.dart';
+
+/// Theme-aware month selection modal sheet with year navigation and 12-month grid.
+class MonthPickerSheet extends StatefulWidget {
+  /// Creates a [MonthPickerSheet].
+  const MonthPickerSheet({
+    super.key,
+    required this.selectedDate,
+    required this.onMonthSelected,
+  });
+
+  /// Currently active selected date.
+  final DateTime selectedDate;
+
+  /// Callback when a month is chosen.
+  final ValueChanged<DateTime> onMonthSelected;
+
+  /// Displays the modal sheet.
+  static void show(
+    BuildContext context, {
+    required DateTime selectedDate,
+    required ValueChanged<DateTime> onMonthSelected,
+  }) {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      backgroundColor: Colors.transparent,
+      builder: (BuildContext sheetCtx) {
+        return MonthPickerSheet(
+          selectedDate: selectedDate,
+          onMonthSelected: onMonthSelected,
+        );
+      },
+    );
+  }
+
+  @override
+  State<MonthPickerSheet> createState() => _MonthPickerSheetState();
+}
+
+class _MonthPickerSheetState extends State<MonthPickerSheet> {
+  late int _activeYear;
+  late int _selectedMonth;
+  late final int _nowYear;
+  late final int _nowMonth;
+
+  final List<String> _months = const <String>[
+    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    final now = DateTime.now();
+    _nowYear = now.year;
+    _nowMonth = now.month;
+
+    _activeYear = widget.selectedDate.year;
+    _selectedMonth = widget.selectedDate.month;
+  }
+
+  void _previousYear() {
+    setState(() {
+      _activeYear--;
+    });
+  }
+
+  void _nextYear() {
+    setState(() {
+      _activeYear++;
+    });
+  }
+
+  void _selectMonth(int month) {
+    setState(() {
+      _selectedMonth = month;
+    });
+    widget.onMonthSelected(DateTime.utc(_activeYear, month, 15));
+    Navigator.of(context).pop();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final textTheme = theme.textTheme;
+
+    return AppBottomSheet(
+      title: 'Select Month',
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          // Year Navigation Header
+          Container(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.sm,
+              vertical: AppSpacing.xs,
+            ),
+            decoration: BoxDecoration(
+              color: scheme.surfaceContainerHigh,
+              borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: <Widget>[
+                IconButton(
+                  tooltip: 'Previous year',
+                  icon: const Icon(Icons.chevron_left_rounded),
+                  onPressed: _previousYear,
+                ),
+                Text(
+                  '$_activeYear',
+                  style: textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w800,
+                    color: scheme.onSurface,
+                  ),
+                ),
+                IconButton(
+                  tooltip: 'Next year',
+                  icon: const Icon(Icons.chevron_right_rounded),
+                  onPressed: _nextYear,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+
+          // 12-Month Grid (3 columns, 4 rows)
+          GridView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: 12,
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 3,
+              childAspectRatio: 2.2,
+              crossAxisSpacing: AppSpacing.sm,
+              mainAxisSpacing: AppSpacing.sm,
+            ),
+            itemBuilder: (BuildContext ctx, int idx) {
+              final monthNum = idx + 1;
+              final isSelected =
+                  _activeYear == widget.selectedDate.year && monthNum == _selectedMonth;
+              final isCurrentCalendarMonth =
+                  _activeYear == _nowYear && monthNum == _nowMonth;
+
+              final Color bgColor;
+              final Color textColor;
+              final Border? border;
+
+              if (isSelected) {
+                bgColor = scheme.primary;
+                textColor = scheme.onPrimary;
+                border = null;
+              } else if (isCurrentCalendarMonth) {
+                bgColor = scheme.primaryContainer.withValues(alpha: 0.35);
+                textColor = scheme.primary;
+                border = Border.all(color: scheme.primary, width: 1.5);
+              } else {
+                bgColor = scheme.surfaceContainerLow;
+                textColor = scheme.onSurface;
+                border = Border.all(color: scheme.outlineVariant);
+              }
+
+              return InkWell(
+                onTap: () => _selectMonth(monthNum),
+                borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: bgColor,
+                    borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+                    border: border,
+                  ),
+                  alignment: Alignment.center,
+                  child: Text(
+                    _months[idx],
+                    style: textTheme.titleSmall?.copyWith(
+                      color: textColor,
+                      fontWeight: isSelected || isCurrentCalendarMonth
+                          ? FontWeight.w800
+                          : FontWeight.w600,
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+          const SizedBox(height: AppSpacing.sm),
+        ],
+      ),
+    );
+  }
+}

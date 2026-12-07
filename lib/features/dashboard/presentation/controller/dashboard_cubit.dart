@@ -88,6 +88,12 @@ class DashboardCubit extends Cubit<DashboardState> {
     await load();
   }
 
+  /// Sets the selected month/year date and reloads the dashboard.
+  Future<void> setMonth(DateTime date) async {
+    _selectedMonthUtc = DateTime.utc(date.year, date.month, 15);
+    await load();
+  }
+
   /// Filters the dashboard by [accountUid] (`null` = all accounts) and reloads.
   Future<void> selectAccount(String? accountUid) async {
     _selectedAccountUid = accountUid;

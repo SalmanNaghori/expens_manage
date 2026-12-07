@@ -13,6 +13,7 @@ import 'package:expens_manage/shared/widgets/amount_text.dart';
 import 'package:expens_manage/shared/widgets/app_bottom_sheet.dart';
 import 'package:expens_manage/shared/widgets/app_card.dart';
 import 'package:expens_manage/shared/widgets/empty_state.dart';
+import 'package:expens_manage/shared/widgets/month_picker_sheet.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
@@ -389,7 +390,13 @@ class DashboardBalanceHero extends StatelessWidget {
                     InkWell(
                       onTap: () {
                         HapticFeedback.selectionClick();
-                        ReportFilterSheet.show(context);
+                        MonthPickerSheet.show(
+                          context,
+                          selectedDate: state.selectedMonthUtc ?? DateTime.now(),
+                          onMonthSelected: (DateTime date) {
+                            context.read<DashboardCubit>().setMonth(date);
+                          },
+                        );
                       },
                       borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
                       child: Container(
