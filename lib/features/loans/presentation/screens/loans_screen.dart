@@ -78,8 +78,7 @@ class LoansScreen extends StatelessWidget {
           body: SafeArea(
             top: false,
             child: LoansBody(
-              bottomPadding:
-                  MediaQuery.paddingOf(context).bottom + AppSpacing.lg,
+              bottomPadding: AppSpacing.shellBottomClearance(context),
             ),
           ),
         );

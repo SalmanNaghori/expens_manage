@@ -468,11 +468,11 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                     }
 
                     return ListView.separated(
-                      padding: const EdgeInsets.fromLTRB(
+                      padding: EdgeInsets.fromLTRB(
                         AppSpacing.md,
                         0,
                         AppSpacing.md,
-                        AppSpacing.bottomBarClearance,
+                        AppSpacing.shellBottomClearance(context),
                       ),
                       itemCount: filtered.length,
                       separatorBuilder: (BuildContext context, int index) =>

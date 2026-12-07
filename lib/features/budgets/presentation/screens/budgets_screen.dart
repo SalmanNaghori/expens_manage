@@ -88,8 +88,7 @@ class BudgetsScreen extends StatelessWidget {
           body: SafeArea(
             top: false,
             child: BudgetsBody(
-              bottomPadding:
-                  MediaQuery.paddingOf(context).bottom + AppSpacing.lg,
+              bottomPadding: AppSpacing.shellBottomClearance(context),
             ),
           ),
         );

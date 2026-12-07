@@ -71,7 +71,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
       body: BlocBuilder<SettingsCubit, SettingsState>(
         builder: (BuildContext context, SettingsState state) {
           return ListView(
-            padding: const EdgeInsets.all(AppSpacing.md),
+            padding: EdgeInsets.fromLTRB(
+              AppSpacing.md,
+              AppSpacing.md,
+              AppSpacing.md,
+              AppSpacing.shellBottomClearance(context),
+            ),
             children: <Widget>[
               Card(
                 child: Padding(

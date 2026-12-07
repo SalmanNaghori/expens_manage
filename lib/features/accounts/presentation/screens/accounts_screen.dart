@@ -23,6 +23,11 @@ class AccountsScreen extends StatelessWidget {
       appBar: AppBar(
         title: const Text(AppStrings.accountsTitle),
         actions: <Widget>[
+          IconButton(
+            tooltip: AppStrings.addAccount,
+            icon: const Icon(Icons.add_rounded),
+            onPressed: () => AccountFormSheet.show(context),
+          ),
           BlocBuilder<AccountsCubit, AccountsState>(
             builder: (BuildContext context, AccountsState state) {
               final showArchived = state is AccountsSuccess
@@ -40,11 +45,6 @@ class AccountsScreen extends StatelessWidget {
             },
           ),
         ],
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => AccountFormSheet.show(context),
-        icon: const Icon(Icons.add),
-        label: const Text(AppStrings.addAccount),
       ),
       body: BlocBuilder<AccountsCubit, AccountsState>(
         builder: (BuildContext context, AccountsState state) {
@@ -94,7 +94,12 @@ class AccountsScreen extends StatelessWidget {
               ),
             ),
             AccountsSuccess(:final accounts) => ListView.separated(
-              padding: const EdgeInsets.all(AppSpacing.md),
+              padding: EdgeInsets.fromLTRB(
+                AppSpacing.md,
+                AppSpacing.md,
+                AppSpacing.md,
+                AppSpacing.shellBottomClearance(context),
+              ),
               itemCount: accounts.length,
               separatorBuilder: (BuildContext context, int index) =>
                   const SizedBox(height: AppSpacing.sm),

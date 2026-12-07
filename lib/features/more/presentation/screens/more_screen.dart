@@ -15,7 +15,12 @@ class MoreScreen extends StatelessWidget {
     return AppScaffold(
       appBar: AppBar(title: const Text(AppStrings.tabMore)),
       body: ListView(
-        padding: const EdgeInsets.all(AppSpacing.md),
+        padding: EdgeInsets.fromLTRB(
+          AppSpacing.md,
+          AppSpacing.md,
+          AppSpacing.md,
+          AppSpacing.shellBottomClearance(context),
+        ),
         children: <Widget>[
           Card(
             child: ListTile(

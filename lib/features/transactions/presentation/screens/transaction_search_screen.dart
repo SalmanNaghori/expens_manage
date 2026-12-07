@@ -244,11 +244,11 @@ class _TransactionSearchScreenState extends State<TransactionSearchScreen> {
                                     'Tap + to add your first transaction.',
                               ))
                       : ListView.separated(
-                          padding: const EdgeInsets.fromLTRB(
+                          padding: EdgeInsets.fromLTRB(
                             AppSpacing.md,
                             AppSpacing.xs,
                             AppSpacing.md,
-                            AppSpacing.bottomBarClearance,
+                            AppSpacing.shellBottomClearance(context),
                           ),
                           itemCount: state.allTransactions.length,
                           separatorBuilder: (BuildContext context, int index) =>

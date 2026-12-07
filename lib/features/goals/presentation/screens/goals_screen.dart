@@ -98,11 +98,11 @@ class GoalsScreen extends StatelessWidget {
             GoalsSuccess(:final goals, :final accounts) => RefreshIndicator(
               onRefresh: () => context.read<GoalsCubit>().load(),
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(
+                padding: EdgeInsets.fromLTRB(
                   AppSpacing.md,
                   AppSpacing.sm,
                   AppSpacing.md,
-                  AppSpacing.lg,
+                  AppSpacing.shellBottomClearance(context),
                 ),
                 children: <Widget>[
                   StaggeredEntrance(
