@@ -13,6 +13,7 @@ import 'package:expens_manage/features/settings/presentation/controller/settings
 import 'package:expens_manage/features/settings/presentation/controller/settings_state.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_localizations/flutter_localizations.dart' hide GlobalMaterialLocalizations;
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:talker_flutter/talker_flutter.dart';
@@ -177,6 +178,16 @@ class _ExpenseManagerAppState extends State<ExpenseManagerApp>
             darkTheme: AppTheme.dark(),
             themeMode: state.themeMode,
             routerConfig: _router,
+            localizationsDelegates: <LocalizationsDelegate<dynamic>>[
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            supportedLocales: const <Locale>[
+              Locale('en', 'US'),
+              Locale('en', 'IN'),
+              Locale('en', 'GB'),
+            ],
             builder: (BuildContext context, Widget? child) {
               final isDark = Theme.of(context).brightness == Brightness.dark;
               final overlayStyle = SystemUiOverlayStyle(

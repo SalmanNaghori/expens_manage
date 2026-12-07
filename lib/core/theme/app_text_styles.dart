@@ -2,16 +2,16 @@ import 'package:expens_manage/core/theme/app_dimens.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Typography scale built on Nunito with tabular figures for monetary amounts.
+/// Global typography scale built on Manrope with tabular figures for monetary values.
 abstract final class AppTextStyles {
   static const List<FontFeature> _tabularFigures = <FontFeature>[
     FontFeature.tabularFigures(),
   ];
 
-  /// Font family name from `google_fonts` (Nunito).
+  /// Font family name from `google_fonts` (Manrope).
   static String? get fontFamily {
     try {
-      return GoogleFonts.nunito().fontFamily;
+      return GoogleFonts.manrope().fontFamily;
     } catch (_) {
       return null;
     }
@@ -46,9 +46,9 @@ abstract final class AppTextStyles {
             fontFeatures: _tabularFigures,
           ),
           headlineLarge: base.headlineLarge?.copyWith(
-            fontSize: 28,
+            fontSize: 30,
             fontWeight: FontWeight.w800,
-            letterSpacing: -0.5,
+            letterSpacing: -0.6,
           ),
           headlineMedium: base.headlineMedium?.copyWith(
             fontSize: 24,
@@ -56,14 +56,14 @@ abstract final class AppTextStyles {
             letterSpacing: -0.4,
           ),
           headlineSmall: base.headlineSmall?.copyWith(
-            fontSize: 22,
+            fontSize: 20,
             fontWeight: FontWeight.w700,
             letterSpacing: -0.3,
           ),
           titleLarge: base.titleLarge?.copyWith(
-            fontSize: 18,
+            fontSize: 20,
             fontWeight: FontWeight.w700,
-            letterSpacing: -0.2,
+            letterSpacing: -0.3,
           ),
           titleMedium: base.titleMedium?.copyWith(
             fontSize: 16,
@@ -75,11 +75,11 @@ abstract final class AppTextStyles {
             fontWeight: FontWeight.w600,
           ),
           bodyLarge: base.bodyLarge?.copyWith(
-            fontSize: 16,
+            fontSize: 15,
             fontWeight: FontWeight.w400,
           ),
           bodyMedium: base.bodyMedium?.copyWith(
-            fontSize: 14,
+            fontSize: 15,
             fontWeight: FontWeight.w400,
           ),
           bodySmall: base.bodySmall?.copyWith(
@@ -92,12 +92,12 @@ abstract final class AppTextStyles {
             fontWeight: FontWeight.w700,
           ),
           labelMedium: base.labelMedium?.copyWith(
-            fontSize: 12,
-            fontWeight: FontWeight.w600,
+            fontSize: 13,
+            fontWeight: FontWeight.w500,
           ),
           labelSmall: base.labelSmall?.copyWith(
-            fontSize: 11,
-            fontWeight: FontWeight.w500,
+            fontSize: 12,
+            fontWeight: FontWeight.w400,
             color: colorScheme.onSurfaceVariant,
           ),
         )
@@ -108,11 +108,11 @@ abstract final class AppTextStyles {
         );
   }
 
-  /// Display amount style (32 / w800 / tabular figures).
+  /// Display amount style (30 / w800 / tabular figures).
   static TextStyle displayAmount(BuildContext context, {Color? color}) {
     return TextStyle(
       fontFamily: fontFamily,
-      fontSize: AppDimens.sp32,
+      fontSize: 30,
       fontWeight: FontWeight.w800,
       letterSpacing: -0.6,
       fontFeatures: _tabularFigures,

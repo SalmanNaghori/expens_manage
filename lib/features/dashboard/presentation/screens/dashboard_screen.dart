@@ -212,40 +212,7 @@ class DashboardScreen extends StatelessWidget {
                       index: 0,
                       child: DashboardBalanceHero(state: state),
                     ),
-                    StaggeredEntrance(
-                      index: 1,
-                      child: DashboardQuickActionsRow(
-                        onAdd: () => _openQuickAdd(context, state),
-                        onTransfer: () => _openQuickAdd(
-                          context,
-                          state,
-                          initialType: TransactionType.transfer,
-                        ),
-                        onImport: () => context.push(AppRoutes.importExport),
-                        onReports: () => context.go(AppRoutes.reports),
-                      ),
-                    ),
-                    if (state.accounts.isNotEmpty) ...<Widget>[
-                      SectionHeader(
-                        title: AppStrings.accountsTitle,
-                        actionLabel: 'See all',
-                        onAction: () => context.push(AppRoutes.accounts),
-                      ),
-                      StaggeredEntrance(
-                        index: 2,
-                        child: DashboardAccountsStrip(
-                          accounts: state.accounts,
-                          selectedAccountUid: state.selectedAccountUid,
-                          hideBalances: state.hideBalances,
-                          onTapAccount: (String uid) {
-                            final next = state.selectedAccountUid == uid
-                                ? null
-                                : uid;
-                            context.read<DashboardCubit>().selectAccount(next);
-                          },
-                        ),
-                      ),
-                    ],
+                    const SizedBox(height: AppSpacing.sm),
                     SectionHeader(
                       title: 'Recent Activity',
                       actionLabel: state.recentTransactions.isNotEmpty
