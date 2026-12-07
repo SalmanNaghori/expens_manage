@@ -31,6 +31,7 @@ class TransactionOb {
     this.tagUids = const <String>[],
     this.placeUid,
     this.personUid,
+    this.isHidden = false,
   });
 
   /// Maps a domain [TransactionEntry] into a [TransactionOb].
@@ -62,6 +63,7 @@ class TransactionOb {
       transferPairUid: domain.transferPairUid,
       placeUid: domain.placeUid,
       personUid: domain.personUid,
+      isHidden: domain.isHidden,
     );
   }
 
@@ -109,6 +111,7 @@ class TransactionOb {
   List<String> tagUids;
   String? placeUid;
   String? personUid;
+  bool isHidden;
 
   /// Converts this ObjectBox record into a domain [TransactionEntry].
   TransactionEntry toDomain() {
@@ -137,6 +140,7 @@ class TransactionOb {
       transferPairUid: transferPairUid,
       placeUid: placeUid,
       personUid: personUid,
+      isHidden: isHidden,
     );
   }
 }

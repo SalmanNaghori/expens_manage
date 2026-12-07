@@ -182,7 +182,6 @@ class DashboardScreen extends StatelessWidget {
                   ),
                   children: <Widget>[
                     if (permCubit != null) const NotificationPermissionBanner(),
-                    DashboardScopeBar(state: state),
                     StaggeredEntrance(
                       index: 0,
                       child: DashboardBalanceHero(state: state),

@@ -1,17 +1,21 @@
+import 'package:expens_manage/core/di/injection.dart';
 import 'package:expens_manage/core/router/app_router.dart';
 import 'package:expens_manage/core/theme/app_dimens.dart';
 import 'package:expens_manage/core/theme/app_spacing.dart';
 import 'package:expens_manage/core/utils/date_utils.dart';
 import 'package:expens_manage/features/categories/domain/entities/category.dart';
+import 'package:expens_manage/features/dashboard/presentation/controller/dashboard_cubit.dart';
 import 'package:expens_manage/features/dashboard/presentation/controller/dashboard_state.dart';
+import 'package:expens_manage/features/transactions/domain/repositories/transaction_repository.dart';
 import 'package:expens_manage/shared/widgets/amount_text.dart';
 import 'package:expens_manage/shared/widgets/app_card.dart';
 import 'package:expens_manage/shared/widgets/category_avatar.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Grouped card displaying the most recent transactions separated by hairline
-/// dividers.
+/// Grouped card displaying recent transactions with individual hide/unhide visibility toggles.
 class DashboardRecentTransactions extends StatelessWidget {
   /// Creates a [DashboardRecentTransactions].
   const DashboardRecentTransactions({super.key, required this.state});
@@ -94,13 +98,45 @@ class DashboardRecentTransactions extends StatelessWidget {
                             ],
                           ),
                         ),
-                        const SizedBox(width: AppSpacing.sm),
+                        const SizedBox(width: AppSpacing.xs),
                         AmountText(
                           amountMinor: tx.amountMinor,
                           currencyCode: txCurrency,
                           type: tx.type,
                           showSign: true,
                           hide: state.hideBalances,
+                        ),
+                        IconButton(
+                          icon: Icon(
+                            tx.isHidden
+                                ? Icons.visibility_off_rounded
+                                : Icons.visibility_rounded,
+                            size: AppSpacing.iconSm,
+                            color: scheme.onSurfaceVariant.withValues(alpha: 0.7),
+                          ),
+                          tooltip: tx.isHidden
+                              ? 'Show transaction'
+                              : 'Hide transaction',
+                          onPressed: () async {
+                            HapticFeedback.selectionClick();
+                            final repo = sl<TransactionRepository>();
+                            await repo.save(tx.copyWith(isHidden: !tx.isHidden));
+                            if (context.mounted) {
+                              ScaffoldMessenger.of(context)
+                                ..hideCurrentSnackBar()
+                                ..showSnackBar(
+                                  SnackBar(
+                                    content: Text(
+                                      !tx.isHidden
+                                          ? 'Transaction hidden from Home'
+                                          : 'Transaction restored to Home',
+                                    ),
+                                    duration: const Duration(seconds: 2),
+                                  ),
+                                );
+                              context.read<DashboardCubit>().load();
+                            }
+                          },
                         ),
                       ],
                     ),

@@ -45,6 +45,7 @@ class TransactionEntry extends SyncEntity {
     this.transferPairUid,
     this.placeUid,
     this.personUid,
+    this.isHidden = false,
   });
 
   /// Owning `Profile.uid`.
@@ -89,6 +90,9 @@ class TransactionEntry extends SyncEntity {
   /// Optional `Person.uid`.
   final String? personUid;
 
+  /// Whether this transaction is hidden from the Home list.
+  final bool isHidden;
+
   /// Returns a copy with updated fields.
   TransactionEntry copyWith({
     String? profileUid,
@@ -105,6 +109,7 @@ class TransactionEntry extends SyncEntity {
     String? transferPairUid,
     String? placeUid,
     String? personUid,
+    bool? isHidden,
     DateTime? updatedAt,
     DateTime? deletedAt,
     bool clearDeletedAt = false,
@@ -135,6 +140,7 @@ class TransactionEntry extends SyncEntity {
       transferPairUid: transferPairUid ?? this.transferPairUid,
       placeUid: placeUid ?? this.placeUid,
       personUid: personUid ?? this.personUid,
+      isHidden: isHidden ?? this.isHidden,
     );
   }
 
@@ -164,6 +170,7 @@ class TransactionEntry extends SyncEntity {
     'transferPairUid': transferPairUid,
     'placeUid': placeUid,
     'personUid': personUid,
+    'isHidden': isHidden,
   };
 
   @override
@@ -190,5 +197,6 @@ class TransactionEntry extends SyncEntity {
     transferPairUid,
     placeUid,
     personUid,
+    isHidden,
   ];
 }
