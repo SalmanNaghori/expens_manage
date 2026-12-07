@@ -7,7 +7,8 @@ import 'package:expens_manage/features/accounts/domain/entities/account.dart';
 import 'package:expens_manage/features/accounts/domain/usecases/get_accounts_with_balances_usecase.dart';
 import 'package:flutter/material.dart';
 
-/// Premium, bank-inspired account card used in Accounts tab and Home overview.
+/// Premium, color-tinted bank & credit card component used across Home, Accounts,
+/// Account Details, and Create/Edit Account Live Preview.
 class AccountCard extends StatelessWidget {
   /// Creates an [AccountCard].
   const AccountCard({
@@ -54,10 +55,26 @@ class AccountCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final account = item.account;
     final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
     final scheme = theme.colorScheme;
     final textTheme = theme.textTheme;
 
-    final accentColor = AppColors.resolveColor(account.colorValue, fallback: scheme.primary);
+    // Account Custom Color as Single Source of Truth
+    final accentColor = AppColors.resolveColor(
+      account.colorValue,
+      fallback: scheme.primary,
+    );
+
+    // Full Card Background Color Treatment
+    final surfaceBase = isDark ? const Color(0xFF1E1A17) : const Color(0xFFFAF7F5);
+    final cardBg = Color.alphaBlend(
+      accentColor.withValues(alpha: isDark ? 0.32 : 0.22),
+      surfaceBase,
+    );
+
+    final onCardText = AppColors.onColor(cardBg);
+    final onCardMuted = onCardText.withValues(alpha: 0.78);
+
     final isCredit = account.type == AccountType.credit;
     final balance = item.balanceMinor;
 
@@ -79,17 +96,13 @@ class AccountCard extends StatelessWidget {
         ? '•••• ${account.accountNumberLast4}'
         : (isCredit ? '•••• ••••' : '');
 
-    final cardBg = isCredit
-        ? Color.alphaBlend(accentColor.withValues(alpha: 0.12), scheme.surfaceContainerLow)
-        : scheme.surfaceContainerLow;
-
     if (isCompact) {
       return Container(
         width: 220,
         decoration: BoxDecoration(
           color: cardBg,
           borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-          border: Border.all(color: scheme.outlineVariant),
+          border: Border.all(color: accentColor.withValues(alpha: 0.50), width: 1.5),
           boxShadow: const <BoxShadow>[
             BoxShadow(
               color: AppColors.cardShadow,
@@ -114,7 +127,7 @@ class AccountCard extends StatelessWidget {
                       Container(
                         padding: const EdgeInsets.all(AppSpacing.xs),
                         decoration: BoxDecoration(
-                          color: accentColor.withValues(alpha: 0.18),
+                          color: accentColor.withValues(alpha: isDark ? 0.35 : 0.25),
                           shape: BoxShape.circle,
                         ),
                         child: Icon(
@@ -133,6 +146,7 @@ class AccountCard extends StatelessWidget {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: textTheme.labelLarge?.copyWith(
+                                color: onCardText,
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
@@ -143,7 +157,7 @@ class AccountCard extends StatelessWidget {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: textTheme.bodySmall?.copyWith(
-                                color: scheme.onSurfaceVariant,
+                                color: onCardMuted,
                                 fontSize: 11,
                               ),
                             ),
@@ -159,7 +173,7 @@ class AccountCard extends StatelessWidget {
                       Text(
                         isCredit ? 'Outstanding' : 'Balance',
                         style: textTheme.labelSmall?.copyWith(
-                          color: scheme.onSurfaceVariant,
+                          color: onCardMuted,
                           fontSize: 10,
                         ),
                       ),
@@ -174,14 +188,14 @@ class AccountCard extends StatelessWidget {
                           fontWeight: FontWeight.w800,
                           color: isCredit && outstandingMinor > 0
                               ? scheme.error
-                              : scheme.onSurface,
+                              : onCardText,
                         ),
                       ),
                       if (maskedNumber.isNotEmpty)
                         Text(
                           maskedNumber,
                           style: textTheme.bodySmall?.copyWith(
-                            color: scheme.onSurfaceVariant.withValues(alpha: 0.7),
+                            color: onCardMuted,
                             fontSize: 10,
                             letterSpacing: 1,
                           ),
@@ -200,7 +214,7 @@ class AccountCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: cardBg,
         borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-        border: Border.all(color: accentColor.withValues(alpha: isCredit ? 0.35 : 0.15)),
+        border: Border.all(color: accentColor.withValues(alpha: 0.55), width: 1.5),
         boxShadow: const <BoxShadow>[
           BoxShadow(
             color: AppColors.cardShadow,
@@ -225,7 +239,7 @@ class AccountCard extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.all(AppSpacing.sm),
                       decoration: BoxDecoration(
-                        color: accentColor.withValues(alpha: 0.20),
+                        color: accentColor.withValues(alpha: isDark ? 0.35 : 0.25),
                         shape: BoxShape.circle,
                       ),
                       child: Icon(
@@ -247,6 +261,7 @@ class AccountCard extends StatelessWidget {
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: textTheme.titleMedium?.copyWith(
+                                    color: onCardText,
                                     fontWeight: FontWeight.w700,
                                   ),
                                 ),
@@ -271,7 +286,7 @@ class AccountCard extends StatelessWidget {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: textTheme.bodySmall?.copyWith(
-                              color: scheme.onSurfaceVariant,
+                              color: onCardMuted,
                             ),
                           ),
                         ],
@@ -293,7 +308,7 @@ class AccountCard extends StatelessWidget {
                         Text(
                           isCredit ? 'Outstanding Balance' : 'Current Balance',
                           style: textTheme.labelSmall?.copyWith(
-                            color: scheme.onSurfaceVariant,
+                            color: onCardMuted,
                           ),
                         ),
                         const SizedBox(height: 2),
@@ -306,7 +321,7 @@ class AccountCard extends StatelessWidget {
                             fontWeight: FontWeight.w800,
                             color: isCredit && outstandingMinor > 0
                                 ? scheme.error
-                                : scheme.onSurface,
+                                : onCardText,
                           ),
                         ),
                       ],
@@ -318,7 +333,7 @@ class AccountCard extends StatelessWidget {
                           Text(
                             'Available Credit',
                             style: textTheme.labelSmall?.copyWith(
-                              color: scheme.onSurfaceVariant,
+                              color: onCardMuted,
                             ),
                           ),
                           const SizedBox(height: 2),
@@ -365,7 +380,7 @@ class AccountCard extends StatelessWidget {
                         'Limit: ${CurrencyFormatter.format(creditLimitMinor, currencyCode: account.currency)}',
                         style: textTheme.bodySmall?.copyWith(
                           fontSize: 10,
-                          color: scheme.onSurfaceVariant,
+                          color: onCardMuted,
                         ),
                       ),
                     ],
