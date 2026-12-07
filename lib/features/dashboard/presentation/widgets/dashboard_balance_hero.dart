@@ -1,14 +1,10 @@
-import 'dart:ui';
-
-import 'package:expens_manage/core/l10n/app_strings.dart';
-import 'package:expens_manage/core/router/app_router.dart';
 import 'package:expens_manage/core/theme/app_colors.dart';
 import 'package:expens_manage/core/theme/app_dimens.dart';
 import 'package:expens_manage/core/theme/app_spacing.dart';
 import 'package:expens_manage/core/theme/app_text_styles.dart';
-import 'package:expens_manage/core/utils/currency_formatter.dart';
 import 'package:expens_manage/core/utils/date_utils.dart';
 import 'package:expens_manage/features/accounts/domain/entities/account.dart';
+import 'package:expens_manage/features/accounts/domain/usecases/get_accounts_with_balances_usecase.dart';
 import 'package:expens_manage/features/accounts/presentation/widgets/account_card.dart';
 import 'package:expens_manage/features/dashboard/presentation/controller/dashboard_cubit.dart';
 import 'package:expens_manage/features/dashboard/presentation/controller/dashboard_state.dart';
@@ -16,13 +12,13 @@ import 'package:expens_manage/features/reports/presentation/widgets/report_filte
 import 'package:expens_manage/shared/widgets/amount_text.dart';
 import 'package:expens_manage/shared/widgets/app_bottom_sheet.dart';
 import 'package:expens_manage/shared/widgets/app_card.dart';
+import 'package:expens_manage/shared/widgets/empty_state.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Modal bottom sheet displaying detailed balance breakdown by Cash and Bank accounts.
-class BalanceBreakdownSheet extends StatelessWidget {
+/// Modal bottom sheet displaying detailed balance breakdown by All, Cash, and Bank accounts.
+class BalanceBreakdownSheet extends StatefulWidget {
   /// Creates a [BalanceBreakdownSheet].
   const BalanceBreakdownSheet({super.key, required this.state});
 
@@ -41,85 +37,133 @@ class BalanceBreakdownSheet extends StatelessWidget {
   }
 
   @override
+  State<BalanceBreakdownSheet> createState() => _BalanceBreakdownSheetState();
+}
+
+class _BalanceBreakdownSheetState extends State<BalanceBreakdownSheet>
+    with SingleTickerProviderStateMixin {
+  late final TabController _tabController;
+
+  @override
+  void initState() {
+    super.initState();
+    _tabController = TabController(length: 3, vsync: this);
+  }
+
+  @override
+  void dispose() {
+    _tabController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
     final textTheme = theme.textTheme;
 
-    final cashAccounts = state.accounts.where(
-      (a) => a.account.type == AccountType.cash || a.account.type == AccountType.wallet,
-    ).toList();
+    // Exclude archived accounts
+    final activeAccounts = widget.state.accounts
+        .where((AccountWithBalance a) => !a.account.isArchived)
+        .toList();
 
-    final bankAccounts = state.accounts.where(
-      (a) => a.account.type == AccountType.savings || a.account.type == AccountType.current,
-    ).toList();
+    final cashAccounts = activeAccounts.where((AccountWithBalance a) {
+      final t = a.account.type;
+      return t == AccountType.cash || t == AccountType.wallet;
+    }).toList();
 
-    final creditAccounts = state.accounts.where(
-      (a) => a.account.type == AccountType.credit,
-    ).toList();
+    final bankAccounts = activeAccounts.where((AccountWithBalance a) {
+      final t = a.account.type;
+      return t == AccountType.savings || t == AccountType.current;
+    }).toList();
 
-    int cashTotal = 0;
-    for (final a in cashAccounts) { cashTotal += a.balanceMinor; }
-    int bankTotal = 0;
-    for (final a in bankAccounts) { bankTotal += a.balanceMinor; }
-    int creditTotal = 0;
-    for (final a in creditAccounts) { creditTotal += a.balanceMinor; }
+    int computeTotal(List<AccountWithBalance> list) {
+      var sum = 0;
+      for (final item in list) {
+        sum += item.balanceMinor;
+      }
+      return sum;
+    }
+
+    final allTotal = computeTotal(activeAccounts);
+    final cashTotal = computeTotal(cashAccounts);
+    final bankTotal = computeTotal(bankAccounts);
 
     return AppBottomSheet(
       title: 'Balance Breakdown',
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          // Bank Accounts Section
-          if (bankAccounts.isNotEmpty) ...<Widget>[
-            _BreakdownSection(
-              title: 'Bank Accounts',
-              totalMinor: bankTotal,
-              currencyCode: state.displayCurrency,
-              items: bankAccounts,
+          // TabBar Selection
+          TabBar(
+            controller: _tabController,
+            labelStyle: textTheme.titleSmall?.copyWith(
+              fontWeight: FontWeight.w700,
             ),
-            const SizedBox(height: AppSpacing.md),
-          ],
+            unselectedLabelStyle: textTheme.titleSmall,
+            tabs: const <Widget>[
+              Tab(text: 'All'),
+              Tab(text: 'Cash'),
+              Tab(text: 'Bank'),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.md),
 
-          // Cash & Wallet Accounts Section
-          if (cashAccounts.isNotEmpty) ...<Widget>[
-            _BreakdownSection(
-              title: 'Cash & Wallet',
-              totalMinor: cashTotal,
-              currencyCode: state.displayCurrency,
-              items: cashAccounts,
-            ),
-            const SizedBox(height: AppSpacing.md),
-          ],
+          // TabBarView Container
+          SizedBox(
+            height: 380,
+            child: TabBarView(
+              controller: _tabController,
+              children: <Widget>[
+                // Tab 1: All
+                _AccountCategoryTab(
+                  totalMinor: allTotal,
+                  currencyCode: widget.state.displayCurrency,
+                  items: activeAccounts,
+                  emptyText: 'No active accounts available',
+                  hideBalances: widget.state.hideBalances,
+                ),
 
-          // Credit Cards Section
-          if (creditAccounts.isNotEmpty) ...<Widget>[
-            _BreakdownSection(
-              title: 'Credit Cards',
-              totalMinor: creditTotal,
-              currencyCode: state.displayCurrency,
-              items: creditAccounts,
+                // Tab 2: Cash
+                _AccountCategoryTab(
+                  totalMinor: cashTotal,
+                  currencyCode: widget.state.displayCurrency,
+                  items: cashAccounts,
+                  emptyText: 'No cash or wallet accounts found',
+                  hideBalances: widget.state.hideBalances,
+                ),
+
+                // Tab 3: Bank
+                _AccountCategoryTab(
+                  totalMinor: bankTotal,
+                  currencyCode: widget.state.displayCurrency,
+                  items: bankAccounts,
+                  emptyText: 'No bank accounts found',
+                  hideBalances: widget.state.hideBalances,
+                ),
+              ],
             ),
-            const SizedBox(height: AppSpacing.md),
-          ],
+          ),
         ],
       ),
     );
   }
 }
 
-class _BreakdownSection extends StatelessWidget {
-  const _BreakdownSection({
-    required this.title,
+class _AccountCategoryTab extends StatelessWidget {
+  const _AccountCategoryTab({
     required this.totalMinor,
     required this.currencyCode,
     required this.items,
+    required this.emptyText,
+    required this.hideBalances,
   });
 
-  final String title;
   final int totalMinor;
   final String currencyCode;
-  final List<dynamic> items;
+  final List<AccountWithBalance> items;
+  final String emptyText;
+  final bool hideBalances;
 
   @override
   Widget build(BuildContext context) {
@@ -127,99 +171,128 @@ class _BreakdownSection extends StatelessWidget {
     final scheme = theme.colorScheme;
     final textTheme = theme.textTheme;
 
-    return Container(
-      decoration: BoxDecoration(
-        color: scheme.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-        border: Border.all(color: scheme.outlineVariant),
-      ),
-      padding: const EdgeInsets.all(AppSpacing.md),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Row(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        // Total Balance Header for this Tab
+        Container(
+          padding: const EdgeInsets.all(AppSpacing.md),
+          decoration: BoxDecoration(
+            color: scheme.surfaceContainerHigh,
+            borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+          ),
+          child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: <Widget>[
               Text(
-                title,
+                'Combined Balance',
                 style: textTheme.labelLarge?.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: scheme.onSurface,
+                  color: scheme.onSurfaceVariant,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
               AmountText(
                 amountMinor: totalMinor,
                 currencyCode: currencyCode,
-                style: textTheme.labelLarge?.copyWith(
+                hide: hideBalances,
+                style: textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.w800,
                   color: scheme.primary,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: AppSpacing.sm),
-          const Divider(height: 1),
-          const SizedBox(height: AppSpacing.sm),
-          Column(
-            children: List<Widget>.generate(items.length, (int idx) {
-              final item = items[idx];
-              final account = item.account;
-              final accentColor = AppColors.resolveColor(
-                account.accentColorValue != 0 ? account.accentColorValue : account.colorValue,
-                fallback: scheme.primary,
-              );
+        ),
+        const SizedBox(height: AppSpacing.sm),
 
-              return Padding(
-                padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-                child: Row(
-                  children: <Widget>[
-                    Container(
-                      padding: const EdgeInsets.all(6),
+        // Accounts List or Empty State
+        Expanded(
+          child: items.isEmpty
+              ? EmptyState(
+                  icon: Icons.account_balance_wallet_outlined,
+                  title: emptyText,
+                  subtitle: 'Accounts matching this category will appear here.',
+                )
+              : ListView.separated(
+                  itemCount: items.length,
+                  separatorBuilder: (BuildContext ctx, int idx) =>
+                      const SizedBox(height: AppSpacing.xs),
+                  itemBuilder: (BuildContext ctx, int idx) {
+                    final item = items[idx];
+                    final acc = item.account;
+                    final cardColor = Color(acc.colorValue);
+                    final accentColor = AppColors.resolveColor(
+                      acc.accentColorValue != 0 ? acc.accentColorValue : acc.colorValue,
+                      fallback: scheme.primary,
+                    );
+                    final textColor = AppColors.onColor(cardColor);
+
+                    return Container(
                       decoration: BoxDecoration(
-                        color: accentColor.withValues(alpha: 0.20),
-                        shape: BoxShape.circle,
+                        color: cardColor,
+                        borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+                        border: Border.all(
+                          color: accentColor.withValues(alpha: 0.5),
+                          width: 1.5,
+                        ),
                       ),
-                      child: Icon(
-                        AccountCard.accountIcon(account.type),
-                        size: AppSpacing.iconSm,
-                        color: accentColor,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.md,
+                        vertical: AppSpacing.sm,
                       ),
-                    ),
-                    const SizedBox(width: AppSpacing.sm),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                      child: Row(
                         children: <Widget>[
-                          Text(
-                            account.name,
-                            style: textTheme.titleSmall?.copyWith(
-                              fontWeight: FontWeight.w600,
+                          Container(
+                            padding: const EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              color: accentColor.withValues(alpha: 0.25),
+                              shape: BoxShape.circle,
+                            ),
+                            child: Icon(
+                              AccountCard.accountIcon(acc.type),
+                              size: AppSpacing.iconSm,
+                              color: textColor,
                             ),
                           ),
-                          if (account.bankName.isNotEmpty)
-                            Text(
-                              account.bankName,
-                              style: textTheme.bodySmall?.copyWith(
-                                color: scheme.onSurfaceVariant,
-                              ),
+                          const SizedBox(width: AppSpacing.sm),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: <Widget>[
+                                Text(
+                                  acc.name,
+                                  style: textTheme.titleSmall?.copyWith(
+                                    color: textColor,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                                Text(
+                                  acc.bankName.isNotEmpty
+                                      ? '${acc.bankName} · ${acc.type.name.toUpperCase()}'
+                                      : acc.type.name.toUpperCase(),
+                                  style: textTheme.bodySmall?.copyWith(
+                                    color: textColor.withValues(alpha: 0.8),
+                                  ),
+                                ),
+                              ],
                             ),
+                          ),
+                          AmountText(
+                            amountMinor: item.balanceMinor,
+                            currencyCode: acc.currency,
+                            hide: hideBalances,
+                            style: textTheme.titleSmall?.copyWith(
+                              color: textColor,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
                         ],
                       ),
-                    ),
-                    AmountText(
-                      amountMinor: item.balanceMinor,
-                      currencyCode: account.currency,
-                      style: textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ],
+                    );
+                  },
                 ),
-              );
-            }),
-          ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
@@ -421,8 +494,8 @@ class DashboardBalanceHero extends StatelessWidget {
                   Expanded(
                     child: _ThreeColumnMetric(
                       icon: Icons.account_balance_wallet_rounded,
-                      iconBg: appColors.transfer.withValues(alpha: 0.16),
-                      iconColor: appColors.transfer,
+                      iconBg: scheme.primaryContainer,
+                      iconColor: scheme.primary,
                       label: 'Kept',
                       amountMinor: keptMinor,
                       currencyCode: state.displayCurrency,
@@ -471,7 +544,7 @@ class _ThreeColumnMetric extends StatelessWidget {
           Row(
             children: <Widget>[
               Container(
-                padding: const EdgeInsets.all(4),
+                padding: const EdgeInsets.all(5),
                 decoration: BoxDecoration(
                   color: iconBg,
                   shape: BoxShape.circle,
@@ -569,7 +642,7 @@ class DashboardQuickActionsRow extends StatelessWidget {
             child: _QuickActionTile(
               icon: Icons.insights_rounded,
               accent: appColors.income,
-              label: AppStrings.tabReports,
+              label: 'Reports',
               onTap: onReports,
             ),
           ),
