@@ -373,7 +373,7 @@ class _AddLoanScreenState extends State<AddLoanScreen> {
               ),
             ),
             Step(
-              title: const Text('Payment'),
+              title: const Text('Payment & Historical Summary'),
               isActive: _step >= 2,
               content: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -410,7 +410,7 @@ class _AddLoanScreenState extends State<AddLoanScreen> {
                               ),
                             ),
                             Text(
-                              'Payable: ${CurrencyFormatter.formatCompact(totalPayable, currencyCode: currency)}',
+                              'Total Payable: ${CurrencyFormatter.formatCompact(totalPayable, currencyCode: currency)}',
                               style: textTheme.bodySmall?.copyWith(
                                 color: AppColors.onHero,
                                 fontWeight: FontWeight.w600,
@@ -422,7 +422,62 @@ class _AddLoanScreenState extends State<AddLoanScreen> {
                     ),
                   ),
                   const SizedBox(height: AppSpacing.md),
-                  Text('Linked Account', style: textTheme.labelLarge),
+                  // Historical Summary Breakdown
+                  Builder(
+                    builder: (BuildContext ctx) {
+                      final now = AppDateUtils.startOfDayUtc(AppDateUtils.nowUtc());
+                      final start = AppDateUtils.startOfDayUtc(_startDateUtc);
+                      var elapsedDueMonths = 0;
+                      if (!now.isBefore(start)) {
+                        elapsedDueMonths =
+                            (now.year - start.year) * 12 + (now.month - start.month);
+                        if (now.day >= start.day) {
+                          elapsedDueMonths++;
+                        }
+                      }
+                      elapsedDueMonths =
+                          elapsedDueMonths.clamp(0, tenure > 0 ? tenure : 999);
+                      final remainingMonths =
+                          (tenure - elapsedDueMonths).clamp(0, tenure);
+
+                      return AppCard(
+                        padding: const EdgeInsets.all(AppSpacing.md),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Text(
+                              'Loan Repayment Summary',
+                              style: textTheme.titleSmall?.copyWith(
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            const SizedBox(height: AppSpacing.xs),
+                            _SummaryRow(
+                              label: 'Start Date',
+                              value: AppDateUtils.formatShortDate(_startDateUtc),
+                            ),
+                            _SummaryRow(
+                              label: 'Tenure',
+                              value: '$tenure months',
+                            ),
+                            if (elapsedDueMonths > 0) ...<Widget>[
+                              _SummaryRow(
+                                label: 'Installments Due to Date',
+                                value: '$elapsedDueMonths EMIs',
+                                highlight: true,
+                              ),
+                              _SummaryRow(
+                                label: 'Estimated Remaining EMIs',
+                                value: '$remainingMonths EMIs',
+                              ),
+                            ],
+                          ],
+                        ),
+                      );
+                    },
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  Text('Linked Payment Account', style: textTheme.labelLarge),
                   const SizedBox(height: AppSpacing.xs),
                   Wrap(
                     spacing: AppSpacing.sm,
@@ -457,6 +512,46 @@ class _AddLoanScreenState extends State<AddLoanScreen> {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _SummaryRow extends StatelessWidget {
+  const _SummaryRow({
+    required this.label,
+    required this.value,
+    this.highlight = false,
+  });
+
+  final String label;
+  final String value;
+  final bool highlight;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 2),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: <Widget>[
+          Text(
+            label,
+            style: textTheme.bodySmall?.copyWith(
+              color: scheme.onSurfaceVariant,
+            ),
+          ),
+          Text(
+            value,
+            style: textTheme.bodySmall?.copyWith(
+              fontWeight: highlight ? FontWeight.w700 : FontWeight.w600,
+              color: highlight ? scheme.primary : scheme.onSurface,
+            ),
+          ),
+        ],
       ),
     );
   }

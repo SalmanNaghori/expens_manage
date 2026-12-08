@@ -22,9 +22,13 @@ class LoanWithSummary extends Equatable {
     required this.payments,
     required this.outstandingPrincipalMinor,
     required this.totalInterestPaidMinor,
+    this.totalAmountRepaidMinor = 0,
     required this.paidInstallments,
     required this.totalInstallments,
     this.nextDueDateUtc,
+    this.nextDueAmountMinor = 0,
+    this.overdueCount = 0,
+    this.overdueAmountMinor = 0,
   });
 
   /// Underlying loan.
@@ -39,6 +43,9 @@ class LoanWithSummary extends Equatable {
   /// Total interest paid so far in minor units.
   final int totalInterestPaidMinor;
 
+  /// Total amount (principal + interest) paid so far in minor units.
+  final int totalAmountRepaidMinor;
+
   /// Count of paid installments.
   final int paidInstallments;
 
@@ -47,6 +54,15 @@ class LoanWithSummary extends Equatable {
 
   /// Next unpaid due date, or `null` when fully paid.
   final DateTime? nextDueDateUtc;
+
+  /// Next unpaid installment amount in minor units.
+  final int nextDueAmountMinor;
+
+  /// Number of overdue installments (due in the past, but not paid).
+  final int overdueCount;
+
+  /// Total overdue amount in minor units.
+  final int overdueAmountMinor;
 
   /// Completion progress in `0.0..1.0`.
   double get progress =>
@@ -58,9 +74,13 @@ class LoanWithSummary extends Equatable {
     payments,
     outstandingPrincipalMinor,
     totalInterestPaidMinor,
+    totalAmountRepaidMinor,
     paidInstallments,
     totalInstallments,
     nextDueDateUtc,
+    nextDueAmountMinor,
+    overdueCount,
+    overdueAmountMinor,
   ];
 }
 
@@ -93,19 +113,31 @@ class GetLoansWithSummaryUseCase {
     required Loan loan,
     required List<LoanPayment> payments,
   }) {
+    final now = AppDateUtils.startOfDayUtc(AppDateUtils.nowUtc());
     var outstanding = 0;
     var interestPaid = 0;
+    var amountRepaid = 0;
     var paidCount = 0;
+    var overdueCount = 0;
+    var overdueAmount = 0;
     DateTime? nextDue;
+    var nextDueAmount = 0;
 
     for (final p in payments) {
       if (p.isPaid) {
         paidCount++;
         interestPaid += p.interestMinor;
+        amountRepaid += p.totalMinor;
       } else {
         outstanding += p.principalMinor;
+        final pDueDay = AppDateUtils.startOfDayUtc(p.dueDateUtc);
+        if (pDueDay.isBefore(now)) {
+          overdueCount++;
+          overdueAmount += p.totalMinor;
+        }
         if (nextDue == null || p.dueDateUtc.isBefore(nextDue)) {
           nextDue = p.dueDateUtc;
+          nextDueAmount = p.totalMinor;
         }
       }
     }
@@ -115,9 +147,13 @@ class GetLoansWithSummaryUseCase {
       payments: payments,
       outstandingPrincipalMinor: outstanding,
       totalInterestPaidMinor: interestPaid,
+      totalAmountRepaidMinor: amountRepaid,
       paidInstallments: paidCount,
       totalInstallments: payments.length,
       nextDueDateUtc: nextDue,
+      nextDueAmountMinor: nextDueAmount,
+      overdueCount: overdueCount,
+      overdueAmountMinor: overdueAmount,
     );
   }
 }

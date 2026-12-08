@@ -212,9 +212,18 @@ class _LoansSummaryHero extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final currency = context.watch<CurrencyCubit>().state.defaultCurrency;
+    final appColors = context.appColors;
     final textTheme = Theme.of(context).textTheme;
     final disableAnimations = MediaQuery.disableAnimationsOf(context);
 
+    final totalBorrowed = loans.fold<int>(
+      0,
+      (int sum, LoanWithSummary l) => sum + l.loan.principalMinor,
+    );
+    final totalRepaid = loans.fold<int>(
+      0,
+      (int sum, LoanWithSummary l) => sum + l.totalAmountRepaidMinor,
+    );
     final totalOutstanding = loans.fold<int>(
       0,
       (int sum, LoanWithSummary l) => sum + l.outstandingPrincipalMinor,
@@ -222,22 +231,37 @@ class _LoansSummaryHero extends StatelessWidget {
     final activeLoans = loans.where(
       (LoanWithSummary l) => l.loan.status == LoanStatus.active,
     );
+    final activeCount = activeLoans.length;
+    final closedCount = loans.where(
+      (LoanWithSummary l) => l.loan.status == LoanStatus.closed,
+    ).length;
+
     final monthlyEmiTotal = activeLoans.fold<int>(
       0,
       (int sum, LoanWithSummary l) => sum + l.loan.emiMinor,
     );
+    final totalOverdueCount = loans.fold<int>(
+      0,
+      (int sum, LoanWithSummary l) => sum + l.overdueCount,
+    );
+    final totalOverdueAmount = loans.fold<int>(
+      0,
+      (int sum, LoanWithSummary l) => sum + l.overdueAmountMinor,
+    );
 
     DateTime? earliestDue;
+    int nextDueAmount = 0;
     for (final item in activeLoans) {
       final due = item.nextDueDateUtc;
       if (due != null && (earliestDue == null || due.isBefore(earliestDue))) {
         earliestDue = due;
+        nextDueAmount = item.nextDueAmountMinor;
       }
     }
 
     final nextDueLabel = earliestDue == null
         ? 'All settled'
-        : '${AppDateUtils.formatShortDate(earliestDue)} (${_daysUntilLabel(earliestDue)})';
+        : '${AppDateUtils.formatShortDate(earliestDue)} · ${CurrencyFormatter.formatCompact(nextDueAmount, currencyCode: currency)}';
 
     return GradientHeroCard(
       child: Column(
@@ -246,11 +270,23 @@ class _LoansSummaryHero extends StatelessWidget {
           Row(
             children: <Widget>[
               Expanded(
-                child: Text(
-                  'Total Outstanding',
-                  style: textTheme.labelMedium?.copyWith(
-                    color: AppColors.onHeroMuted,
-                  ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      'Remaining Principal',
+                      style: textTheme.labelMedium?.copyWith(
+                        color: AppColors.onHeroMuted,
+                      ),
+                    ),
+                    Text(
+                      '$activeCount active · $closedCount settled',
+                      style: textTheme.bodySmall?.copyWith(
+                        color: AppColors.onHeroMuted,
+                        fontSize: 11,
+                      ),
+                    ),
+                  ],
                 ),
               ),
               Container(
@@ -317,14 +353,14 @@ class _LoansSummaryHero extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     Text(
-                      'Monthly EMI',
+                      'Original Principal',
                       style: textTheme.labelSmall?.copyWith(
                         color: AppColors.onHeroMuted,
                       ),
                     ),
                     Text(
-                      CurrencyFormatter.format(
-                        monthlyEmiTotal,
+                      CurrencyFormatter.formatCompact(
+                        totalBorrowed,
                         currencyCode: currency,
                       ),
                       style: textTheme.titleSmall?.copyWith(
@@ -337,17 +373,42 @@ class _LoansSummaryHero extends StatelessWidget {
               ),
               Expanded(
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
+                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: <Widget>[
                     Text(
-                      'Next Due',
+                      'Total Repaid',
                       style: textTheme.labelSmall?.copyWith(
                         color: AppColors.onHeroMuted,
                       ),
                     ),
                     Text(
-                      nextDueLabel,
-                      textAlign: TextAlign.end,
+                      CurrencyFormatter.formatCompact(
+                        totalRepaid,
+                        currencyCode: currency,
+                      ),
+                      style: textTheme.titleSmall?.copyWith(
+                        color: appColors.income,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: <Widget>[
+                    Text(
+                      'Monthly EMI',
+                      style: textTheme.labelSmall?.copyWith(
+                        color: AppColors.onHeroMuted,
+                      ),
+                    ),
+                    Text(
+                      CurrencyFormatter.formatCompact(
+                        monthlyEmiTotal,
+                        currencyCode: currency,
+                      ),
                       style: textTheme.titleSmall?.copyWith(
                         color: AppColors.onHero,
                         fontWeight: FontWeight.w700,
@@ -356,6 +417,54 @@ class _LoansSummaryHero extends StatelessWidget {
                   ],
                 ),
               ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          const Divider(color: AppColors.heroOverlay, height: 1),
+          const SizedBox(height: AppSpacing.xs),
+          Row(
+            children: <Widget>[
+              Expanded(
+                child: Row(
+                  children: <Widget>[
+                    const Icon(
+                      Icons.event_outlined,
+                      size: AppDimens.iconSm,
+                      color: AppColors.onHeroMuted,
+                    ),
+                    const SizedBox(width: AppSpacing.xs),
+                    Expanded(
+                      child: Text(
+                        'Next: $nextDueLabel',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: textTheme.bodySmall?.copyWith(
+                          color: AppColors.onHero,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (totalOverdueCount > 0)
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.sm,
+                    vertical: 2,
+                  ),
+                  decoration: BoxDecoration(
+                    color: appColors.expense,
+                    borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
+                  ),
+                  child: Text(
+                    '$totalOverdueCount Overdue (${CurrencyFormatter.formatCompact(totalOverdueAmount, currencyCode: currency)})',
+                    style: textTheme.labelSmall?.copyWith(
+                      color: AppColors.onHero,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
             ],
           ),
         ],
@@ -391,10 +500,7 @@ class _LoanSummaryCard extends StatelessWidget {
     }
 
     final percent = (summary.progress * 100).round();
-    final (String dueLabel, Color dueColor) = _dueBadge(
-      context,
-      summary.nextDueDateUtc,
-    );
+    final (String dueLabel, Color dueColor) = _dueBadge(context);
 
     final principalRepaid =
         (loan.principalMinor - summary.outstandingPrincipalMinor).clamp(
@@ -458,10 +564,12 @@ class _LoanSummaryCard extends StatelessWidget {
                             loan.name,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: textTheme.titleMedium,
+                            style: textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                           Text(
-                            accountLabel,
+                            'Started ${AppDateUtils.formatShortDate(loan.startDateUtc)} · $accountLabel',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: textTheme.bodySmall?.copyWith(
@@ -480,7 +588,9 @@ class _LoanSummaryCard extends StatelessWidget {
                               AmountText(
                                 amountMinor: loan.emiMinor,
                                 currencyCode: currency,
-                                style: textTheme.labelMedium,
+                                style: textTheme.labelMedium?.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                ),
                               ),
                               Text(
                                 ' · ${summary.paidInstallments}/${summary.totalInstallments} paid',
@@ -525,15 +635,18 @@ class _LoanSummaryCard extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: <Widget>[
                     Text(
-                      'Principal repaid: ${CurrencyFormatter.formatCompact(principalRepaid, currencyCode: currency)}',
+                      'Original: ${CurrencyFormatter.formatCompact(loan.principalMinor, currencyCode: currency)}',
                       style: textTheme.labelSmall?.copyWith(
                         color: scheme.onSurfaceVariant,
                       ),
                     ),
                     Text(
-                      'Interest: ${CurrencyFormatter.formatCompact(interestPaid, currencyCode: currency)}',
+                      'Remaining: ${CurrencyFormatter.formatCompact(summary.outstandingPrincipalMinor, currencyCode: currency)}',
                       style: textTheme.labelSmall?.copyWith(
-                        color: scheme.onSurfaceVariant,
+                        color: summary.outstandingPrincipalMinor > 0
+                            ? scheme.onSurface
+                            : appColors.income,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                   ],
@@ -546,12 +659,16 @@ class _LoanSummaryCard extends StatelessWidget {
     );
   }
 
-  (String, Color) _dueBadge(BuildContext context, DateTime? dueUtc) {
+  (String, Color) _dueBadge(BuildContext context) {
     final appColors = context.appColors;
-    if (dueUtc == null) {
-      return ('Closed', appColors.income);
+    if (summary.loan.status == LoanStatus.closed || summary.nextDueDateUtc == null) {
+      return ('Settled', appColors.income);
+    }
+    if (summary.overdueCount > 0) {
+      return ('${summary.overdueCount} Overdue', appColors.expense);
     }
     final now = AppDateUtils.startOfDayUtc(AppDateUtils.nowUtc());
+    final dueUtc = summary.nextDueDateUtc!;
     final dueDay = AppDateUtils.startOfDayUtc(dueUtc);
     final diff = dueDay.difference(now).inDays;
     if (diff < 0) {
@@ -565,16 +682,3 @@ class _LoanSummaryCard extends StatelessWidget {
 }
 
 int mathMaxInt(int a, int b) => a > b ? a : b;
-
-String _daysUntilLabel(DateTime dueUtc) {
-  final now = AppDateUtils.startOfDayUtc(AppDateUtils.nowUtc());
-  final dueDay = AppDateUtils.startOfDayUtc(dueUtc);
-  final diff = dueDay.difference(now).inDays;
-  if (diff < 0) {
-    return '${diff.abs()}d overdue';
-  }
-  if (diff == 0) {
-    return 'today';
-  }
-  return 'in ${diff}d';
-}

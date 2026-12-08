@@ -497,6 +497,7 @@ class _ScheduleTab extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final appColors = context.appColors;
     final textTheme = Theme.of(context).textTheme;
+    final now = AppDateUtils.startOfDayUtc(AppDateUtils.nowUtc());
 
     var runningBalance = summary.loan.principalMinor;
 
@@ -512,23 +513,43 @@ class _ScheduleTab extends StatelessWidget {
           summary.loan.principalMinor,
         );
         final isNext = p.uid == nextInstallmentUid;
+        final pDueDay = AppDateUtils.startOfDayUtc(p.dueDateUtc);
+        final isOverdue = !p.isPaid && pDueDay.isBefore(now);
         final muted = p.isPaid;
 
         return AppCard(
-          borderColor: isNext ? scheme.primary : null,
-          color: isNext
-              ? scheme.primaryContainer.withValues(alpha: 0.25)
-              : null,
+          borderColor: isOverdue
+              ? appColors.expense
+              : (isNext ? scheme.primary : null),
+          color: isOverdue
+              ? appColors.expense.withValues(alpha: 0.08)
+              : (isNext
+                    ? scheme.primaryContainer.withValues(alpha: 0.25)
+                    : null),
           padding: const EdgeInsets.symmetric(
             horizontal: AppSpacing.md,
             vertical: AppSpacing.ms,
           ),
+          onTap: p.isPaid
+              ? null
+              : () async {
+                  final cubit = context.read<LoansCubit>();
+                  final ok = await cubit.markEmiPaid(
+                    loan: summary.loan,
+                    payment: p,
+                  );
+                  if (ok) {
+                    await HapticFeedback.lightImpact();
+                  }
+                },
           child: Row(
             children: <Widget>[
               CircleAvatar(
                 radius: AppDimens.r16,
                 backgroundColor: p.isPaid
                     ? appColors.income.withValues(alpha: 0.16)
+                    : isOverdue
+                    ? appColors.expense.withValues(alpha: 0.16)
                     : isNext
                     ? scheme.primaryContainer
                     : scheme.surfaceContainerHighest,
@@ -541,9 +562,11 @@ class _ScheduleTab extends StatelessWidget {
                     : Text(
                         '${p.installmentNumber}',
                         style: textTheme.labelMedium?.copyWith(
-                          color: isNext
-                              ? scheme.onPrimaryContainer
-                              : scheme.onSurfaceVariant,
+                          color: isOverdue
+                              ? appColors.expense
+                              : (isNext
+                                    ? scheme.onPrimaryContainer
+                                    : scheme.onSurfaceVariant),
                           fontWeight: FontWeight.w700,
                         ),
                       ),
@@ -557,14 +580,16 @@ class _ScheduleTab extends StatelessWidget {
                       AppDateUtils.formatShortDate(p.dueDateUtc),
                       style: textTheme.titleSmall?.copyWith(
                         color: muted ? scheme.onSurfaceVariant : null,
+                        fontWeight: isOverdue ? FontWeight.w700 : null,
                       ),
                     ),
                     Text(
-                      'P ${CurrencyFormatter.formatCompact(p.principalMinor, currencyCode: currency)} · '
-                      'I ${CurrencyFormatter.formatCompact(p.interestMinor, currencyCode: currency)} · '
-                      'Bal ${CurrencyFormatter.formatCompact(runningBalance, currencyCode: currency)}',
+                      'Principal: ${CurrencyFormatter.formatCompact(p.principalMinor, currencyCode: currency)} · '
+                      'Interest: ${CurrencyFormatter.formatCompact(p.interestMinor, currencyCode: currency)} · '
+                      'Bal: ${CurrencyFormatter.formatCompact(runningBalance, currencyCode: currency)}',
                       style: textTheme.bodySmall?.copyWith(
                         color: scheme.onSurfaceVariant,
+                        fontSize: 11,
                       ),
                     ),
                   ],
@@ -578,7 +603,11 @@ class _ScheduleTab extends StatelessWidget {
                     currencyCode: currency,
                     color: muted ? scheme.onSurfaceVariant : null,
                   ),
-                  if (isNext)
+                  if (p.isPaid)
+                    StatusChip(label: 'Paid', color: appColors.income)
+                  else if (isOverdue)
+                    StatusChip(label: 'Overdue', color: appColors.expense)
+                  else if (isNext)
                     StatusChip(label: 'Next due', color: scheme.primary),
                 ],
               ),
@@ -619,6 +648,10 @@ class _PaymentsTab extends StatelessWidget {
       itemBuilder: (BuildContext ctx, int idx) {
         final p = paid[idx];
         return AppCard(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.md,
+            vertical: AppSpacing.ms,
+          ),
           child: Row(
             children: <Widget>[
               Icon(Icons.check_circle_rounded, color: appColors.income),
@@ -629,14 +662,21 @@ class _PaymentsTab extends StatelessWidget {
                   children: <Widget>[
                     Text(
                       'EMI #${p.installmentNumber}',
-                      style: textTheme.titleSmall,
+                      style: textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                     Text(
-                      p.paidDateUtc != null
-                          ? 'Paid ${AppDateUtils.formatShortDate(p.paidDateUtc!)}'
-                          : 'Paid',
+                      'Due ${AppDateUtils.formatShortDate(p.dueDateUtc)}${p.paidDateUtc != null ? " · Paid ${AppDateUtils.formatShortDate(p.paidDateUtc!)}" : ""}',
                       style: textTheme.bodySmall?.copyWith(
                         color: scheme.onSurfaceVariant,
+                      ),
+                    ),
+                    Text(
+                      'Principal: ${CurrencyFormatter.formatCompact(p.principalMinor, currencyCode: currency)} · Interest: ${CurrencyFormatter.formatCompact(p.interestMinor, currencyCode: currency)}',
+                      style: textTheme.bodySmall?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                        fontSize: 11,
                       ),
                     ),
                   ],
