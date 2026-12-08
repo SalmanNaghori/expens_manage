@@ -96,6 +96,29 @@ class _DashboardFeatureGridState extends State<DashboardFeatureGrid> {
 
     final visibleItems = _expanded ? items : items.take(4).toList();
 
+    final rows = <Widget>[];
+    for (var i = 0; i < visibleItems.length; i += 2) {
+      final item1 = visibleItems[i];
+      final item2 = (i + 1 < visibleItems.length) ? visibleItems[i + 1] : null;
+
+      rows.add(
+        Row(
+          children: <Widget>[
+            Expanded(child: _FeatureGridTile(data: item1)),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(
+              child: item2 != null
+                  ? _FeatureGridTile(data: item2)
+                  : const SizedBox.shrink(),
+            ),
+          ],
+        ),
+      );
+      if (i + 2 < visibleItems.length) {
+        rows.add(const SizedBox(height: AppSpacing.sm));
+      }
+    }
+
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.md,
@@ -135,19 +158,8 @@ class _DashboardFeatureGridState extends State<DashboardFeatureGrid> {
           AnimatedSize(
             duration: AppDurations.normal,
             curve: AppCurves.emphasized,
-            child: GridView.builder(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              itemCount: visibleItems.length,
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
-                mainAxisSpacing: AppSpacing.sm,
-                crossAxisSpacing: AppSpacing.sm,
-                childAspectRatio: 2.35,
-              ),
-              itemBuilder: (BuildContext context, int index) {
-                return _FeatureGridTile(data: visibleItems[index]);
-              },
+            child: Column(
+              children: rows,
             ),
           ),
         ],

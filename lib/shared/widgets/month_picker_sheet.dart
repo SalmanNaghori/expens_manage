@@ -131,66 +131,79 @@ class _MonthPickerSheetState extends State<MonthPickerSheet> {
           const SizedBox(height: AppSpacing.md),
 
           // 12-Month Grid (3 columns, 4 rows)
-          GridView.builder(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            itemCount: 12,
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 3,
-              childAspectRatio: 2.2,
-              crossAxisSpacing: AppSpacing.sm,
-              mainAxisSpacing: AppSpacing.sm,
-            ),
-            itemBuilder: (BuildContext ctx, int idx) {
-              final monthNum = idx + 1;
-              final isSelected =
-                  _activeYear == widget.selectedDate.year && monthNum == _selectedMonth;
-              final isCurrentCalendarMonth =
-                  _activeYear == _nowYear && monthNum == _nowMonth;
-
-              final Color bgColor;
-              final Color textColor;
-              final Border? border;
-
-              if (isSelected) {
-                bgColor = scheme.primary;
-                textColor = scheme.onPrimary;
-                border = null;
-              } else if (isCurrentCalendarMonth) {
-                bgColor = scheme.primaryContainer.withValues(alpha: 0.35);
-                textColor = scheme.primary;
-                border = Border.all(color: scheme.primary, width: 1.5);
-              } else {
-                bgColor = scheme.surfaceContainerLow;
-                textColor = scheme.onSurface;
-                border = Border.all(color: scheme.outlineVariant);
-              }
-
-              return InkWell(
-                onTap: () => _selectMonth(monthNum),
-                borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: bgColor,
-                    borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-                    border: border,
-                  ),
-                  alignment: Alignment.center,
-                  child: Text(
-                    _months[idx],
-                    style: textTheme.titleSmall?.copyWith(
-                      color: textColor,
-                      fontWeight: isSelected || isCurrentCalendarMonth
-                          ? FontWeight.w800
-                          : FontWeight.w600,
-                    ),
-                  ),
+          Column(
+            children: List<Widget>.generate(4, (int rowIdx) {
+              final startIdx = rowIdx * 3;
+              return Padding(
+                padding: EdgeInsets.only(bottom: rowIdx < 3 ? AppSpacing.sm : 0),
+                child: Row(
+                  children: <Widget>[
+                    Expanded(child: _buildMonthTile(context, startIdx, scheme, textTheme)),
+                    const SizedBox(width: AppSpacing.sm),
+                    Expanded(child: _buildMonthTile(context, startIdx + 1, scheme, textTheme)),
+                    const SizedBox(width: AppSpacing.sm),
+                    Expanded(child: _buildMonthTile(context, startIdx + 2, scheme, textTheme)),
+                  ],
                 ),
               );
-            },
+            }),
           ),
           const SizedBox(height: AppSpacing.sm),
         ],
+      ),
+    );
+  }
+
+  Widget _buildMonthTile(
+    BuildContext context,
+    int idx,
+    ColorScheme scheme,
+    TextTheme textTheme,
+  ) {
+    final monthNum = idx + 1;
+    final isSelected =
+        _activeYear == widget.selectedDate.year && monthNum == _selectedMonth;
+    final isCurrentCalendarMonth =
+        _activeYear == _nowYear && monthNum == _nowMonth;
+
+    final Color bgColor;
+    final Color textColor;
+    final Border? border;
+
+    if (isSelected) {
+      bgColor = scheme.primary;
+      textColor = scheme.onPrimary;
+      border = null;
+    } else if (isCurrentCalendarMonth) {
+      bgColor = scheme.primaryContainer.withValues(alpha: 0.35);
+      textColor = scheme.primary;
+      border = Border.all(color: scheme.primary, width: 1.5);
+    } else {
+      bgColor = scheme.surfaceContainerLow;
+      textColor = scheme.onSurface;
+      border = Border.all(color: scheme.outlineVariant);
+    }
+
+    return InkWell(
+      onTap: () => _selectMonth(monthNum),
+      borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+      child: Container(
+        height: 44,
+        decoration: BoxDecoration(
+          color: bgColor,
+          borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+          border: border,
+        ),
+        alignment: Alignment.center,
+        child: Text(
+          _months[idx],
+          style: textTheme.titleSmall?.copyWith(
+            color: textColor,
+            fontWeight: isSelected || isCurrentCalendarMonth
+                ? FontWeight.w800
+                : FontWeight.w600,
+          ),
+        ),
       ),
     );
   }
