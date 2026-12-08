@@ -212,6 +212,10 @@ class DashboardScreen extends StatelessWidget {
                       index: 0,
                       child: DashboardBalanceHero(state: state),
                     ),
+                    StaggeredEntrance(
+                      index: 1,
+                      child: DashboardFeatureGrid(state: state),
+                    ),
                     const SizedBox(height: AppSpacing.sm),
                     SectionHeader(
                       title: 'Recent Activity',
