@@ -49,7 +49,7 @@ class _AccountFormScreenState extends State<AccountFormScreen> {
   void initState() {
     super.initState();
     final existing = widget.existing;
-    final palette = AppChartPalette.light;
+    const palette = AppChartPalette.light;
 
     _currency = existing?.currency ?? 'INR';
     final digits = CurrencyFormatter.decimalDigitsFor(_currency);

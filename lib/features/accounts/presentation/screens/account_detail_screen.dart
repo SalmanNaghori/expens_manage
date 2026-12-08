@@ -1,18 +1,16 @@
 import 'package:expens_manage/core/di/injection.dart';
 import 'package:expens_manage/core/l10n/app_strings.dart';
+import 'package:expens_manage/core/router/app_router.dart';
 import 'package:expens_manage/core/theme/app_colors.dart';
 import 'package:expens_manage/core/theme/app_dimens.dart';
 import 'package:expens_manage/core/theme/app_spacing.dart';
 import 'package:expens_manage/core/theme/app_text_styles.dart';
-import 'package:expens_manage/core/utils/currency_formatter.dart';
 import 'package:expens_manage/core/utils/date_utils.dart';
-import 'package:expens_manage/core/router/app_router.dart';
 import 'package:expens_manage/features/accounts/domain/entities/account.dart';
 import 'package:expens_manage/features/accounts/domain/repositories/account_repository.dart';
 import 'package:expens_manage/features/accounts/domain/usecases/get_accounts_with_balances_usecase.dart';
 import 'package:expens_manage/features/accounts/presentation/controller/accounts_cubit.dart';
 import 'package:expens_manage/features/accounts/presentation/widgets/account_card.dart';
-import 'package:go_router/go_router.dart';
 import 'package:expens_manage/features/categories/domain/entities/category.dart';
 import 'package:expens_manage/features/categories/domain/repositories/category_repository.dart';
 import 'package:expens_manage/features/transactions/domain/entities/transaction_entry.dart';
@@ -24,8 +22,8 @@ import 'package:expens_manage/shared/widgets/app_card.dart';
 import 'package:expens_manage/shared/widgets/app_scaffold.dart';
 import 'package:expens_manage/shared/widgets/category_avatar.dart';
 import 'package:expens_manage/shared/widgets/empty_state.dart';
-import 'package:expens_manage/shared/widgets/gradient_hero_card.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Screen displaying account details, total income, total expenses, and
@@ -205,10 +203,11 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
 
     if (confirmed == true && mounted) {
       await sl<TrashService>().moveAccountToTrash(_account!.uid);
-      if (mounted) {
-        await context.read<AccountsCubit>().load();
-        Navigator.of(context).pop();
-      }
+      if (!mounted) return;
+      final cubit = context.read<AccountsCubit>();
+      final nav = Navigator.of(context);
+      await cubit.load();
+      nav.pop();
     }
   }
 
@@ -237,7 +236,6 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
     }
 
     final acc = _account!;
-    final color = Color(acc.colorValue);
 
     return AppScaffold(
       appBar: AppBar(

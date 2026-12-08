@@ -5,7 +5,7 @@ import 'package:expens_manage/core/theme/app_spacing.dart';
 import 'package:expens_manage/core/utils/currency_formatter.dart';
 import 'package:expens_manage/features/accounts/domain/entities/account.dart';
 import 'package:expens_manage/features/accounts/domain/usecases/get_accounts_with_balances_usecase.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Premium, dual-color-tinted bank & credit card component used across Home, Accounts,
 /// Account Details, and Create/Edit Account Live Preview.
@@ -296,7 +296,7 @@ class AccountCard extends StatelessWidget {
                         ],
                       ),
                     ),
-                    if (trailing != null) trailing!,
+                    ?trailing,
                   ],
                 ),
                 const SizedBox(height: AppSpacing.md),

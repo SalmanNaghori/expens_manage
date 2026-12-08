@@ -178,9 +178,10 @@ class _ExpenseManagerAppState extends State<ExpenseManagerApp>
             darkTheme: AppTheme.dark(),
             themeMode: state.themeMode,
             routerConfig: _router,
-            localizationsDelegates: <LocalizationsDelegate<dynamic>>[
+            localizationsDelegates: const <LocalizationsDelegate<dynamic>>[
               GlobalMaterialLocalizations.delegate,
               GlobalWidgetsLocalizations.delegate,
+              // ignore: deprecated_member_use
               GlobalCupertinoLocalizations.delegate,
             ],
             supportedLocales: const <Locale>[

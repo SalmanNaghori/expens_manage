@@ -15,7 +15,6 @@ import 'package:expens_manage/features/goals/presentation/controller/goals_state
 import 'package:expens_manage/features/settings/presentation/controller/currency_cubit.dart';
 import 'package:expens_manage/shared/widgets/amount_text.dart';
 import 'package:expens_manage/shared/widgets/app_card.dart';
-import 'package:expens_manage/shared/widgets/category_avatar.dart';
 import 'package:expens_manage/shared/widgets/empty_state.dart';
 import 'package:expens_manage/shared/widgets/gradient_hero_card.dart';
 import 'package:expens_manage/shared/widgets/shimmer_loader.dart';

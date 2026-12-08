@@ -16,7 +16,6 @@ import 'package:expens_manage/features/loans/presentation/screens/add_loan_scree
 import 'package:expens_manage/features/loans/presentation/screens/loan_detail_screen.dart';
 import 'package:expens_manage/features/settings/presentation/controller/currency_cubit.dart';
 import 'package:expens_manage/shared/widgets/amount_text.dart';
-import 'package:expens_manage/shared/widgets/category_avatar.dart';
 import 'package:expens_manage/shared/widgets/empty_state.dart';
 import 'package:expens_manage/shared/widgets/gradient_hero_card.dart';
 import 'package:expens_manage/shared/widgets/shimmer_loader.dart';

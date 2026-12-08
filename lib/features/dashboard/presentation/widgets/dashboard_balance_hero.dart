@@ -8,7 +8,6 @@ import 'package:expens_manage/features/accounts/domain/usecases/get_accounts_wit
 import 'package:expens_manage/features/accounts/presentation/widgets/account_card.dart';
 import 'package:expens_manage/features/dashboard/presentation/controller/dashboard_cubit.dart';
 import 'package:expens_manage/features/dashboard/presentation/controller/dashboard_state.dart';
-import 'package:expens_manage/features/reports/presentation/widgets/report_filter_sheet.dart';
 import 'package:expens_manage/shared/widgets/amount_text.dart';
 import 'package:expens_manage/shared/widgets/app_bottom_sheet.dart';
 import 'package:expens_manage/shared/widgets/app_card.dart';
@@ -331,7 +330,7 @@ class DashboardBalanceHero extends StatelessWidget {
 
     final keptMinor = state.monthIncomeMinor - state.monthExpenseMinor;
 
-    Widget mainBalanceWidget = AmountText(
+    final Widget mainBalanceWidget = AmountText(
       amountMinor: state.totalBalanceMinor,
       currencyCode: state.displayCurrency,
       hide: state.hideBalances,

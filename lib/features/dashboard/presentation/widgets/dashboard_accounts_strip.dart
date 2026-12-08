@@ -1,7 +1,7 @@
 import 'package:expens_manage/core/theme/app_spacing.dart';
 import 'package:expens_manage/features/accounts/domain/usecases/get_accounts_with_balances_usecase.dart';
 import 'package:expens_manage/features/accounts/presentation/widgets/account_card.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Horizontal compact strip of accounts for quick balance check and filtering on Home screen.
 class DashboardAccountsStrip extends StatelessWidget {

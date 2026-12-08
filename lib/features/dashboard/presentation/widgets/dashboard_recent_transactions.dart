@@ -118,7 +118,7 @@ class DashboardRecentTransactions extends StatelessWidget {
                               ? 'Show transaction'
                               : 'Hide transaction',
                           onPressed: () async {
-                            HapticFeedback.selectionClick();
+                            await HapticFeedback.selectionClick();
                             final repo = sl<TransactionRepository>();
                             await repo.save(tx.copyWith(isHidden: !tx.isHidden));
                             if (context.mounted) {
@@ -134,7 +134,7 @@ class DashboardRecentTransactions extends StatelessWidget {
                                     duration: const Duration(seconds: 2),
                                   ),
                                 );
-                              context.read<DashboardCubit>().load();
+                              await context.read<DashboardCubit>().load();
                             }
                           },
                         ),

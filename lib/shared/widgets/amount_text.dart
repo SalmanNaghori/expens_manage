@@ -1,10 +1,8 @@
-import 'dart:ui';
-
 import 'package:expens_manage/core/theme/app_colors.dart';
 import 'package:expens_manage/core/theme/app_text_styles.dart';
 import 'package:expens_manage/core/utils/currency_formatter.dart';
 import 'package:expens_manage/features/transactions/domain/entities/transaction_entry.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Displays a formatted monetary amount with tabular figures, smooth counting animation,
 /// cross-fade balance hiding, and optional transaction-type coloring.

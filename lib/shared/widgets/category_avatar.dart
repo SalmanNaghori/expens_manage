@@ -1,5 +1,5 @@
 import 'package:expens_manage/core/theme/app_colors.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Circular category icon badge tinted with the category's color.
 class CategoryAvatar extends StatelessWidget {

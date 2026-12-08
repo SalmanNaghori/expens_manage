@@ -5,7 +5,7 @@ import 'package:expens_manage/core/theme/app_spacing.dart';
 import 'package:expens_manage/core/utils/currency_formatter.dart';
 import 'package:expens_manage/features/accounts/domain/entities/account.dart';
 import 'package:expens_manage/features/accounts/presentation/widgets/account_card.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Shared, theme-aware account selector component highlighting selected accounts
 /// using their saved custom ARGB color, displaying Account Name, Bank/Institution,

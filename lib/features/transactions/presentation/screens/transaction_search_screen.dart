@@ -1,7 +1,5 @@
-import 'package:expens_manage/core/theme/app_colors.dart';
 import 'package:expens_manage/core/theme/app_dimens.dart';
 import 'package:expens_manage/core/theme/app_spacing.dart';
-import 'package:expens_manage/core/utils/currency_formatter.dart';
 import 'package:expens_manage/core/utils/date_utils.dart';
 import 'package:expens_manage/core/utils/money_utils.dart';
 import 'package:expens_manage/features/accounts/domain/entities/account.dart';
@@ -18,7 +16,6 @@ import 'package:expens_manage/shared/widgets/app_scaffold.dart';
 import 'package:expens_manage/shared/widgets/category_avatar.dart';
 import 'package:expens_manage/shared/widgets/empty_state.dart';
 import 'package:expens_manage/shared/widgets/shimmer_loader.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -112,7 +109,6 @@ class _TransactionSearchScreenState extends State<TransactionSearchScreen> {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
 
     return AppScaffold(
       appBar: AppBar(title: const Text('Search & Filter')),
@@ -408,7 +404,7 @@ class _ActiveFilterChips extends StatelessWidget {
               filter.maxAmountMinor != null) ...<Widget>[
             const SizedBox(width: AppSpacing.xs),
             Chip(
-              label: Text('Amount range'),
+              label: const Text('Amount range'),
               onDeleted: () =>
                   onRemove(filter.copyWith(clearAmountRange: true)),
             ),
