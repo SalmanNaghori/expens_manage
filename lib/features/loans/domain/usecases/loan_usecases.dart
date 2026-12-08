@@ -183,6 +183,7 @@ class CreateLoanUseCase {
     required LoanDirection direction,
     required int principalMinor,
     required int interestRateBps,
+    LoanInterestMethod interestMethod = LoanInterestMethod.reducing,
     required int tenureMonths,
     int? customEmiMinor,
     required DateTime startDateUtc,
@@ -210,6 +211,7 @@ class CreateLoanUseCase {
             principalMinor: principalMinor,
             interestRateBps: interestRateBps,
             tenureMonths: tenureMonths,
+            method: interestMethod,
           );
 
     final loan = Loan(
@@ -223,6 +225,7 @@ class CreateLoanUseCase {
       direction: direction,
       principalMinor: principalMinor,
       interestRateBps: interestRateBps,
+      interestMethod: interestMethod,
       tenureMonths: tenureMonths,
       emiMinor: computedEmi,
       startDateUtc: AppDateUtils.startOfDayUtc(startDateUtc),
@@ -245,6 +248,128 @@ class CreateLoanUseCase {
         loanUid: savedLoan.uid,
         loanName: savedLoan.name,
         dueDateUtc: schedule.first.dueDateUtc,
+      );
+    }
+
+    return savedLoan;
+  }
+}
+
+/// Updates an existing [Loan], recalculates unpaid installments while preserving
+/// paid installment history, and updates EMI reminders.
+class UpdateLoanUseCase {
+  /// Creates an [UpdateLoanUseCase].
+  const UpdateLoanUseCase({
+    required LoanRepository loanRepository,
+    required LoanPaymentRepository loanPaymentRepository,
+    required DeviceIdProvider deviceIdProvider,
+    required NotificationService notificationService,
+  }) : _loanRepository = loanRepository,
+       _loanPaymentRepository = loanPaymentRepository,
+       _deviceIdProvider = deviceIdProvider,
+       _notificationService = notificationService;
+
+  final LoanRepository _loanRepository;
+  final LoanPaymentRepository _loanPaymentRepository;
+  final DeviceIdProvider _deviceIdProvider;
+  final NotificationService _notificationService;
+
+  /// Updates [existingLoan] with new parameters and recalculates schedule.
+  Future<Loan> call({
+    required Loan existingLoan,
+    required String name,
+    required LoanDirection direction,
+    required int principalMinor,
+    required int interestRateBps,
+    LoanInterestMethod interestMethod = LoanInterestMethod.reducing,
+    required int tenureMonths,
+    int? customEmiMinor,
+    required DateTime startDateUtc,
+    required String linkedAccountUid,
+  }) async {
+    final trimmedName = name.trim();
+    if (trimmedName.isEmpty) {
+      throw const ValidationException('Loan name is required.');
+    }
+    if (principalMinor <= 0) {
+      throw const ValidationException('Principal must be greater than zero.');
+    }
+    if (tenureMonths <= 0) {
+      throw const ValidationException('Tenure must be at least 1 month.');
+    }
+    if (linkedAccountUid.isEmpty) {
+      throw const ValidationException('Please select a linked account.');
+    }
+
+    final now = AppDateUtils.nowUtc();
+    final deviceId = await _deviceIdProvider.getDeviceId();
+    final computedEmi = customEmiMinor != null && customEmiMinor > 0
+        ? customEmiMinor
+        : AmortizationCalculator.calculateEmiMinor(
+            principalMinor: principalMinor,
+            interestRateBps: interestRateBps,
+            tenureMonths: tenureMonths,
+            method: interestMethod,
+          );
+
+    final updatedLoan = existingLoan.copyWith(
+      name: trimmedName,
+      direction: direction,
+      principalMinor: principalMinor,
+      interestRateBps: interestRateBps,
+      interestMethod: interestMethod,
+      tenureMonths: tenureMonths,
+      emiMinor: computedEmi,
+      startDateUtc: AppDateUtils.startOfDayUtc(startDateUtc),
+      linkedAccountUid: linkedAccountUid,
+      updatedAt: now,
+      version: existingLoan.version + 1,
+      syncStatus: SyncStatus.pending,
+    );
+
+    final savedLoan = await _loanRepository.save(updatedLoan);
+
+    // Load existing schedule
+    final existingPayments =
+        await _loanPaymentRepository.getByLoanUid(savedLoan.uid);
+    final paidPayments =
+        existingPayments.where((LoanPayment p) => p.isPaid).toList();
+    final unpaidPayments =
+        existingPayments.where((LoanPayment p) => !p.isPaid).toList();
+
+    // Delete existing unpaid payments
+    for (final p in unpaidPayments) {
+      await _loanPaymentRepository.delete(p.uid);
+    }
+
+    // Recalculate schedule for remaining installments
+    final newSchedule = AmortizationCalculator.recalculateScheduleForEditedLoan(
+      loan: savedLoan,
+      paidPayments: paidPayments,
+      deviceId: deviceId,
+    );
+
+    for (final payment in newSchedule) {
+      await _loanPaymentRepository.save(payment);
+    }
+
+    // Update EMI reminders
+    final allPayments =
+        await _loanPaymentRepository.getByLoanUid(savedLoan.uid);
+    final nextUnpaid =
+        allPayments.where((LoanPayment p) => !p.isPaid).toList()
+          ..sort(
+            (LoanPayment a, LoanPayment b) =>
+                a.dueDateUtc.compareTo(b.dueDateUtc),
+          );
+
+    if (nextUnpaid.isEmpty) {
+      await _notificationService.cancelReminder(savedLoan.uid);
+    } else {
+      await _notificationService.scheduleEmiReminder(
+        loanUid: savedLoan.uid,
+        loanName: savedLoan.name,
+        dueDateUtc: nextUnpaid.first.dueDateUtc,
       );
     }
 

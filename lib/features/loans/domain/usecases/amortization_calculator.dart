@@ -15,12 +15,18 @@ abstract final class AmortizationCalculator {
     required int principalMinor,
     required int interestRateBps,
     required int tenureMonths,
+    LoanInterestMethod method = LoanInterestMethod.reducing,
   }) {
     if (principalMinor <= 0 || tenureMonths <= 0) {
       return 0;
     }
     if (interestRateBps <= 0) {
       return (principalMinor / tenureMonths).round();
+    }
+    if (method == LoanInterestMethod.flat) {
+      final totalInterest =
+          principalMinor * (interestRateBps / 10000.0) * (tenureMonths / 12.0);
+      return ((principalMinor + totalInterest) / tenureMonths).round();
     }
     final monthlyRate = interestRateBps / 10000.0 / 12.0;
     final factor = math.pow(1 + monthlyRate, tenureMonths).toDouble();
@@ -191,6 +197,89 @@ abstract final class AmortizationCalculator {
     }
 
     return recalculated;
+  }
+
+  /// Recalculates schedule for an edited loan while preserving confirmed paid installments.
+  static List<LoanPayment> recalculateScheduleForEditedLoan({
+    required Loan loan,
+    required List<LoanPayment> paidPayments,
+    required String deviceId,
+  }) {
+    if (paidPayments.isEmpty) {
+      return generateSchedule(loan: loan, deviceId: deviceId);
+    }
+
+    final sortedPaid = List<LoanPayment>.from(paidPayments)
+      ..sort((a, b) => a.installmentNumber.compareTo(b.installmentNumber));
+
+    final paidPrincipalSum = sortedPaid.fold<int>(
+      0,
+      (sum, p) => sum + p.principalMinor,
+    );
+
+    final remainingPrincipal = (loan.principalMinor - paidPrincipalSum).clamp(
+      0,
+      loan.principalMinor,
+    );
+
+    if (remainingPrincipal == 0) {
+      return sortedPaid;
+    }
+
+    final remainingTenure = (loan.tenureMonths - sortedPaid.length).clamp(1, 999);
+    final now = AppDateUtils.nowUtc();
+    final emi = loan.emiMinor > 0
+        ? loan.emiMinor
+        : calculateEmiMinor(
+            principalMinor: remainingPrincipal,
+            interestRateBps: loan.interestRateBps,
+            tenureMonths: remainingTenure,
+            method: loan.interestMethod,
+          );
+
+    final result = <LoanPayment>[...sortedPaid];
+    var currentBalance = remainingPrincipal;
+    final monthlyRate = loan.interestRateBps / 10000.0 / 12.0;
+
+    for (var i = 1; i <= remainingTenure && currentBalance > 0; i++) {
+      final installmentNum = sortedPaid.length + i;
+      final dueDate = _addMonthsUtc(loan.startDateUtc, installmentNum);
+      final isLast = i == remainingTenure;
+
+      final interest = loan.interestRateBps <= 0
+          ? 0
+          : (currentBalance * monthlyRate).round();
+
+      var principal = isLast ? currentBalance : (emi - interest);
+      if (principal <= 0) {
+        principal = currentBalance < emi ? currentBalance : 1;
+      }
+      if (principal > currentBalance) {
+        principal = currentBalance;
+      }
+
+      currentBalance -= principal;
+      final total = principal + interest;
+
+      result.add(
+        LoanPayment(
+          uid: UuidUtils.generateV4(),
+          createdAt: now,
+          updatedAt: now,
+          syncStatus: SyncStatus.pending,
+          version: 1,
+          deviceId: deviceId,
+          loanUid: loan.uid,
+          installmentNumber: installmentNum,
+          dueDateUtc: dueDate,
+          totalMinor: total,
+          principalMinor: principal,
+          interestMinor: interest,
+        ),
+      );
+    }
+
+    return result;
   }
 
   static List<LoanPayment> _generateZeroInterestSchedule({

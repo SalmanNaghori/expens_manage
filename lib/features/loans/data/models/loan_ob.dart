@@ -21,6 +21,7 @@ class LoanOb {
     required this.direction,
     required this.principalMinor,
     required this.interestRateBps,
+    this.interestMethod = 'reducing',
     required this.tenureMonths,
     required this.emiMinor,
     required this.startDateMs,
@@ -45,6 +46,7 @@ class LoanOb {
       direction: domain.direction.name,
       principalMinor: domain.principalMinor,
       interestRateBps: domain.interestRateBps,
+      interestMethod: domain.interestMethod.name,
       tenureMonths: domain.tenureMonths,
       emiMinor: domain.emiMinor,
       startDateMs: domain.startDateUtc.toUtc().millisecondsSinceEpoch,
@@ -74,6 +76,7 @@ class LoanOb {
   String direction;
   int principalMinor;
   int interestRateBps;
+  String interestMethod;
   int tenureMonths;
   int emiMinor;
   int startDateMs;
@@ -101,6 +104,7 @@ class LoanOb {
       direction: LoanDirection.fromString(direction),
       principalMinor: principalMinor,
       interestRateBps: interestRateBps,
+      interestMethod: LoanInterestMethod.fromString(interestMethod),
       tenureMonths: tenureMonths,
       emiMinor: emiMinor,
       startDateUtc: DateTime.fromMillisecondsSinceEpoch(

@@ -31,6 +31,21 @@ enum LoanStatus {
   }
 }
 
+/// Method used to calculate interest.
+enum LoanInterestMethod {
+  reducing,
+  flat;
+
+  /// Parses [value] into a [LoanInterestMethod], defaulting to
+  /// [LoanInterestMethod.reducing].
+  static LoanInterestMethod fromString(String value) {
+    return switch (value) {
+      'flat' => LoanInterestMethod.flat,
+      _ => LoanInterestMethod.reducing,
+    };
+  }
+}
+
 /// Domain entity representing a borrowed or lent loan.
 class Loan extends SyncEntity {
   /// Creates a [Loan].
@@ -48,6 +63,7 @@ class Loan extends SyncEntity {
     required this.direction,
     required this.principalMinor,
     required this.interestRateBps,
+    this.interestMethod = LoanInterestMethod.reducing,
     required this.tenureMonths,
     required this.emiMinor,
     required this.startDateUtc,
@@ -69,6 +85,9 @@ class Loan extends SyncEntity {
 
   /// Annual interest rate in basis points (e.g. `850` = `8.50%`).
   final int interestRateBps;
+
+  /// Method used for interest calculation (reducing vs flat).
+  final LoanInterestMethod interestMethod;
 
   /// Loan tenure in months.
   final int tenureMonths;
@@ -92,6 +111,7 @@ class Loan extends SyncEntity {
     LoanDirection? direction,
     int? principalMinor,
     int? interestRateBps,
+    LoanInterestMethod? interestMethod,
     int? tenureMonths,
     int? emiMinor,
     DateTime? startDateUtc,
@@ -118,6 +138,7 @@ class Loan extends SyncEntity {
       direction: direction ?? this.direction,
       principalMinor: principalMinor ?? this.principalMinor,
       interestRateBps: interestRateBps ?? this.interestRateBps,
+      interestMethod: interestMethod ?? this.interestMethod,
       tenureMonths: tenureMonths ?? this.tenureMonths,
       emiMinor: emiMinor ?? this.emiMinor,
       startDateUtc: startDateUtc ?? this.startDateUtc,
@@ -143,6 +164,7 @@ class Loan extends SyncEntity {
     'direction': direction.name,
     'principalMinor': principalMinor,
     'interestRateBps': interestRateBps,
+    'interestMethod': interestMethod.name,
     'tenureMonths': tenureMonths,
     'emiMinor': emiMinor,
     'startDateUtc': AppDateUtils.toIsoUtcString(startDateUtc),
@@ -165,6 +187,7 @@ class Loan extends SyncEntity {
     direction,
     principalMinor,
     interestRateBps,
+    interestMethod,
     tenureMonths,
     emiMinor,
     startDateUtc,

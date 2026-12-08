@@ -11,6 +11,7 @@ import 'package:expens_manage/features/loans/domain/entities/loan_payment.dart';
 import 'package:expens_manage/features/loans/domain/usecases/loan_usecases.dart';
 import 'package:expens_manage/features/loans/presentation/controller/loans_cubit.dart';
 import 'package:expens_manage/features/loans/presentation/controller/loans_state.dart';
+import 'package:expens_manage/features/loans/presentation/screens/add_loan_screen.dart';
 import 'package:expens_manage/features/settings/presentation/controller/currency_cubit.dart';
 import 'package:expens_manage/shared/widgets/amount_text.dart';
 import 'package:expens_manage/shared/widgets/app_card.dart';
@@ -73,7 +74,52 @@ class LoanDetailScreen extends StatelessWidget {
         return DefaultTabController(
           length: 3,
           child: Scaffold(
-            appBar: AppBar(title: Text(loan.name)),
+            appBar: AppBar(
+              title: Text(loan.name),
+              actions: <Widget>[
+                IconButton(
+                  tooltip: 'Edit Loan',
+                  icon: const Icon(Icons.edit_outlined),
+                  onPressed: () => _openEditLoanPage(context, loan, state.accounts),
+                ),
+                PopupMenuButton<String>(
+                  onSelected: (String val) async {
+                    if (val == 'delete') {
+                      final confirm = await showDialog<bool>(
+                        context: context,
+                        builder: (BuildContext ctx) => AlertDialog(
+                          title: const Text('Delete Loan?'),
+                          content: Text(
+                            'Are you sure you want to delete "${loan.name}"? This will remove its schedule.',
+                          ),
+                          actions: <Widget>[
+                            TextButton(
+                              onPressed: () => Navigator.of(ctx).pop(false),
+                              child: const Text(AppStrings.cancelLabel),
+                            ),
+                            FilledButton(
+                              onPressed: () => Navigator.of(ctx).pop(true),
+                              child: const Text('Delete'),
+                            ),
+                          ],
+                        ),
+                      );
+                      if (confirm == true && context.mounted) {
+                        final cubit = context.read<LoansCubit>();
+                        Navigator.of(context).pop();
+                        await cubit.deleteLoan(loan.uid);
+                      }
+                    }
+                  },
+                  itemBuilder: (BuildContext ctx) => <PopupMenuEntry<String>>[
+                    const PopupMenuItem<String>(
+                      value: 'delete',
+                      child: Text('Delete Loan'),
+                    ),
+                  ],
+                ),
+              ],
+            ),
             bottomNavigationBar: nextInstallment == null
                 ? null
                 : SafeArea(
@@ -179,6 +225,25 @@ class LoanDetailScreen extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+
+  Future<void> _openEditLoanPage(
+    BuildContext context,
+    Loan loan,
+    List<Account> accounts,
+  ) async {
+    final cubit = context.read<LoansCubit>();
+    await Navigator.of(context, rootNavigator: true).push<bool>(
+      MaterialPageRoute<bool>(
+        builder: (BuildContext routeContext) => BlocProvider<LoansCubit>.value(
+          value: cubit,
+          child: AddLoanScreen(
+            accounts: accounts,
+            existingLoan: loan,
+          ),
+        ),
+      ),
     );
   }
 
@@ -736,6 +801,19 @@ class _DetailsTab extends StatelessWidget {
                 label: 'Interest rate',
                 value:
                     '${(loan.interestRateBps / 100).toStringAsFixed(2)}% p.a.',
+              ),
+              _DetailRow(
+                label: 'Interest method',
+                value: loan.interestMethod == LoanInterestMethod.reducing
+                    ? 'Reducing Balance'
+                    : 'Flat Rate',
+              ),
+              _DetailRow(
+                label: 'Monthly EMI',
+                value: CurrencyFormatter.format(
+                  loan.emiMinor,
+                  currencyCode: currency,
+                ),
               ),
               _DetailRow(label: 'Tenure', value: '${loan.tenureMonths} months'),
               _DetailRow(

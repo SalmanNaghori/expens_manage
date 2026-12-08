@@ -14,12 +14,14 @@ class LoansCubit extends Cubit<LoansState> {
   LoansCubit({
     required GetLoansWithSummaryUseCase getLoansWithSummary,
     required CreateLoanUseCase createLoan,
+    required UpdateLoanUseCase updateLoan,
     required MarkEmiPaidUseCase markEmiPaid,
     required LoanRepository loanRepository,
     required AccountRepository accountRepository,
     required Talker talker,
   }) : _getLoansWithSummary = getLoansWithSummary,
        _createLoan = createLoan,
+       _updateLoan = updateLoan,
        _markEmiPaid = markEmiPaid,
        _loanRepository = loanRepository,
        _accountRepository = accountRepository,
@@ -28,6 +30,7 @@ class LoansCubit extends Cubit<LoansState> {
 
   final GetLoansWithSummaryUseCase _getLoansWithSummary;
   final CreateLoanUseCase _createLoan;
+  final UpdateLoanUseCase _updateLoan;
   final MarkEmiPaidUseCase _markEmiPaid;
   final LoanRepository _loanRepository;
   final AccountRepository _accountRepository;
@@ -63,6 +66,7 @@ class LoansCubit extends Cubit<LoansState> {
     required LoanDirection direction,
     required int principalMinor,
     required int interestRateBps,
+    LoanInterestMethod interestMethod = LoanInterestMethod.reducing,
     required int tenureMonths,
     int? customEmiMinor,
     required DateTime startDateUtc,
@@ -74,6 +78,7 @@ class LoansCubit extends Cubit<LoansState> {
         direction: direction,
         principalMinor: principalMinor,
         interestRateBps: interestRateBps,
+        interestMethod: interestMethod,
         tenureMonths: tenureMonths,
         customEmiMinor: customEmiMinor,
         startDateUtc: startDateUtc,
@@ -92,6 +97,50 @@ class LoansCubit extends Cubit<LoansState> {
       _talker.handle(error, stack, 'LoansCubit.createLoan');
       if (!isClosed) {
         emit(const LoansError('Unable to create loan.'));
+      }
+      return false;
+    }
+  }
+
+  /// Updates an existing loan and recalculates remaining schedule.
+  Future<bool> updateLoan({
+    required Loan existingLoan,
+    required String name,
+    required LoanDirection direction,
+    required int principalMinor,
+    required int interestRateBps,
+    LoanInterestMethod interestMethod = LoanInterestMethod.reducing,
+    required int tenureMonths,
+    int? customEmiMinor,
+    required DateTime startDateUtc,
+    required String linkedAccountUid,
+  }) async {
+    try {
+      final updated = await _updateLoan(
+        existingLoan: existingLoan,
+        name: name,
+        direction: direction,
+        principalMinor: principalMinor,
+        interestRateBps: interestRateBps,
+        interestMethod: interestMethod,
+        tenureMonths: tenureMonths,
+        customEmiMinor: customEmiMinor,
+        startDateUtc: startDateUtc,
+        linkedAccountUid: linkedAccountUid,
+      );
+      _talker.info('Updated loan uid=${updated.uid}');
+      await load();
+      return true;
+    } on AppException catch (error, stack) {
+      _talker.handle(error, stack, 'LoansCubit.updateLoan');
+      if (!isClosed) {
+        emit(LoansError(error.message));
+      }
+      return false;
+    } catch (error, stack) {
+      _talker.handle(error, stack, 'LoansCubit.updateLoan');
+      if (!isClosed) {
+        emit(const LoansError('Unable to update loan.'));
       }
       return false;
     }
