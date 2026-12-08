@@ -181,7 +181,7 @@ abstract final class AppTheme {
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          minimumSize: const Size.fromHeight(AppSpacing.buttonHeight),
+          minimumSize: const Size(0, AppSpacing.buttonHeight),
           backgroundColor: primaryColor,
           foregroundColor: onPrimaryColor,
           shape: RoundedRectangleBorder(
@@ -194,7 +194,7 @@ abstract final class AppTheme {
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          minimumSize: const Size.fromHeight(AppSpacing.buttonHeight),
+          minimumSize: const Size(0, AppSpacing.buttonHeight),
           foregroundColor: onSurface,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
