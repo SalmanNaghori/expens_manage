@@ -2,7 +2,6 @@ import 'package:expens_manage/core/di/injection.dart';
 import 'package:expens_manage/core/l10n/app_strings.dart';
 import 'package:expens_manage/core/router/app_router.dart';
 import 'package:expens_manage/core/theme/app_dimens.dart';
-import 'package:expens_manage/core/theme/app_durations.dart';
 import 'package:expens_manage/core/theme/app_spacing.dart';
 import 'package:expens_manage/core/utils/date_utils.dart';
 import 'package:expens_manage/features/dashboard/presentation/controller/dashboard_cubit.dart';
@@ -23,7 +22,6 @@ import 'package:expens_manage/shared/widgets/app_card.dart';
 import 'package:expens_manage/shared/widgets/empty_state.dart';
 import 'package:expens_manage/shared/widgets/shimmer_loader.dart';
 import 'package:expens_manage/shared/widgets/staggered_entrance.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -78,7 +76,6 @@ class DashboardScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final disableAnimations = MediaQuery.disableAnimationsOf(context);
     PermissionCubit? permCubit;
     try {
       permCubit = context.read<PermissionCubit>();
@@ -131,27 +128,6 @@ class DashboardScreen extends StatelessWidget {
                     );
                   },
                 ),
-                if (state is DashboardSuccess)
-                  IconButton(
-                    tooltip: state.hideBalances
-                        ? 'Show balances'
-                        : 'Hide balances',
-                    icon: AnimatedSwitcher(
-                      duration: disableAnimations
-                          ? AppDurations.zero
-                          : AppDurations.fast,
-                      child: Icon(
-                        state.hideBalances
-                            ? Icons.visibility_off_rounded
-                            : Icons.visibility_rounded,
-                        key: ValueKey<bool>(state.hideBalances),
-                      ),
-                    ),
-                    onPressed: () {
-                      HapticFeedback.selectionClick();
-                      context.read<DashboardCubit>().toggleHideBalances();
-                    },
-                  ),
                 IconButton(
                   tooltip: AppStrings.settingsTitle,
                   icon: const Icon(Icons.settings_outlined),

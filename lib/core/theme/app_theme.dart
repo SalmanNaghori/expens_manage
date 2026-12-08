@@ -192,6 +192,20 @@ abstract final class AppTheme {
           ),
         ),
       ),
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(
+          minimumSize: const Size(0, AppSpacing.buttonHeight),
+          backgroundColor: surface,
+          foregroundColor: primaryColor,
+          elevation: 1,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+          ),
+          textStyle: textTheme.titleSmall?.copyWith(
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           minimumSize: const Size(0, AppSpacing.buttonHeight),
@@ -215,6 +229,20 @@ abstract final class AppTheme {
             fontWeight: FontWeight.w600,
           ),
         ),
+      ),
+      iconButtonTheme: IconButtonThemeData(
+        style: IconButton.styleFrom(
+          foregroundColor: onSurface,
+        ),
+      ),
+      progressIndicatorTheme: ProgressIndicatorThemeData(
+        color: primaryColor,
+        linearTrackColor: isLight
+            ? const Color(0xFFD8CCC5)
+            : const Color(0xFF3D342E),
+        circularTrackColor: isLight
+            ? const Color(0xFFD8CCC5)
+            : const Color(0xFF3D342E),
       ),
       chipTheme: ChipThemeData(
         brightness: brightness,

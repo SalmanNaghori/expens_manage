@@ -63,7 +63,7 @@ class LoansScreen extends StatelessWidget {
           appBar: AppBar(
             title: const Text(AppStrings.loansTitle),
             actions: <Widget>[
-              if (state is LoansSuccess)
+              if (state is LoansSuccess && state.loans.isNotEmpty)
                 Padding(
                   padding: const EdgeInsets.only(right: AppSpacing.sm),
                   child: IconButton.filledTonal(
