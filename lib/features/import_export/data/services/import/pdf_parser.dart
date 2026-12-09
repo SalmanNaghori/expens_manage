@@ -61,7 +61,9 @@ class StatementPdfParser {
           );
         }
 
-        allRows.addAll(PdfRowGrouper.groupCharsIntoRows(chars));
+        allRows.addAll(
+          PdfRowGrouper.groupCharsIntoRows(chars, xGapThreshold: 6.0),
+        );
       }
 
       if (allRows.isEmpty) {

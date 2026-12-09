@@ -21,6 +21,8 @@ class BankProfile extends SyncEntity {
     this.creditColumn,
     this.amountColumn,
     this.balanceColumn,
+    this.typeColumn,
+    this.categoryColumn,
     required this.dateFormat,
     this.skipHeaderRows = 1,
     this.delimiter = ',',
@@ -47,6 +49,13 @@ class BankProfile extends SyncEntity {
   /// Optional 0-based column index for running balance.
   final int? balanceColumn;
 
+  /// Optional 0-based column index for explicit transaction type
+  /// (e.g. Income, Expense, EMI, Transfer).
+  final int? typeColumn;
+
+  /// Optional 0-based column index for category name.
+  final int? categoryColumn;
+
   /// Date format pattern compatible with `DateFormat` (e.g. `'dd/MM/yyyy'`).
   final String dateFormat;
 
@@ -65,6 +74,8 @@ class BankProfile extends SyncEntity {
     int? creditColumn,
     int? amountColumn,
     int? balanceColumn,
+    int? typeColumn,
+    int? categoryColumn,
     String? dateFormat,
     int? skipHeaderRows,
     String? delimiter,
@@ -90,6 +101,8 @@ class BankProfile extends SyncEntity {
       creditColumn: creditColumn ?? this.creditColumn,
       amountColumn: amountColumn ?? this.amountColumn,
       balanceColumn: balanceColumn ?? this.balanceColumn,
+      typeColumn: typeColumn ?? this.typeColumn,
+      categoryColumn: categoryColumn ?? this.categoryColumn,
       dateFormat: dateFormat ?? this.dateFormat,
       skipHeaderRows: skipHeaderRows ?? this.skipHeaderRows,
       delimiter: delimiter ?? this.delimiter,
@@ -137,6 +150,8 @@ class BankProfile extends SyncEntity {
     creditColumn,
     amountColumn,
     balanceColumn,
+    typeColumn,
+    categoryColumn,
     dateFormat,
     skipHeaderRows,
     delimiter,

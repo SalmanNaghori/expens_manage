@@ -186,6 +186,12 @@ class ImportExportCubit extends Cubit<ImportExportState> {
       if (isClosed) {
         return;
       }
+      final detectedProfile = current.selectedProfile == null
+          ? null
+          : StatementColumnDetector.detect(
+              rows,
+              fallback: current.selectedProfile!,
+            );
       _talker.info(
         'Import stage=parsed type=${fileType.name} rows=${rows.length}',
       );
@@ -194,6 +200,7 @@ class ImportExportCubit extends Cubit<ImportExportState> {
           pickedFileName: fileName,
           pickedFileType: fileType,
           rawRows: rows,
+          selectedProfile: detectedProfile,
           currentStep: 1,
           clearCommittedBatch: true,
           clearStatusMessage: true,

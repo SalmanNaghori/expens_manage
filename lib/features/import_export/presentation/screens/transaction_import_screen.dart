@@ -176,8 +176,12 @@ class _ImportStepperView extends StatelessWidget {
                       ),
                     const SizedBox(height: AppSpacing.sm),
                     Text(
-                      'Date col: ${profile.dateColumn}, Narration col: ${profile.narrationColumn}, '
-                      'Skip rows: ${profile.skipHeaderRows}, Format: ${profile.dateFormat}',
+                      'Date col: ${profile.dateColumn} · '
+                      'Narration col: ${profile.narrationColumn} · '
+                      '${profile.amountColumn != null ? 'Amount col: ${profile.amountColumn}' : 'Debit: ${profile.debitColumn ?? '-'} / Credit: ${profile.creditColumn ?? '-'}'}'
+                      '${profile.typeColumn != null ? ' · Type col: ${profile.typeColumn}' : ''}'
+                      '${profile.categoryColumn != null ? ' · Category col: ${profile.categoryColumn}' : ''}\n'
+                      'Skip rows: ${profile.skipHeaderRows} · Format: ${profile.dateFormat}',
                     ),
                     const SizedBox(height: AppSpacing.sm),
                     Row(

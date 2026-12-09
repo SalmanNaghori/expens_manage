@@ -65,12 +65,27 @@ abstract final class PdfRowGrouper {
     }
     rowBuckets.add(currentBucket);
 
-    final result = <List<String>>[];
+    // Sort each row left-to-right and tokenize words (gap >= 1.5).
+    final rowTokens = <List<_PdfToken>>[];
     for (final bucket in rowBuckets) {
       bucket.sort(
         (PdfPositionedChar a, PdfPositionedChar b) => a.left.compareTo(b.left),
       );
-      final columns = _splitColumns(bucket, xGapThreshold: xGapThreshold);
+      rowTokens.add(_tokenizeRow(bucket));
+    }
+
+    // Detect recurring left-aligned column boundaries across multi-row tables
+    // (handles tight Excel-to-PDF exports where adjacent columns like
+    // right-aligned Date + left-aligned Bank have < xGapThreshold gap).
+    final recurringColumnXs = _detectRecurringColumnStarts(rowTokens);
+
+    final result = <List<String>>[];
+    for (final tokens in rowTokens) {
+      final columns = _splitTokenColumns(
+        tokens,
+        xGapThreshold: xGapThreshold,
+        recurringColumnXs: recurringColumnXs,
+      );
       if (columns.any((String c) => c.isNotEmpty)) {
         result.add(columns);
       }
@@ -78,29 +93,91 @@ abstract final class PdfRowGrouper {
     return result;
   }
 
-  static List<String> _splitColumns(
-    List<PdfPositionedChar> sortedRow, {
-    required double xGapThreshold,
-  }) {
-    final columns = <String>[];
+  static List<_PdfToken> _tokenizeRow(List<PdfPositionedChar> sortedRow) {
+    final tokens = <_PdfToken>[];
     final buffer = StringBuffer();
+    double? tokenLeft;
     double? prevRight;
 
     for (final item in sortedRow) {
       if (item.char == '\n' || item.char == '\r') {
         continue;
       }
-      if (prevRight != null) {
-        final gap = item.left - prevRight;
-        if (gap >= xGapThreshold) {
-          columns.add(buffer.toString().trim());
-          buffer.clear();
-        } else if (gap >= 1.5 && !buffer.toString().endsWith(' ')) {
-          buffer.write(' ');
+      if (prevRight != null && (item.left - prevRight) >= 1.5) {
+        final text = buffer.toString().trim();
+        if (text.isNotEmpty && tokenLeft != null) {
+          tokens.add(_PdfToken(text: text, left: tokenLeft, right: prevRight));
         }
+        buffer.clear();
+        tokenLeft = null;
       }
+      tokenLeft ??= item.left;
       buffer.write(item.char);
       prevRight = item.right;
+    }
+
+    final trailing = buffer.toString().trim();
+    if (trailing.isNotEmpty && tokenLeft != null && prevRight != null) {
+      tokens.add(_PdfToken(text: trailing, left: tokenLeft, right: prevRight));
+    }
+    return tokens;
+  }
+
+  static Set<int> _detectRecurringColumnStarts(List<List<_PdfToken>> rows) {
+    if (rows.length < 5) {
+      return const <int>{};
+    }
+    final counts = <int, int>{};
+    for (final row in rows) {
+      final seenInRow = <int>{};
+      for (final token in row) {
+        // Bucket X coordinates to 2pt grid to absorb minor font kerning jitter.
+        final bucket = (token.left / 2.0).round() * 2;
+        if (seenInRow.add(bucket)) {
+          counts[bucket] = (counts[bucket] ?? 0) + 1;
+        }
+      }
+    }
+    final minRows = (rows.length * 0.35).ceil();
+    final anchors = <int>{};
+    for (final entry in counts.entries) {
+      if (entry.value >= minRows) {
+        anchors.add(entry.key);
+      }
+    }
+    return anchors;
+  }
+
+  static List<String> _splitTokenColumns(
+    List<_PdfToken> tokens, {
+    required double xGapThreshold,
+    required Set<int> recurringColumnXs,
+  }) {
+    if (tokens.isEmpty) {
+      return const <String>[];
+    }
+    final columns = <String>[];
+    final buffer = StringBuffer(tokens.first.text);
+    var prevRight = tokens.first.right;
+
+    for (var i = 1; i < tokens.length; i++) {
+      final token = tokens[i];
+      final gap = token.left - prevRight;
+      final bucket = (token.left / 2.0).round() * 2;
+      final isColumnAnchor =
+          recurringColumnXs.contains(bucket) ||
+          recurringColumnXs.contains(bucket - 2) ||
+          recurringColumnXs.contains(bucket + 2);
+
+      if (gap >= xGapThreshold || (gap >= 1.5 && isColumnAnchor)) {
+        columns.add(buffer.toString().trim());
+        buffer
+          ..clear()
+          ..write(token.text);
+      } else {
+        buffer.write(' ${token.text}');
+      }
+      prevRight = token.right;
     }
 
     final trailing = buffer.toString().trim();
@@ -109,4 +186,16 @@ abstract final class PdfRowGrouper {
     }
     return columns;
   }
+}
+
+class _PdfToken {
+  const _PdfToken({
+    required this.text,
+    required this.left,
+    required this.right,
+  });
+
+  final String text;
+  final double left;
+  final double right;
 }

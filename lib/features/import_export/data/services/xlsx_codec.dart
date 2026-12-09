@@ -86,7 +86,8 @@ abstract final class XlsxCodec {
     return Uint8List.fromList(encoded);
   }
 
-  /// Decodes the first non-empty worksheet in [bytes].
+  /// Decodes the best transaction-like worksheet in [bytes], falling back to
+  /// the first non-empty worksheet.
   static List<List<String>> decodeFirstSheet(Uint8List bytes) {
     final archive = _decodeZip(bytes);
     final sharedStrings = _readSharedStrings(archive);
@@ -101,13 +102,69 @@ abstract final class XlsxCodec {
             .toList()
           ..sort((ArchiveFile a, ArchiveFile b) => a.name.compareTo(b.name));
 
+    List<List<String>>? firstNonEmpty;
+    List<List<String>>? bestSheet;
+    var bestScore = 0;
+
     for (final file in sheetFiles) {
       final rows = _parseWorksheet(file, sharedStrings);
-      if (rows.isNotEmpty) {
-        return rows;
+      if (rows.isEmpty) {
+        continue;
+      }
+      firstNonEmpty ??= rows;
+      final score = _scoreTransactionSheet(rows);
+      if (score > bestScore) {
+        bestScore = score;
+        bestSheet = rows;
       }
     }
+
+    if (bestSheet != null) {
+      return bestSheet;
+    }
+    if (firstNonEmpty != null) {
+      return firstNonEmpty;
+    }
     throw const ParseException('No rows found in Excel workbook.');
+  }
+
+  static int _scoreTransactionSheet(List<List<String>> rows) {
+    var best = 0;
+    final scanLimit = rows.length < 15 ? rows.length : 15;
+    for (var i = 0; i < scanLimit; i++) {
+      final cells = rows[i].map((String c) => c.trim().toLowerCase()).toList();
+      final hasDate = cells.any(
+        (String c) =>
+            c == 'date' ||
+            c == 'txn date' ||
+            c == 'transaction date' ||
+            c == 'value date',
+      );
+      final hasDesc = cells.any(
+        (String c) =>
+            c == 'description' ||
+            c == 'narration' ||
+            c == 'particulars' ||
+            c == 'details' ||
+            c == 'remarks',
+      );
+      final hasAmt = cells.any(
+        (String c) =>
+            c.startsWith('amount') ||
+            c == 'debit' ||
+            c == 'credit' ||
+            c == 'withdrawal' ||
+            c == 'deposit',
+      );
+      var score = 0;
+      if (hasDate) score += 3;
+      if (hasDesc) score += 3;
+      if (hasAmt) score += 3;
+      if (score > best) {
+        best = score;
+      }
+    }
+    return best;
   }
 
   /// Decodes a named worksheet [sheetName] from [bytes].
