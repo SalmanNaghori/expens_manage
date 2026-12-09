@@ -5,6 +5,7 @@ import 'package:expens_manage/features/categories/domain/entities/category.dart'
 import 'package:expens_manage/features/reports/presentation/controller/reports_cubit.dart';
 import 'package:expens_manage/features/reports/presentation/controller/reports_state.dart';
 import 'package:expens_manage/shared/widgets/app_bottom_sheet.dart';
+import 'package:expens_manage/shared/widgets/app_date_picker_sheet.dart';
 import 'package:expens_manage/shared/widgets/category_avatar.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -192,14 +193,15 @@ class _ReportFilterSheetState extends State<ReportFilterSheet> {
 
   Future<void> _pickCustomDateRange() async {
     final current = _filterNotifier.value;
-    final picked = await showDateRangePicker(
-      context: context,
+    final picked = await AppDatePickerSheet.showRange(
+      context,
       firstDate: DateTime(2000),
       lastDate: DateTime.now().add(const Duration(days: 365)),
-      initialDateRange: DateTimeRange(
+      initialRange: DateTimeRange(
         start: current.startUtc.toLocal(),
         end: current.endUtc.toLocal(),
       ),
+      title: 'Filter Date Range',
     );
     if (picked != null) {
       _filterNotifier.value = current.copyWith(

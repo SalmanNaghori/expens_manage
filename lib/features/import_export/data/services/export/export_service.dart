@@ -19,6 +19,21 @@ class ExportService {
   /// Creates an [ExportService].
   const ExportService();
 
+  /// Sanitizes text cells against spreadsheet formula injection (`=`, `+`, `-`, `@`).
+  static String sanitizeCell(String val) {
+    if (val.isEmpty) {
+      return val;
+    }
+    final first = val[0];
+    if (first == '=' || first == '+' || first == '@') {
+      return "'$val";
+    }
+    if (first == '-' && double.tryParse(val) == null) {
+      return "'$val";
+    }
+    return val;
+  }
+
   /// Exports filtered [transactions] to UTF-8 CSV bytes in an isolate.
   ///
   /// Columns (`Date`, `Narration`, `Debit`, `Credit`, `Type`, `Category`,
@@ -228,12 +243,21 @@ class ExportService {
   }
 
   static Uint8List _encodeCsvInIsolate(List<List<String>> rows) {
-    final csvString = csv.encode(rows);
+    final sanitized = rows
+        .map((List<String> row) => row.map(sanitizeCell).toList())
+        .toList();
+    final csvString = csv.encode(sanitized);
     return Uint8List.fromList(utf8.encode(csvString));
   }
 
   static Uint8List _encodeXlsxInIsolate(_XlsxExportArgs args) {
-    return XlsxCodec.encodeSheets(args.sheets);
+    final sanitizedSheets = <String, List<List<String>>>{};
+    for (final entry in args.sheets.entries) {
+      sanitizedSheets[entry.key] = entry.value
+          .map((List<String> row) => row.map(sanitizeCell).toList())
+          .toList();
+    }
+    return XlsxCodec.encodeSheets(sanitizedSheets);
   }
 }
 

@@ -11,6 +11,7 @@ import 'package:expens_manage/features/permissions/presentation/widgets/permissi
 import 'package:expens_manage/features/permissions/presentation/widgets/permission_status_tile.dart';
 import 'package:expens_manage/shared/widgets/app_card.dart';
 import 'package:expens_manage/shared/widgets/app_scaffold.dart';
+import 'package:expens_manage/shared/widgets/options_picker_sheet.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -204,35 +205,43 @@ class NotificationsScreen extends StatelessWidget {
                           color: scheme.onSurfaceVariant,
                         ),
                       ),
-                      trailing: DropdownButton<int>(
-                        value: prefs.reminderLeadDays,
-                        underline: const SizedBox.shrink(),
-                        items: <DropdownMenuItem<int>>[
-                          DropdownMenuItem<int>(
-                            value: 0,
-                            child: Text(l10n.sameDay),
-                          ),
-                          DropdownMenuItem<int>(
-                            value: 1,
-                            child: Text(l10n.oneDayBefore),
-                          ),
-                          DropdownMenuItem<int>(
-                            value: 3,
-                            child: Text(l10n.threeDaysBefore),
-                          ),
-                        ],
-                        onChanged: canToggleCategories
-                            ? (int? days) {
-                                if (days != null) {
-                                  context
-                                      .read<NotificationCubit>()
-                                      .updatePreferences(
-                                        prefs.copyWith(reminderLeadDays: days),
-                                      );
-                                }
-                              }
-                            : null,
+                      trailing: Icon(
+                        Icons.chevron_right_rounded,
+                        color: scheme.onSurfaceVariant,
                       ),
+                      onTap: canToggleCategories
+                          ? () async {
+                              final chosen = await OptionsPickerSheet.show<int>(
+                                context: context,
+                                title: l10n.reminderTimingTitle,
+                                selectedValue: prefs.reminderLeadDays,
+                                options: <PickerOption<int>>[
+                                  PickerOption<int>(
+                                    value: 0,
+                                    label: l10n.sameDay,
+                                    icon: Icons.today_rounded,
+                                  ),
+                                  PickerOption<int>(
+                                    value: 1,
+                                    label: l10n.oneDayBefore,
+                                    icon: Icons.event_repeat_rounded,
+                                  ),
+                                  PickerOption<int>(
+                                    value: 3,
+                                    label: l10n.threeDaysBefore,
+                                    icon: Icons.date_range_rounded,
+                                  ),
+                                ],
+                              );
+                              if (chosen != null && context.mounted) {
+                                await context
+                                    .read<NotificationCubit>()
+                                    .updatePreferences(
+                                      prefs.copyWith(reminderLeadDays: chosen),
+                                    );
+                              }
+                            }
+                          : null,
                     ),
                   ),
                 ],

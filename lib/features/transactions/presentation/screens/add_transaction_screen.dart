@@ -19,6 +19,7 @@ import 'package:expens_manage/features/transactions/domain/entities/transaction_
 import 'package:expens_manage/features/transactions/presentation/controller/transactions_cubit.dart';
 import 'package:expens_manage/shared/widgets/account_selector.dart';
 import 'package:expens_manage/shared/widgets/app_card.dart';
+import 'package:expens_manage/shared/widgets/app_date_picker_sheet.dart';
 import 'package:expens_manage/shared/widgets/category_selector.dart';
 import 'package:expens_manage/shared/widgets/staggered_entrance.dart';
 import 'package:flutter/services.dart';
@@ -411,11 +412,12 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
   }
 
   Future<void> _pickDate() async {
-    final picked = await showDatePicker(
-      context: context,
+    final picked = await AppDatePickerSheet.showSingle(
+      context,
       initialDate: _formNotifier.value.dateUtc.toLocal(),
       firstDate: DateTime(2000),
       lastDate: DateTime(2100),
+      title: AppStrings.dateLabel,
     );
     if (picked != null && mounted) {
       _formNotifier.value = _formNotifier.value.copyWith(

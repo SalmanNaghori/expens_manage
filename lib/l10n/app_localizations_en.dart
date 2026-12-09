@@ -90,6 +90,38 @@ class AppLocalizationsEn extends AppLocalizations {
   String get importExportSubtitle => 'Import and export your financial data';
 
   @override
+  String get createBackupTitle => 'Create Backup';
+
+  @override
+  String get restoreBackupTitle => 'Restore Backup';
+
+  @override
+  String get transactionImportTitle => 'Import Transactions';
+
+  @override
+  String get transactionExportTitle => 'Export Transactions';
+
+  @override
+  String get fullBackupSubtitle => 'Complete database backup (ZIP Archive)';
+
+  @override
+  String get backupManifestTitle => 'Backup Manifest Details';
+
+  @override
+  String get checksumVerifiedLabel => 'SHA-256 Checksum Verified';
+
+  @override
+  String get mergeReplaceExplanation =>
+      'Choose whether to merge data with existing records or replace current database records.';
+
+  @override
+  String get replaceWarning =>
+      'Replacing data will overwrite existing database records. Make sure you have exported a current backup first.';
+
+  @override
+  String get confirmRestoreLabel => 'Confirm & Restore';
+
+  @override
   String get recycleBinTitle => 'Recycle Bin';
 
   @override

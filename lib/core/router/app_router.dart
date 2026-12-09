@@ -24,7 +24,11 @@ import 'package:expens_manage/features/dashboard/presentation/screens/dashboard_
 import 'package:expens_manage/features/goals/presentation/controller/goals_cubit.dart';
 import 'package:expens_manage/features/goals/presentation/screens/goals_screen.dart';
 import 'package:expens_manage/features/import_export/presentation/controller/import_export_cubit.dart';
+import 'package:expens_manage/features/import_export/presentation/screens/create_backup_screen.dart';
 import 'package:expens_manage/features/import_export/presentation/screens/import_export_screen.dart';
+import 'package:expens_manage/features/import_export/presentation/screens/restore_backup_screen.dart';
+import 'package:expens_manage/features/import_export/presentation/screens/transaction_export_screen.dart';
+import 'package:expens_manage/features/import_export/presentation/screens/transaction_import_screen.dart';
 import 'package:expens_manage/features/loans/presentation/controller/loans_cubit.dart';
 import 'package:expens_manage/features/loans/presentation/screens/add_loan_screen.dart';
 import 'package:expens_manage/features/loans/presentation/screens/loan_detail_screen.dart';
@@ -74,6 +78,10 @@ abstract final class AppRoutes {
   static const String more = '/more';
   static const String categories = '/more/categories';
   static const String importExport = '/more/import-export';
+  static const String createBackup = '/more/backup/create';
+  static const String restoreBackup = '/more/backup/restore';
+  static const String transactionImport = '/more/import/transactions';
+  static const String transactionExport = '/more/export/transactions';
   static const String loans = '/more/loans';
   static const String goals = '/more/goals';
   static const String settings = '/more/settings';
@@ -92,9 +100,6 @@ abstract final class AppRoutes {
 
 /// Application [GoRouter] configuration with a 4-tab shell and bottom-right FAB.
 abstract final class AppRouter {
-  static final GlobalKey<NavigatorState> _rootNavigatorKey =
-      GlobalKey<NavigatorState>(debugLabel: 'root');
-
   static CustomTransitionPage<void> _sharedAxisPage({
     required GoRouterState state,
     required Widget child,
@@ -126,8 +131,10 @@ abstract final class AppRouter {
 
   /// Creates the configured [GoRouter] instance.
   static GoRouter createRouter({bool requireOnboarding = false}) {
+    final rootNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'root');
+
     return GoRouter(
-      navigatorKey: _rootNavigatorKey,
+      navigatorKey: rootNavigatorKey,
       initialLocation: requireOnboarding
           ? AppRoutes.onboarding
           : AppRoutes.home,
@@ -147,7 +154,7 @@ abstract final class AppRouter {
       },
       routes: <RouteBase>[
         GoRoute(
-          parentNavigatorKey: _rootNavigatorKey,
+          parentNavigatorKey: rootNavigatorKey,
           path: AppRoutes.onboarding,
           pageBuilder: (BuildContext context, GoRouterState state) {
             return _sharedAxisPage(
@@ -261,7 +268,7 @@ abstract final class AppRouter {
           ],
         ),
         GoRoute(
-          parentNavigatorKey: _rootNavigatorKey,
+          parentNavigatorKey: rootNavigatorKey,
           path: AppRoutes.calendar,
           pageBuilder: (BuildContext context, GoRouterState state) {
             return _sharedAxisPage(
@@ -274,7 +281,7 @@ abstract final class AppRouter {
           },
         ),
         GoRoute(
-          parentNavigatorKey: _rootNavigatorKey,
+          parentNavigatorKey: rootNavigatorKey,
           path: AppRoutes.transactions,
           pageBuilder: (BuildContext context, GoRouterState state) {
             return _sharedAxisPage(
@@ -287,7 +294,7 @@ abstract final class AppRouter {
           },
         ),
         GoRoute(
-          parentNavigatorKey: _rootNavigatorKey,
+          parentNavigatorKey: rootNavigatorKey,
           path: AppRoutes.accountDetail,
           pageBuilder: (BuildContext context, GoRouterState state) {
             final uid = state.extra as String? ?? '';
@@ -298,7 +305,7 @@ abstract final class AppRouter {
           },
         ),
         GoRoute(
-          parentNavigatorKey: _rootNavigatorKey,
+          parentNavigatorKey: rootNavigatorKey,
           path: AppRoutes.accountForm,
           pageBuilder: (BuildContext context, GoRouterState state) {
             final existing = state.extra as Account?;
@@ -312,7 +319,7 @@ abstract final class AppRouter {
           },
         ),
         GoRoute(
-          parentNavigatorKey: _rootNavigatorKey,
+          parentNavigatorKey: rootNavigatorKey,
           path: AppRoutes.categoryForm,
           pageBuilder: (BuildContext context, GoRouterState state) {
             final args = state.extra as CategoryFormArgs?;
@@ -329,7 +336,7 @@ abstract final class AppRouter {
           },
         ),
         GoRoute(
-          parentNavigatorKey: _rootNavigatorKey,
+          parentNavigatorKey: rootNavigatorKey,
           path: AppRoutes.iconPicker,
           pageBuilder: (BuildContext context, GoRouterState state) {
             final initialIconId = state.extra as String? ?? 'solid:tag';
@@ -340,7 +347,7 @@ abstract final class AppRouter {
           },
         ),
         GoRoute(
-          parentNavigatorKey: _rootNavigatorKey,
+          parentNavigatorKey: rootNavigatorKey,
           path: AppRoutes.loanForm,
           pageBuilder: (BuildContext context, GoRouterState state) {
             final args = state.extra as AddLoanArgs?;
@@ -364,14 +371,14 @@ abstract final class AppRouter {
           },
         ),
         GoRoute(
-          parentNavigatorKey: _rootNavigatorKey,
+          parentNavigatorKey: rootNavigatorKey,
           path: AppRoutes.plan,
           pageBuilder: (BuildContext context, GoRouterState state) {
             return _sharedAxisPage(state: state, child: const PlanScreen());
           },
         ),
         GoRoute(
-          parentNavigatorKey: _rootNavigatorKey,
+          parentNavigatorKey: rootNavigatorKey,
           path: AppRoutes.budgets,
           pageBuilder: (BuildContext context, GoRouterState state) {
             return _sharedAxisPage(
@@ -384,14 +391,14 @@ abstract final class AppRouter {
           },
         ),
         GoRoute(
-          parentNavigatorKey: _rootNavigatorKey,
+          parentNavigatorKey: rootNavigatorKey,
           path: AppRoutes.more,
           pageBuilder: (BuildContext context, GoRouterState state) {
             return _sharedAxisPage(state: state, child: const MoreScreen());
           },
         ),
         GoRoute(
-          parentNavigatorKey: _rootNavigatorKey,
+          parentNavigatorKey: rootNavigatorKey,
           path: AppRoutes.categories,
           pageBuilder: (BuildContext context, GoRouterState state) {
             return _sharedAxisPage(
@@ -404,20 +411,63 @@ abstract final class AppRouter {
           },
         ),
         GoRoute(
-          parentNavigatorKey: _rootNavigatorKey,
+          parentNavigatorKey: rootNavigatorKey,
           path: AppRoutes.importExport,
+          pageBuilder: (BuildContext context, GoRouterState state) {
+            return _sharedAxisPage(
+              state: state,
+              child: const ImportExportScreen(),
+            );
+          },
+        ),
+        GoRoute(
+          parentNavigatorKey: rootNavigatorKey,
+          path: AppRoutes.createBackup,
+          pageBuilder: (BuildContext context, GoRouterState state) {
+            return _sharedAxisPage(
+              state: state,
+              child: const CreateBackupScreen(),
+            );
+          },
+        ),
+        GoRoute(
+          parentNavigatorKey: rootNavigatorKey,
+          path: AppRoutes.restoreBackup,
+          pageBuilder: (BuildContext context, GoRouterState state) {
+            return _sharedAxisPage(
+              state: state,
+              child: const RestoreBackupScreen(),
+            );
+          },
+        ),
+        GoRoute(
+          parentNavigatorKey: rootNavigatorKey,
+          path: AppRoutes.transactionImport,
           pageBuilder: (BuildContext context, GoRouterState state) {
             return _sharedAxisPage(
               state: state,
               child: BlocProvider<ImportExportCubit>(
                 create: (_) => sl<ImportExportCubit>()..load(),
-                child: const ImportExportScreen(),
+                child: const TransactionImportScreen(),
               ),
             );
           },
         ),
         GoRoute(
-          parentNavigatorKey: _rootNavigatorKey,
+          parentNavigatorKey: rootNavigatorKey,
+          path: AppRoutes.transactionExport,
+          pageBuilder: (BuildContext context, GoRouterState state) {
+            return _sharedAxisPage(
+              state: state,
+              child: BlocProvider<ImportExportCubit>(
+                create: (_) => sl<ImportExportCubit>()..load(),
+                child: const TransactionExportScreen(),
+              ),
+            );
+          },
+        ),
+        GoRoute(
+          parentNavigatorKey: rootNavigatorKey,
           path: AppRoutes.loans,
           pageBuilder: (BuildContext context, GoRouterState state) {
             return _sharedAxisPage(
@@ -430,7 +480,7 @@ abstract final class AppRouter {
           },
         ),
         GoRoute(
-          parentNavigatorKey: _rootNavigatorKey,
+          parentNavigatorKey: rootNavigatorKey,
           path: AppRoutes.goals,
           pageBuilder: (BuildContext context, GoRouterState state) {
             return _sharedAxisPage(
@@ -443,7 +493,7 @@ abstract final class AppRouter {
           },
         ),
         GoRoute(
-          parentNavigatorKey: _rootNavigatorKey,
+          parentNavigatorKey: rootNavigatorKey,
           path: '${AppRoutes.loans}/:uid',
           pageBuilder: (BuildContext context, GoRouterState state) {
             final uid = state.pathParameters['uid'] ?? '';
@@ -457,7 +507,7 @@ abstract final class AppRouter {
           },
         ),
         GoRoute(
-          parentNavigatorKey: _rootNavigatorKey,
+          parentNavigatorKey: rootNavigatorKey,
           path: AppRoutes.settings,
           pageBuilder: (BuildContext context, GoRouterState state) {
             return _sharedAxisPage(
@@ -470,7 +520,7 @@ abstract final class AppRouter {
           },
         ),
         GoRoute(
-          parentNavigatorKey: _rootNavigatorKey,
+          parentNavigatorKey: rootNavigatorKey,
           path: AppRoutes.notifications,
           pageBuilder: (BuildContext context, GoRouterState state) {
             return _sharedAxisPage(
@@ -492,7 +542,7 @@ abstract final class AppRouter {
           },
         ),
         GoRoute(
-          parentNavigatorKey: _rootNavigatorKey,
+          parentNavigatorKey: rootNavigatorKey,
           path: AppRoutes.language,
           pageBuilder: (BuildContext context, GoRouterState state) {
             return _sharedAxisPage(
@@ -505,7 +555,7 @@ abstract final class AppRouter {
           },
         ),
         GoRoute(
-          parentNavigatorKey: _rootNavigatorKey,
+          parentNavigatorKey: rootNavigatorKey,
           path: AppRoutes.exchangeRates,
           pageBuilder: (BuildContext context, GoRouterState state) {
             return _sharedAxisPage(
@@ -515,7 +565,7 @@ abstract final class AppRouter {
           },
         ),
         GoRoute(
-          parentNavigatorKey: _rootNavigatorKey,
+          parentNavigatorKey: rootNavigatorKey,
           path: AppRoutes.recycleBin,
           pageBuilder: (BuildContext context, GoRouterState state) {
             return _sharedAxisPage(
@@ -528,7 +578,7 @@ abstract final class AppRouter {
           },
         ),
         GoRoute(
-          parentNavigatorKey: _rootNavigatorKey,
+          parentNavigatorKey: rootNavigatorKey,
           path: AppRoutes.debugLogs,
           pageBuilder: (BuildContext context, GoRouterState state) {
             return _sharedAxisPage(
@@ -538,7 +588,7 @@ abstract final class AppRouter {
           },
         ),
         GoRoute(
-          parentNavigatorKey: _rootNavigatorKey,
+          parentNavigatorKey: rootNavigatorKey,
           path: AppRoutes.addTransaction,
           pageBuilder: (BuildContext context, GoRouterState state) {
             final args = state.extra as AddTransactionArgs?;
@@ -563,7 +613,7 @@ abstract final class AppRouter {
           },
         ),
         GoRoute(
-          parentNavigatorKey: _rootNavigatorKey,
+          parentNavigatorKey: rootNavigatorKey,
           path: AppRoutes.pdfExport,
           pageBuilder: (BuildContext context, GoRouterState state) {
             return _sharedAxisPage(

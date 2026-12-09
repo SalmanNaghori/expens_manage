@@ -90,6 +90,38 @@ class AppLocalizationsHi extends AppLocalizations {
   String get importExportSubtitle => 'अपना वित्तीय डेटा आयात और निर्यात करें';
 
   @override
+  String get createBackupTitle => 'बैकअप बनाएं';
+
+  @override
+  String get restoreBackupTitle => 'बैकअप पुनर्स्थापित करें';
+
+  @override
+  String get transactionImportTitle => 'लेन-देन आयात करें';
+
+  @override
+  String get transactionExportTitle => 'लेन-देन निर्यात करें';
+
+  @override
+  String get fullBackupSubtitle => 'पूर्ण डेटाबेस बैकअप (ZIP आर्काइव)';
+
+  @override
+  String get backupManifestTitle => 'बैकअप विवरण';
+
+  @override
+  String get checksumVerifiedLabel => 'SHA-256 सत्यापित';
+
+  @override
+  String get mergeReplaceExplanation =>
+      'मौजूदा रिकॉर्ड के साथ विलय करें या वर्तमान डेटाबेस रिकॉर्ड को बदलें।';
+
+  @override
+  String get replaceWarning =>
+      'डेटा बदलने से मौजूदा रिकॉर्ड ओवरराइट हो जाएंगे। सुनिश्चित करें कि आपने पहले बैकअप लिया है।';
+
+  @override
+  String get confirmRestoreLabel => 'पुष्टि करें और पुनर्स्थापित करें';
+
+  @override
   String get recycleBinTitle => 'रीसायकल बिन';
 
   @override

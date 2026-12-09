@@ -13,6 +13,7 @@ import 'package:expens_manage/features/accounts/presentation/widgets/account_car
 import 'package:expens_manage/shared/widgets/app_scaffold.dart';
 import 'package:expens_manage/shared/widgets/color_picker_widget.dart';
 import 'package:expens_manage/shared/widgets/currency_picker_sheet.dart';
+import 'package:expens_manage/shared/widgets/options_picker_sheet.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
@@ -327,25 +328,36 @@ class _AccountFormScreenState extends State<AccountFormScreen> {
                     children: <Widget>[
                       Expanded(
                         flex: 2,
-                        child: DropdownButtonFormField<AccountType>(
-                          initialValue: form.type,
-                          decoration: const InputDecoration(
-                            labelText: AppStrings.accountTypeLabel,
-                          ),
-                          items: AccountType.values
-                              .map(
-                                (AccountType t) =>
-                                    DropdownMenuItem<AccountType>(
+                        child: InkWell(
+                          onTap: () async {
+                            final chosen =
+                                await OptionsPickerSheet.show<AccountType>(
+                                  context: context,
+                                  title: AppStrings.accountTypeLabel,
+                                  selectedValue: form.type,
+                                  options: AccountType.values.map((
+                                    AccountType t,
+                                  ) {
+                                    return PickerOption<AccountType>(
                                       value: t,
-                                      child: Text(t.name.toUpperCase()),
-                                    ),
-                              )
-                              .toList(),
-                          onChanged: (AccountType? value) {
-                            if (value != null) {
-                              _formNotifier.value = form.copyWith(type: value);
+                                      label: AccountCard.accountTypeLabel(t),
+                                      icon: AccountCard.accountIcon(t),
+                                    );
+                                  }).toList(),
+                                );
+                            if (chosen != null) {
+                              _formNotifier.value = form.copyWith(type: chosen);
                             }
                           },
+                          child: InputDecorator(
+                            decoration: const InputDecoration(
+                              labelText: AppStrings.accountTypeLabel,
+                              suffixIcon: Icon(Icons.arrow_drop_down_rounded),
+                            ),
+                            child: Text(
+                              AccountCard.accountTypeLabel(form.type),
+                            ),
+                          ),
                         ),
                       ),
                       const SizedBox(width: AppSpacing.sm),

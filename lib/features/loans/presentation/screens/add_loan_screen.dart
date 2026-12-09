@@ -15,7 +15,9 @@ import 'package:expens_manage/features/loans/presentation/controller/loans_cubit
 import 'package:expens_manage/features/settings/presentation/controller/currency_cubit.dart';
 import 'package:expens_manage/shared/widgets/app_bottom_sheet.dart';
 import 'package:expens_manage/shared/widgets/app_card.dart';
+import 'package:expens_manage/shared/widgets/app_date_picker_sheet.dart';
 import 'package:expens_manage/shared/widgets/category_selector.dart';
+import 'package:expens_manage/shared/widgets/options_picker_sheet.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -236,11 +238,12 @@ class _AddLoanScreenState extends State<AddLoanScreen> {
   }
 
   Future<void> _pickFirstInstallmentDate(_AddLoanFormData form) async {
-    final picked = await showDatePicker(
-      context: context,
+    final picked = await AppDatePickerSheet.showSingle(
+      context,
       initialDate: form.startDateUtc.toLocal(),
       firstDate: DateTime(2000),
       lastDate: DateTime(2100),
+      title: AppStrings.dateLabel,
     );
     if (picked == null || !mounted) {
       return;
@@ -1010,31 +1013,44 @@ class _AddLoanScreenState extends State<AddLoanScreen> {
                     ),
                   ],
                   const SizedBox(height: AppSpacing.sm),
-                  DropdownButtonFormField<int>(
-                    initialValue: form.reminderDays,
-                    decoration: const InputDecoration(
-                      labelText: 'Reminder',
-                      prefixIcon: Icon(Icons.notifications_none_rounded),
-                    ),
-                    items: const <DropdownMenuItem<int>>[
-                      DropdownMenuItem<int>(
-                        value: 1,
-                        child: Text('1 day before'),
-                      ),
-                      DropdownMenuItem<int>(
-                        value: 3,
-                        child: Text('3 days before'),
-                      ),
-                      DropdownMenuItem<int>(
-                        value: 7,
-                        child: Text('7 days before'),
-                      ),
-                    ],
-                    onChanged: (int? v) {
-                      if (v != null) {
-                        _formNotifier.value = form.copyWith(reminderDays: v);
+                  InkWell(
+                    onTap: () async {
+                      final chosen = await OptionsPickerSheet.show<int>(
+                        context: context,
+                        title: 'Reminder',
+                        selectedValue: form.reminderDays,
+                        options: const <PickerOption<int>>[
+                          PickerOption<int>(
+                            value: 1,
+                            label: '1 day before',
+                            icon: Icons.notifications_none_rounded,
+                          ),
+                          PickerOption<int>(
+                            value: 3,
+                            label: '3 days before',
+                            icon: Icons.notifications_none_rounded,
+                          ),
+                          PickerOption<int>(
+                            value: 7,
+                            label: '7 days before',
+                            icon: Icons.notifications_none_rounded,
+                          ),
+                        ],
+                      );
+                      if (chosen != null) {
+                        _formNotifier.value = form.copyWith(
+                          reminderDays: chosen,
+                        );
                       }
                     },
+                    child: InputDecorator(
+                      decoration: const InputDecoration(
+                        labelText: 'Reminder',
+                        prefixIcon: Icon(Icons.notifications_none_rounded),
+                        suffixIcon: Icon(Icons.arrow_drop_down_rounded),
+                      ),
+                      child: Text('${form.reminderDays} day(s) before'),
+                    ),
                   ),
                   const SizedBox(height: AppSpacing.sm),
                   AppCard(

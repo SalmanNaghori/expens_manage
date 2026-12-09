@@ -7,6 +7,7 @@ import 'package:expens_manage/features/transactions/domain/usecases/transaction_
 import 'package:expens_manage/features/transactions/presentation/controller/transactions_cubit.dart';
 import 'package:expens_manage/features/transactions/presentation/controller/transactions_state.dart';
 import 'package:expens_manage/shared/widgets/app_bottom_sheet.dart';
+import 'package:expens_manage/shared/widgets/app_date_picker_sheet.dart';
 import 'package:expens_manage/shared/widgets/category_avatar.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -92,10 +93,11 @@ class _TransactionFilterSheetState extends State<TransactionFilterSheet> {
   }
 
   Future<void> _pickCustomRange() async {
-    final picked = await showDateRangePicker(
-      context: context,
+    final picked = await AppDatePickerSheet.showRange(
+      context,
       firstDate: DateTime(2000),
       lastDate: DateTime.now().add(const Duration(days: 365)),
+      title: 'Filter Date Range',
     );
     if (picked != null) {
       _filterNotifier.value = _filterNotifier.value.copyWith(

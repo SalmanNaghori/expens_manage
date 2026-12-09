@@ -22,6 +22,7 @@ import 'package:expens_manage/features/settings/presentation/controller/currency
 import 'package:expens_manage/features/settings/presentation/controller/currency_state.dart';
 import 'package:expens_manage/shared/widgets/amount_text.dart';
 import 'package:expens_manage/shared/widgets/app_card.dart';
+import 'package:expens_manage/shared/widgets/app_date_picker_sheet.dart';
 import 'package:expens_manage/shared/widgets/category_avatar.dart';
 import 'package:expens_manage/shared/widgets/category_filter_sheet.dart';
 import 'package:expens_manage/shared/widgets/empty_state.dart';
@@ -62,14 +63,15 @@ class _ReportsScreenState extends State<ReportsScreen> {
     ReportsSuccess state,
   ) async {
     if (preset == ReportPeriodPreset.custom) {
-      final range = await showDateRangePicker(
-        context: context,
+      final range = await AppDatePickerSheet.showRange(
+        context,
         firstDate: DateTime(2000),
         lastDate: DateTime(2100),
-        initialDateRange: DateTimeRange(
+        initialRange: DateTimeRange(
           start: state.startDateUtc.toLocal(),
           end: state.endDateUtc.toLocal(),
         ),
+        title: 'Report Date Range',
       );
       if (range != null && context.mounted) {
         _presetNotifier.value = ReportPeriodPreset.custom;

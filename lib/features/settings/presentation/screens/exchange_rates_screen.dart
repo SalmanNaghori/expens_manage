@@ -1,10 +1,11 @@
-import 'package:expens_manage/core/l10n/app_strings.dart';
+import 'package:expens_manage/core/l10n/l10n_extension.dart';
 import 'package:expens_manage/core/theme/app_spacing.dart';
 import 'package:expens_manage/core/utils/currency_catalog.dart';
 import 'package:expens_manage/core/utils/currency_converter.dart';
 import 'package:expens_manage/core/utils/date_utils.dart';
 import 'package:expens_manage/features/settings/presentation/controller/currency_cubit.dart';
 import 'package:expens_manage/features/settings/presentation/controller/currency_state.dart';
+import 'package:expens_manage/shared/widgets/app_bottom_sheet.dart';
 import 'package:expens_manage/shared/widgets/app_scaffold.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
@@ -22,63 +23,23 @@ class ExchangeRatesScreen extends StatelessWidget {
     ExchangeRateEntry? existing,
   }) async {
     final cubit = context.read<CurrencyCubit>();
-    final controller = TextEditingController(
-      text: existing == null ? '' : existing.rate.toString(),
-    );
-
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showModalBottomSheet<bool>(
       context: context,
-      builder: (BuildContext dialogContext) {
-        return AlertDialog(
-          title: Text('1 $fromCurrency = ? $toCurrency'),
-          content: TextField(
-            controller: controller,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: InputDecoration(
-              labelText: 'Rate ($toCurrency per 1 $fromCurrency)',
-            ),
+      isScrollControlled: true,
+      useSafeArea: true,
+      backgroundColor: Colors.transparent,
+      builder: (BuildContext sheetContext) {
+        return BlocProvider<CurrencyCubit>.value(
+          value: cubit,
+          child: _EditExchangeRateSheet(
+            fromCurrency: fromCurrency,
+            toCurrency: toCurrency,
+            existing: existing,
           ),
-          actions: <Widget>[
-            if (existing != null)
-              TextButton(
-                onPressed: () async {
-                  await cubit.removeExchangeRate(
-                    fromCurrency: fromCurrency,
-                    toCurrency: toCurrency,
-                  );
-                  if (dialogContext.mounted) {
-                    Navigator.of(dialogContext).pop(false);
-                  }
-                },
-                child: const Text('Clear'),
-              ),
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(false),
-              child: const Text(AppStrings.cancelLabel),
-            ),
-            FilledButton(
-              onPressed: () async {
-                final parsed = double.tryParse(controller.text.trim());
-                if (parsed == null || parsed <= 0) {
-                  return;
-                }
-                await cubit.setExchangeRate(
-                  fromCurrency: fromCurrency,
-                  toCurrency: toCurrency,
-                  rate: parsed,
-                );
-                if (dialogContext.mounted) {
-                  Navigator.of(dialogContext).pop(true);
-                }
-              },
-              child: const Text(AppStrings.saveLabel),
-            ),
-          ],
         );
       },
     );
 
-    controller.dispose();
     if (confirmed == true && context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Updated $fromCurrency -> $toCurrency rate')),
@@ -132,6 +93,103 @@ class ExchangeRatesScreen extends StatelessWidget {
             },
           );
         },
+      ),
+    );
+  }
+}
+
+class _EditExchangeRateSheet extends StatefulWidget {
+  const _EditExchangeRateSheet({
+    required this.fromCurrency,
+    required this.toCurrency,
+    this.existing,
+  });
+
+  final String fromCurrency;
+  final String toCurrency;
+  final ExchangeRateEntry? existing;
+
+  @override
+  State<_EditExchangeRateSheet> createState() => _EditExchangeRateSheetState();
+}
+
+class _EditExchangeRateSheetState extends State<_EditExchangeRateSheet> {
+  late final TextEditingController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(
+      text: widget.existing == null ? '' : widget.existing!.rate.toString(),
+    );
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final cubit = context.read<CurrencyCubit>();
+
+    return AppBottomSheet(
+      title: '1 ${widget.fromCurrency} = ? ${widget.toCurrency}',
+      subtitle:
+          'Set exchange rate for ${widget.toCurrency} per 1 ${widget.fromCurrency}',
+      bottomActions: Row(
+        children: <Widget>[
+          if (widget.existing != null) ...<Widget>[
+            OutlinedButton(
+              onPressed: () async {
+                await cubit.removeExchangeRate(
+                  fromCurrency: widget.fromCurrency,
+                  toCurrency: widget.toCurrency,
+                );
+                if (context.mounted) {
+                  Navigator.of(context).pop(true);
+                }
+              },
+              child: const Text('Clear'),
+            ),
+            const SizedBox(width: AppSpacing.sm),
+          ],
+          Expanded(
+            child: FilledButton(
+              onPressed: () async {
+                final parsed = double.tryParse(_controller.text.trim());
+                if (parsed == null || parsed <= 0) {
+                  return;
+                }
+                await cubit.setExchangeRate(
+                  fromCurrency: widget.fromCurrency,
+                  toCurrency: widget.toCurrency,
+                  rate: parsed,
+                );
+                if (context.mounted) {
+                  Navigator.of(context).pop(true);
+                }
+              },
+              child: Text(l10n.saveLabel),
+            ),
+          ),
+        ],
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          TextField(
+            controller: _controller,
+            autofocus: true,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            decoration: InputDecoration(
+              labelText:
+                  'Rate (${widget.toCurrency} per 1 ${widget.fromCurrency})',
+            ),
+          ),
+        ],
       ),
     );
   }

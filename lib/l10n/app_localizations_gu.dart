@@ -57,7 +57,7 @@ class AppLocalizationsGu extends AppLocalizations {
   String get languageGujarati => 'ગુજરાતી';
 
   @override
-  String get languageHindi => 'हिन्दी';
+  String get languageHindi => 'હિન્દી';
 
   @override
   String get financialSettingsTitle => 'નાણાકીય સેટિંગ્સ';
@@ -89,6 +89,38 @@ class AppLocalizationsGu extends AppLocalizations {
   @override
   String get importExportSubtitle =>
       'તમારો નાણાકીય ડેટા ઇમ્પોર્ટ અને એક્સપોર્ટ કરો';
+
+  @override
+  String get createBackupTitle => 'બેકઅપ બનાવો';
+
+  @override
+  String get restoreBackupTitle => 'બેકઅપ પુનઃપ્રાપ્ત કરો';
+
+  @override
+  String get transactionImportTitle => 'ટ્રાન્ઝેક્શન ઇમ્પોર્ટ કરો';
+
+  @override
+  String get transactionExportTitle => 'ટ્રાન્ઝેક્શન એક્સપોર્ટ કરો';
+
+  @override
+  String get fullBackupSubtitle => 'સંપૂર્ણ ડેટાબેઝ બેકઅપ (ZIP આર્કાઇવ)';
+
+  @override
+  String get backupManifestTitle => 'બેકઅપ વિગતો';
+
+  @override
+  String get checksumVerifiedLabel => 'SHA-256 ચકાસાયેલ છે';
+
+  @override
+  String get mergeReplaceExplanation =>
+      'હાલના રિકોર્ડ્સ સાથે મર્જ કરવું અથવા ડેટાબેઝ બદલવું તે પસંદ કરો.';
+
+  @override
+  String get replaceWarning =>
+      'ડેટા બદલવાથી હાલના રિકોર્ડ્સ બદલાઈ જશે. પહેલા બેકઅપ લીધેલું છે તે સુનિશ્ચિત કરો.';
+
+  @override
+  String get confirmRestoreLabel => 'પુષ્ટિ કરો અને પુનઃપ્રાપ્ત કરો';
 
   @override
   String get recycleBinTitle => 'રિકવરી બિન';

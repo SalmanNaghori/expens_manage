@@ -6,6 +6,7 @@ import 'package:expens_manage/features/reports/domain/entities/pdf_report_config
 import 'package:expens_manage/features/reports/presentation/controller/pdf_export_cubit.dart';
 import 'package:expens_manage/features/reports/presentation/controller/pdf_export_state.dart';
 import 'package:expens_manage/features/transactions/domain/entities/transaction_entry.dart';
+import 'package:expens_manage/shared/widgets/app_date_picker_sheet.dart';
 import 'package:expens_manage/shared/widgets/app_scaffold.dart';
 import 'package:expens_manage/shared/widgets/empty_state.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -22,14 +23,15 @@ class PdfReportExportScreen extends StatelessWidget {
     BuildContext context,
     PdfExportState state,
   ) async {
-    final picked = await showDateRangePicker(
-      context: context,
+    final picked = await AppDatePickerSheet.showRange(
+      context,
       firstDate: DateTime(2015),
       lastDate: DateTime(2100),
-      initialDateRange: DateTimeRange(
+      initialRange: DateTimeRange(
         start: state.config.startDateUtc.toLocal(),
         end: state.config.endDateUtc.toLocal(),
       ),
+      title: 'Select Report Date Range',
     );
     if (picked != null && context.mounted) {
       context.read<PdfExportCubit>().updateConfig(

@@ -14,6 +14,7 @@ import 'package:expens_manage/features/transactions/presentation/widgets/activit
 import 'package:expens_manage/features/transactions/presentation/widgets/daily_transaction_calendar.dart';
 import 'package:expens_manage/features/transactions/presentation/widgets/transaction_detail_sheet.dart';
 import 'package:expens_manage/shared/widgets/app_card.dart';
+import 'package:expens_manage/shared/widgets/app_date_picker_sheet.dart';
 import 'package:expens_manage/shared/widgets/category_avatar.dart';
 import 'package:expens_manage/shared/widgets/empty_state.dart';
 import 'package:expens_manage/shared/widgets/shimmer_loader.dart';
@@ -65,10 +66,11 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
   }
 
   Future<void> _pickDateRange(TransactionsSuccess state) async {
-    final range = await showDateRangePicker(
-      context: context,
+    final range = await AppDatePickerSheet.showRange(
+      context,
       firstDate: DateTime(2000),
       lastDate: DateTime(2100),
+      title: 'Filter Transactions Range',
     );
     if (range != null && mounted) {
       await context.read<TransactionsCubit>().updateFilter(

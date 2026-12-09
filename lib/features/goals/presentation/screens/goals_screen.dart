@@ -16,6 +16,7 @@ import 'package:expens_manage/features/goals/presentation/controller/goals_state
 import 'package:expens_manage/features/goals/presentation/screens/goal_detail_screen.dart';
 import 'package:expens_manage/features/settings/presentation/controller/currency_cubit.dart';
 import 'package:expens_manage/shared/widgets/amount_text.dart';
+import 'package:expens_manage/shared/widgets/app_date_picker_sheet.dart';
 import 'package:expens_manage/shared/widgets/app_scaffold.dart';
 import 'package:expens_manage/shared/widgets/category_avatar.dart';
 import 'package:expens_manage/shared/widgets/color_picker_widget.dart';
@@ -556,8 +557,8 @@ class _GoalFormSheetState extends State<_GoalFormSheet> {
                               )
                             : null,
                         onTap: () async {
-                          final picked = await showDatePicker(
-                            context: context,
+                          final picked = await AppDatePickerSheet.showSingle(
+                            context,
                             initialDate:
                                 (form.deadlineUtc ??
                                         AppDateUtils.nowUtc().add(
@@ -566,6 +567,7 @@ class _GoalFormSheetState extends State<_GoalFormSheet> {
                                     .toLocal(),
                             firstDate: DateTime.now(),
                             lastDate: DateTime(2100),
+                            title: 'Target Deadline',
                           );
                           if (picked != null) {
                             _formNotifier.value = form.copyWith(

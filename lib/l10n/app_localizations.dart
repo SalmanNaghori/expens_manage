@@ -262,6 +262,66 @@ abstract class AppLocalizations {
   /// **'Import and export your financial data'**
   String get importExportSubtitle;
 
+  /// No description provided for @createBackupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create Backup'**
+  String get createBackupTitle;
+
+  /// No description provided for @restoreBackupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore Backup'**
+  String get restoreBackupTitle;
+
+  /// No description provided for @transactionImportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Import Transactions'**
+  String get transactionImportTitle;
+
+  /// No description provided for @transactionExportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Export Transactions'**
+  String get transactionExportTitle;
+
+  /// No description provided for @fullBackupSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete database backup (ZIP Archive)'**
+  String get fullBackupSubtitle;
+
+  /// No description provided for @backupManifestTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup Manifest Details'**
+  String get backupManifestTitle;
+
+  /// No description provided for @checksumVerifiedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'SHA-256 Checksum Verified'**
+  String get checksumVerifiedLabel;
+
+  /// No description provided for @mergeReplaceExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose whether to merge data with existing records or replace current database records.'**
+  String get mergeReplaceExplanation;
+
+  /// No description provided for @replaceWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Replacing data will overwrite existing database records. Make sure you have exported a current backup first.'**
+  String get replaceWarning;
+
+  /// No description provided for @confirmRestoreLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm & Restore'**
+  String get confirmRestoreLabel;
+
   /// No description provided for @recycleBinTitle.
   ///
   /// In en, this message translates to:
