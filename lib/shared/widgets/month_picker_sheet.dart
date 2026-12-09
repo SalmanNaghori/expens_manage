@@ -42,14 +42,24 @@ class MonthPickerSheet extends StatefulWidget {
 }
 
 class _MonthPickerSheetState extends State<MonthPickerSheet> {
-  late int _activeYear;
-  late int _selectedMonth;
+  late final ValueNotifier<int> _activeYearNotifier;
+  late final ValueNotifier<int> _selectedMonthNotifier;
   late final int _nowYear;
   late final int _nowMonth;
 
   final List<String> _months = const <String>[
-    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
   ];
 
   @override
@@ -59,27 +69,28 @@ class _MonthPickerSheetState extends State<MonthPickerSheet> {
     _nowYear = now.year;
     _nowMonth = now.month;
 
-    _activeYear = widget.selectedDate.year;
-    _selectedMonth = widget.selectedDate.month;
+    _activeYearNotifier = ValueNotifier<int>(widget.selectedDate.year);
+    _selectedMonthNotifier = ValueNotifier<int>(widget.selectedDate.month);
+  }
+
+  @override
+  void dispose() {
+    _activeYearNotifier.dispose();
+    _selectedMonthNotifier.dispose();
+    super.dispose();
   }
 
   void _previousYear() {
-    setState(() {
-      _activeYear--;
-    });
+    _activeYearNotifier.value--;
   }
 
   void _nextYear() {
-    setState(() {
-      _activeYear++;
-    });
+    _activeYearNotifier.value++;
   }
 
   void _selectMonth(int month) {
-    setState(() {
-      _selectedMonth = month;
-    });
-    widget.onMonthSelected(DateTime.utc(_activeYear, month, 15));
+    _selectedMonthNotifier.value = month;
+    widget.onMonthSelected(DateTime.utc(_activeYearNotifier.value, month, 15));
     Navigator.of(context).pop();
   }
 
@@ -89,82 +100,123 @@ class _MonthPickerSheetState extends State<MonthPickerSheet> {
     final scheme = theme.colorScheme;
     final textTheme = theme.textTheme;
 
-    return AppBottomSheet(
-      title: 'Select Month',
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          // Year Navigation Header
-          Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.sm,
-              vertical: AppSpacing.xs,
-            ),
-            decoration: BoxDecoration(
-              color: scheme.surfaceContainerHigh,
-              borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: <Widget>[
-                IconButton(
-                  tooltip: 'Previous year',
-                  icon: const Icon(Icons.chevron_left_rounded),
-                  onPressed: _previousYear,
-                ),
-                Text(
-                  '$_activeYear',
-                  style: textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w800,
-                    color: scheme.onSurface,
+    return ValueListenableBuilder<int>(
+      valueListenable: _activeYearNotifier,
+      builder: (BuildContext context, int activeYear, _) {
+        return ValueListenableBuilder<int>(
+          valueListenable: _selectedMonthNotifier,
+          builder: (BuildContext context, int selectedMonth, _) {
+            return AppBottomSheet(
+              title: 'Select Month',
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  // Year Navigation Header
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.sm,
+                      vertical: AppSpacing.xs,
+                    ),
+                    decoration: BoxDecoration(
+                      color: scheme.surfaceContainerHigh,
+                      borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: <Widget>[
+                        IconButton(
+                          tooltip: 'Previous year',
+                          icon: const Icon(Icons.chevron_left_rounded),
+                          onPressed: _previousYear,
+                        ),
+                        Text(
+                          '$activeYear',
+                          style: textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w800,
+                            color: scheme.onSurface,
+                          ),
+                        ),
+                        IconButton(
+                          tooltip: 'Next year',
+                          icon: const Icon(Icons.chevron_right_rounded),
+                          onPressed: _nextYear,
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-                IconButton(
-                  tooltip: 'Next year',
-                  icon: const Icon(Icons.chevron_right_rounded),
-                  onPressed: _nextYear,
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: AppSpacing.md),
+                  const SizedBox(height: AppSpacing.md),
 
-          // 12-Month Grid (3 columns, 4 rows)
-          Column(
-            children: List<Widget>.generate(4, (int rowIdx) {
-              final startIdx = rowIdx * 3;
-              return Padding(
-                padding: EdgeInsets.only(bottom: rowIdx < 3 ? AppSpacing.sm : 0),
-                child: Row(
-                  children: <Widget>[
-                    Expanded(child: _buildMonthTile(context, startIdx, scheme, textTheme)),
-                    const SizedBox(width: AppSpacing.sm),
-                    Expanded(child: _buildMonthTile(context, startIdx + 1, scheme, textTheme)),
-                    const SizedBox(width: AppSpacing.sm),
-                    Expanded(child: _buildMonthTile(context, startIdx + 2, scheme, textTheme)),
-                  ],
-                ),
-              );
-            }),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-        ],
-      ),
+                  // 12-Month Grid (3 columns, 4 rows)
+                  Column(
+                    children: List<Widget>.generate(4, (int rowIdx) {
+                      final startIdx = rowIdx * 3;
+                      return Padding(
+                        padding: EdgeInsets.only(
+                          bottom: rowIdx < 3 ? AppSpacing.sm : 0,
+                        ),
+                        child: Row(
+                          children: <Widget>[
+                            Expanded(
+                              child: _buildMonthTile(
+                                context,
+                                startIdx,
+                                activeYear,
+                                selectedMonth,
+                                scheme,
+                                textTheme,
+                              ),
+                            ),
+                            const SizedBox(width: AppSpacing.sm),
+                            Expanded(
+                              child: _buildMonthTile(
+                                context,
+                                startIdx + 1,
+                                activeYear,
+                                selectedMonth,
+                                scheme,
+                                textTheme,
+                              ),
+                            ),
+                            const SizedBox(width: AppSpacing.sm),
+                            Expanded(
+                              child: _buildMonthTile(
+                                context,
+                                startIdx + 2,
+                                activeYear,
+                                selectedMonth,
+                                scheme,
+                                textTheme,
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    }),
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                ],
+              ),
+            );
+          },
+        );
+      },
     );
   }
 
   Widget _buildMonthTile(
     BuildContext context,
     int idx,
+    int activeYear,
+    int selectedMonth,
     ColorScheme scheme,
     TextTheme textTheme,
   ) {
     final monthNum = idx + 1;
     final isSelected =
-        _activeYear == widget.selectedDate.year && monthNum == _selectedMonth;
+        activeYear == widget.selectedDate.year && monthNum == selectedMonth;
     final isCurrentCalendarMonth =
-        _activeYear == _nowYear && monthNum == _nowMonth;
+        activeYear == _nowYear && monthNum == _nowMonth;
 
     final Color bgColor;
     final Color textColor;

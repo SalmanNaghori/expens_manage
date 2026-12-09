@@ -1,12 +1,12 @@
 import 'package:expens_manage/core/theme/app_dimens.dart';
-import 'package:expens_manage/core/theme/app_durations.dart';
 import 'package:expens_manage/core/theme/app_spacing.dart';
 import 'package:expens_manage/features/categories/domain/entities/category.dart';
-import 'package:expens_manage/shared/widgets/category_avatar.dart';
+import 'package:expens_manage/shared/widgets/category_selection_chip.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Shared theme-aware horizontal or wrap category selector.
+/// Shared theme-aware category selector supporting both wrap chip layout
+/// and horizontal scroll tile layout backed by [CategorySelectionChip] & [CategorySelectionTile].
 class CategorySelector extends StatelessWidget {
   /// Creates a [CategorySelector].
   const CategorySelector({
@@ -30,67 +30,13 @@ class CategorySelector extends StatelessWidget {
   /// Optional callback for adding a new category inline.
   final VoidCallback? onAddCategory;
 
-  /// When `true`, lays out items in a Wrap instead of a horizontal ListView.
+  /// When `true`, lays out items as compact single-select chips in a Wrap.
   final bool isWrap;
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
-    final disableAnimations = MediaQuery.disableAnimationsOf(context);
-
-    Widget buildItem(Category cat) {
-      final isSelected = cat.uid == selectedCategoryUid;
-      final catColor = Color(cat.colorValue);
-
-      return GestureDetector(
-        onTap: () {
-          HapticFeedback.selectionClick();
-          onCategorySelected(isSelected ? '' : cat.uid);
-        },
-        child: SizedBox(
-          width: 68,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              AnimatedContainer(
-                duration: disableAnimations
-                    ? AppDurations.zero
-                    : AppDurations.fast,
-                padding: const EdgeInsets.all(AppDimens.s3),
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: isSelected
-                        ? catColor
-                        : scheme.outlineVariant.withValues(alpha: 0),
-                    width: AppDimens.s2,
-                  ),
-                ),
-                child: CategoryAvatar(
-                  iconName: cat.iconName,
-                  colorValue: cat.colorValue,
-                  size: AppDimens.avatarLg,
-                ),
-              ),
-              const SizedBox(height: AppSpacing.xs),
-              Text(
-                cat.name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.center,
-                style: textTheme.labelSmall?.copyWith(
-                  color: isSelected
-                      ? scheme.onSurface
-                      : scheme.onSurfaceVariant,
-                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                ),
-              ),
-            ],
-          ),
-        ),
-      );
-    }
 
     Widget buildAddButton() {
       return GestureDetector(
@@ -99,21 +45,23 @@ class CategorySelector extends StatelessWidget {
           onAddCategory?.call();
         },
         child: SizedBox(
-          width: 68,
+          width: AppDimens.categoryTileWidth,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
               Container(
-                width: AppDimens.avatarLg + AppDimens.s6,
-                height: AppDimens.avatarLg + AppDimens.s6,
+                width: AppDimens.categoryIconContainerSize,
+                height: AppDimens.categoryIconContainerSize,
                 decoration: BoxDecoration(
-                  shape: BoxShape.circle,
+                  borderRadius: BorderRadius.circular(
+                    AppDimens.categoryTileRadius,
+                  ),
                   color: scheme.surfaceContainerLow,
                   border: Border.all(color: scheme.outlineVariant),
                 ),
                 child: Icon(
                   Icons.add_rounded,
-                  size: AppDimens.iconMd,
+                  size: AppDimens.categoryIconSize,
                   color: scheme.primary,
                 ),
               ),
@@ -134,29 +82,84 @@ class CategorySelector extends StatelessWidget {
       );
     }
 
+    Widget buildAddChip() {
+      return Material(
+        color: scheme.surfaceContainerLow,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppDimens.categoryTileRadius),
+          side: BorderSide(color: scheme.outlineVariant),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(AppDimens.categoryTileRadius),
+          onTap: () {
+            HapticFeedback.selectionClick();
+            onAddCategory?.call();
+          },
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.md,
+              vertical: AppDimens.categoryTilePadding,
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                Icon(
+                  Icons.add_rounded,
+                  size: AppDimens.categoryIconSize,
+                  color: scheme.primary,
+                ),
+                const SizedBox(width: AppSpacing.xxs),
+                Text(
+                  'Add',
+                  style: textTheme.labelMedium?.copyWith(
+                    color: scheme.primary,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
     if (isWrap) {
       return Wrap(
-        spacing: AppSpacing.sm,
-        runSpacing: AppSpacing.sm,
+        spacing: AppDimens.categoryGridSpacing,
+        runSpacing: AppDimens.categoryGridSpacing,
         children: <Widget>[
-          ...categories.map(buildItem),
-          if (onAddCategory != null) buildAddButton(),
+          ...categories.map((Category cat) {
+            final isSelected = cat.uid == selectedCategoryUid;
+            return CategorySelectionChip(
+              category: cat,
+              isSelected: isSelected,
+              onTap: () => onCategorySelected(isSelected ? '' : cat.uid),
+            );
+          }),
+          if (onAddCategory != null) buildAddChip(),
         ],
       );
     }
 
     return SizedBox(
-      height: 82,
+      height: AppDimens.categoryTileHeight,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         itemCount: categories.length + (onAddCategory != null ? 1 : 0),
         separatorBuilder: (BuildContext context, int index) =>
-            const SizedBox(width: AppSpacing.ms),
+            const SizedBox(width: AppDimens.categoryGridSpacing),
         itemBuilder: (BuildContext context, int index) {
           if (index == categories.length) {
             return buildAddButton();
           }
-          return buildItem(categories[index]);
+          final cat = categories[index];
+          final isSelected = cat.uid == selectedCategoryUid;
+          return CategorySelectionTile(
+            category: cat,
+            isSelected: isSelected,
+            onTap: () => onCategorySelected(isSelected ? '' : cat.uid),
+          );
         },
       ),
     );

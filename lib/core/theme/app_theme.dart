@@ -231,9 +231,7 @@ abstract final class AppTheme {
         ),
       ),
       iconButtonTheme: IconButtonThemeData(
-        style: IconButton.styleFrom(
-          foregroundColor: onSurface,
-        ),
+        style: IconButton.styleFrom(foregroundColor: onSurface),
       ),
       progressIndicatorTheme: ProgressIndicatorThemeData(
         color: primaryColor,

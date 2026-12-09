@@ -59,10 +59,12 @@ class LoanPayment extends SyncEntity {
     int? installmentNumber,
     DateTime? dueDateUtc,
     DateTime? paidDateUtc,
+    bool clearPaidDate = false,
     int? totalMinor,
     int? principalMinor,
     int? interestMinor,
     String? linkedTransactionUid,
+    bool clearLinkedTransactionUid = false,
     bool? isPaid,
     DateTime? updatedAt,
     DateTime? deletedAt,
@@ -82,11 +84,13 @@ class LoanPayment extends SyncEntity {
       loanUid: loanUid ?? this.loanUid,
       installmentNumber: installmentNumber ?? this.installmentNumber,
       dueDateUtc: dueDateUtc ?? this.dueDateUtc,
-      paidDateUtc: paidDateUtc ?? this.paidDateUtc,
+      paidDateUtc: clearPaidDate ? null : (paidDateUtc ?? this.paidDateUtc),
       totalMinor: totalMinor ?? this.totalMinor,
       principalMinor: principalMinor ?? this.principalMinor,
       interestMinor: interestMinor ?? this.interestMinor,
-      linkedTransactionUid: linkedTransactionUid ?? this.linkedTransactionUid,
+      linkedTransactionUid: clearLinkedTransactionUid
+          ? null
+          : (linkedTransactionUid ?? this.linkedTransactionUid),
       isPaid: isPaid ?? this.isPaid,
     );
   }

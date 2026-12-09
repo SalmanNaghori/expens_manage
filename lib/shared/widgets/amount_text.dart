@@ -83,8 +83,8 @@ class _AmountTextState extends State<AmountText> {
           null => scheme.onSurface,
         };
 
-    final effectiveStyle =
-        (widget.style ?? AppTextStyles.amountSmall(context)).copyWith(
+    final effectiveStyle = (widget.style ?? AppTextStyles.amountSmall(context))
+        .copyWith(
           color: resolvedColor,
           fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
         );

@@ -38,6 +38,14 @@ abstract final class AppDimens {
   static const double iconEmpty = 38;
 
   // Component dimensions (heights / widths / strokes / blurs)
+  static const double categoryTileWidth = 86;
+  static const double categoryTileHeight = 98;
+  static const double categoryTileRadius = 12;
+  static const double categoryIconContainerSize = 58;
+  static const double categoryIconSize = 20;
+  static const double categoryIconRadius = 12;
+  static const double categoryTilePadding = 8;
+  static const double categoryGridSpacing = 10;
   static const double dotSm = 7;
   static const double dotMd = 10;
   static const double dotLg = 14;

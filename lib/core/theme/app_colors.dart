@@ -75,6 +75,20 @@ class AppColors extends ThemeExtension<AppColors> {
     return Color(val);
   }
 
+  /// Derives a readable presentation accent from [base] for the active
+  /// [brightness] without altering the persisted category color.
+  static Color adaptiveAccent(Color base, Brightness brightness) {
+    final luminance = base.computeLuminance();
+    final hsl = HSLColor.fromColor(base);
+    if (brightness == Brightness.dark && luminance < 0.18) {
+      return hsl.withLightness(0.62).toColor();
+    }
+    if (brightness == Brightness.light && luminance > 0.72) {
+      return hsl.withLightness(0.36).toColor();
+    }
+    return base;
+  }
+
   /// Positive / income color (sage green).
   final Color income;
 

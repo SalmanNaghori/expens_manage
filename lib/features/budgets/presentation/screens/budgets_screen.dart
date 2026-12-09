@@ -26,7 +26,6 @@ import 'package:expens_manage/shared/widgets/staggered_entrance.dart';
 import 'package:expens_manage/shared/widgets/status_chip.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Opens the Add/Edit budget modal bottom sheet over the root navigator so the
@@ -243,7 +242,8 @@ class _MonthSwitcherRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final disableAnimations = MediaQuery.disableAnimationsOf(context);
-    final label = DateFormat('MMMM yyyy').format(monthUtc.toLocal());
+    final locale = Localizations.maybeLocaleOf(context)?.languageCode;
+    final label = AppDateUtils.formatFullMonthYear(monthUtc, locale: locale);
 
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -479,66 +479,69 @@ class _BudgetCategoryCard extends StatelessWidget {
         );
       },
       closedBuilder: (BuildContext ctx, VoidCallback openContainer) {
-        return InkWell(
-          onTap: openContainer,
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.md),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Row(
-                  children: <Widget>[
-                    CategoryAvatar(
-                      iconName: category?.iconName ?? 'pie_chart',
-                      colorValue: category?.colorValue,
-                      size: AppDimens.avatarLg,
-                    ),
-                    const SizedBox(width: AppSpacing.ms),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: <Widget>[
-                          Text(
-                            item.budget.name,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: textTheme.titleMedium,
-                          ),
-                          Row(
-                            children: <Widget>[
-                              AmountText(
-                                amountMinor: item.spentMinor,
-                                currencyCode: currency,
-                                style: textTheme.bodySmall,
-                                color: scheme.onSurfaceVariant,
-                              ),
-                              Text(
-                                ' / ',
-                                style: textTheme.bodySmall?.copyWith(
+        return Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            onTap: openContainer,
+            child: Padding(
+              padding: const EdgeInsets.all(AppSpacing.md),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Row(
+                    children: <Widget>[
+                      CategoryAvatar(
+                        iconName: category?.iconName ?? 'pie_chart',
+                        colorValue: category?.colorValue,
+                        size: AppDimens.avatarLg,
+                      ),
+                      const SizedBox(width: AppSpacing.ms),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Text(
+                              item.budget.name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: textTheme.titleMedium,
+                            ),
+                            Row(
+                              children: <Widget>[
+                                AmountText(
+                                  amountMinor: item.spentMinor,
+                                  currencyCode: currency,
+                                  style: textTheme.bodySmall,
                                   color: scheme.onSurfaceVariant,
                                 ),
-                              ),
-                              AmountText(
-                                amountMinor: item.effectiveLimitMinor,
-                                currencyCode: currency,
-                                style: textTheme.bodySmall,
-                                color: scheme.onSurfaceVariant,
-                              ),
-                            ],
-                          ),
-                        ],
+                                Text(
+                                  ' / ',
+                                  style: textTheme.bodySmall?.copyWith(
+                                    color: scheme.onSurfaceVariant,
+                                  ),
+                                ),
+                                AmountText(
+                                  amountMinor: item.effectiveLimitMinor,
+                                  currencyCode: currency,
+                                  style: textTheme.bodySmall,
+                                  color: scheme.onSurfaceVariant,
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                    StatusChip(label: statusLabel, color: barColor),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.ms),
-                _AnimatedPaceProgressBar(
-                  ratio: item.clampedRatio,
-                  paceRatio: paceRatio,
-                  barColor: barColor,
-                ),
-              ],
+                      StatusChip(label: statusLabel, color: barColor),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.ms),
+                  _AnimatedPaceProgressBar(
+                    ratio: item.clampedRatio,
+                    paceRatio: paceRatio,
+                    barColor: barColor,
+                  ),
+                ],
+              ),
             ),
           ),
         );
@@ -648,14 +651,7 @@ class _BudgetFormSheet extends StatefulWidget {
 class _BudgetFormSheetState extends State<_BudgetFormSheet> {
   late final TextEditingController _nameController;
   late final TextEditingController _limitController;
-  late BudgetPeriod _period;
-  String? _categoryUid;
-  late DateTime _startDateUtc;
-  DateTime? _endDateUtc;
-  late double _alertPercent;
-  late bool _rollover;
-  String? _errorText;
-  bool _submitting = false;
+  late final ValueNotifier<_BudgetFormStateData> _formNotifier;
 
   @override
   void initState() {
@@ -669,62 +665,71 @@ class _BudgetFormSheetState extends State<_BudgetFormSheet> {
           ? ''
           : MoneyUtils.toDecimalString(existing.limitMinor),
     );
-    _period = existing?.period ?? BudgetPeriod.monthly;
-    _categoryUid = existing?.categoryUid ?? widget.suggestedCategoryUid;
-    _startDateUtc = existing?.startDateUtc ?? AppDateUtils.nowUtc();
-    _endDateUtc = existing?.endDateUtc;
-    _alertPercent = (existing?.alertThresholdPercent ?? 80).toDouble().clamp(
-      50,
-      100,
+    _formNotifier = ValueNotifier<_BudgetFormStateData>(
+      _BudgetFormStateData(
+        period: existing?.period ?? BudgetPeriod.monthly,
+        categoryUid: existing?.categoryUid ?? widget.suggestedCategoryUid,
+        startDateUtc: existing?.startDateUtc ?? AppDateUtils.nowUtc(),
+        endDateUtc: existing?.endDateUtc,
+        alertPercent: (existing?.alertThresholdPercent ?? 80).toDouble().clamp(
+          50,
+          100,
+        ),
+        rollover: existing?.rolloverEnabled ?? false,
+      ),
     );
-    _rollover = existing?.rolloverEnabled ?? false;
   }
 
   @override
   void dispose() {
     _nameController.dispose();
     _limitController.dispose();
+    _formNotifier.dispose();
     super.dispose();
   }
 
-  int _daysForPeriod() {
-    return switch (_period) {
+  int _daysForPeriod(_BudgetFormStateData form) {
+    return switch (form.period) {
       BudgetPeriod.weekly => 7,
       BudgetPeriod.monthly => 30,
       BudgetPeriod.custom =>
-        _endDateUtc != null
-            ? math.max(1, _endDateUtc!.difference(_startDateUtc).inDays + 1)
+        form.endDateUtc != null
+            ? math.max(
+                1,
+                form.endDateUtc!.difference(form.startDateUtc).inDays + 1,
+              )
             : 30,
     };
   }
 
   Future<void> _submit() async {
-    setState(() {
-      _errorText = null;
-      _submitting = true;
-    });
+    _formNotifier.value = _formNotifier.value.copyWith(
+      clearError: true,
+      submitting: true,
+    );
 
     final int limitMinor;
     try {
       limitMinor = MoneyUtils.parseToMinorUnits(_limitController.text);
     } catch (_) {
-      setState(() {
-        _errorText = 'Enter a valid budget limit.';
-        _submitting = false;
-      });
+      _formNotifier.value = _formNotifier.value.copyWith(
+        errorText: 'Enter a valid budget limit.',
+        submitting: false,
+      );
       return;
     }
 
+    final form = _formNotifier.value;
     final ok = await context.read<BudgetsCubit>().saveBudget(
       existing: widget.existing,
       name: _nameController.text,
-      categoryUid: _categoryUid,
+      categoryUid: form.categoryUid,
       limitMinor: limitMinor,
-      period: _period,
-      startDateUtc: _startDateUtc,
-      endDateUtc: _endDateUtc,
-      alertThresholdPercent: _alertPercent.round(),
-      rolloverEnabled: _rollover,
+      period: form.period,
+      startDateUtc: form.startDateUtc,
+      endDateUtc: form.endDateUtc,
+      alertThresholdPercent: form.alertPercent.round(),
+      rolloverEnabled: form.rollover,
     );
 
     if (!mounted) {
@@ -736,7 +741,7 @@ class _BudgetFormSheetState extends State<_BudgetFormSheet> {
         Navigator.of(context).pop(true);
       }
     } else {
-      setState(() => _submitting = false);
+      _formNotifier.value = _formNotifier.value.copyWith(submitting: false);
     }
   }
 
@@ -747,176 +752,248 @@ class _BudgetFormSheetState extends State<_BudgetFormSheet> {
     final textTheme = Theme.of(context).textTheme;
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
 
-    int? parsedMinor;
-    try {
-      if (_limitController.text.trim().isNotEmpty) {
-        parsedMinor = MoneyUtils.parseToMinorUnits(_limitController.text);
-      }
-    } catch (_) {
-      parsedMinor = null;
-    }
-    final perDayMinor = parsedMinor != null && parsedMinor > 0
-        ? (parsedMinor / _daysForPeriod()).round()
-        : null;
-
     return Padding(
       padding: EdgeInsets.only(bottom: bottomInset),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          Flexible(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.md,
-                AppSpacing.md,
-                AppSpacing.md,
-                AppSpacing.sm,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: <Widget>[
-                  Text(
-                    widget.existing == null
-                        ? AppStrings.addBudgetLabel
-                        : 'Edit Budget',
-                    style: textTheme.titleLarge,
+      child: ValueListenableBuilder<_BudgetFormStateData>(
+        valueListenable: _formNotifier,
+        builder: (context, form, _) {
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Flexible(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.md,
+                    AppSpacing.md,
+                    AppSpacing.md,
+                    AppSpacing.sm,
                   ),
-                  const SizedBox(height: AppSpacing.md),
-                  Text('Category', style: textTheme.labelLarge),
-                  const SizedBox(height: AppSpacing.sm),
-                  Wrap(
-                    spacing: AppSpacing.sm,
-                    runSpacing: AppSpacing.sm,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: <Widget>[
-                      ChoiceChip(
-                        avatar: const Icon(
-                          Icons.all_inclusive_rounded,
-                          size: AppDimens.iconSm,
-                        ),
-                        label: const Text('Overall'),
-                        selected: _categoryUid == null,
-                        onSelected: (_) => setState(() => _categoryUid = null),
-                      ),
-                      ...widget.categories.map((Category c) {
-                        final selected = _categoryUid == c.uid;
-                        return ChoiceChip(
-                          avatar: CategoryAvatar(
-                            iconName: c.iconName,
-                            colorValue: c.colorValue,
-                            size: AppDimens.avatarSm,
-                          ),
-                          label: Text(c.name),
-                          selected: selected,
-                          onSelected: (_) {
-                            setState(() {
-                              _categoryUid = c.uid;
-                              if (_nameController.text.trim().isEmpty) {
-                                _nameController.text = c.name;
-                              }
-                            });
-                          },
-                        );
-                      }),
-                    ],
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  TextField(
-                    controller: _nameController,
-                    decoration: const InputDecoration(labelText: 'Budget Name'),
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  TextField(
-                    controller: _limitController,
-                    keyboardType: const TextInputType.numberWithOptions(
-                      decimal: true,
-                    ),
-                    style: AppTextStyles.amountMedium(context),
-                    onChanged: (_) => setState(() {}),
-                    decoration: InputDecoration(
-                      labelText: 'Budget Limit',
-                      prefixText: '${CurrencyFormatter.symbolFor(currency)} ',
-                      helperText: perDayMinor == null
-                          ? null
-                          : '${CurrencyFormatter.format(perDayMinor, currencyCode: currency)} / day',
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  SegmentedButton<BudgetPeriod>(
-                    segments: const <ButtonSegment<BudgetPeriod>>[
-                      ButtonSegment<BudgetPeriod>(
-                        value: BudgetPeriod.monthly,
-                        label: Text('Monthly'),
-                      ),
-                      ButtonSegment<BudgetPeriod>(
-                        value: BudgetPeriod.weekly,
-                        label: Text('Weekly'),
-                      ),
-                      ButtonSegment<BudgetPeriod>(
-                        value: BudgetPeriod.custom,
-                        label: Text('Custom'),
-                      ),
-                    ],
-                    selected: <BudgetPeriod>{_period},
-                    onSelectionChanged: (Set<BudgetPeriod> s) {
-                      setState(() => _period = s.first);
-                    },
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: <Widget>[
-                      Text('Alert threshold', style: textTheme.labelLarge),
                       Text(
-                        '${_alertPercent.round()}%',
-                        style: textTheme.labelLarge?.copyWith(
-                          color: scheme.primary,
-                          fontWeight: FontWeight.w700,
+                        widget.existing == null
+                            ? AppStrings.addBudgetLabel
+                            : 'Edit Budget',
+                        style: textTheme.titleLarge,
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      Text('Category', style: textTheme.labelLarge),
+                      const SizedBox(height: AppSpacing.sm),
+                      Wrap(
+                        spacing: AppSpacing.sm,
+                        runSpacing: AppSpacing.sm,
+                        children: <Widget>[
+                          ChoiceChip(
+                            avatar: const Icon(
+                              Icons.all_inclusive_rounded,
+                              size: AppDimens.iconSm,
+                            ),
+                            label: const Text('Overall'),
+                            selected: form.categoryUid == null,
+                            onSelected: (_) {
+                              _formNotifier.value = form.copyWith(
+                                clearCategory: true,
+                              );
+                            },
+                          ),
+                          ...widget.categories.map((Category c) {
+                            final selected = form.categoryUid == c.uid;
+                            return ChoiceChip(
+                              avatar: CategoryAvatar(
+                                iconName: c.iconName,
+                                colorValue: c.colorValue,
+                                size: AppDimens.avatarSm,
+                              ),
+                              label: Text(c.name),
+                              selected: selected,
+                              onSelected: (_) {
+                                if (_nameController.text.trim().isEmpty) {
+                                  _nameController.text = c.name;
+                                }
+                                _formNotifier.value = form.copyWith(
+                                  categoryUid: c.uid,
+                                );
+                              },
+                            );
+                          }),
+                        ],
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      TextField(
+                        controller: _nameController,
+                        decoration: const InputDecoration(
+                          labelText: 'Budget Name',
                         ),
                       ),
+                      const SizedBox(height: AppSpacing.sm),
+                      ListenableBuilder(
+                        listenable: _limitController,
+                        builder: (context, _) {
+                          int? parsedMinor;
+                          try {
+                            if (_limitController.text.trim().isNotEmpty) {
+                              parsedMinor = MoneyUtils.parseToMinorUnits(
+                                _limitController.text,
+                              );
+                            }
+                          } catch (_) {
+                            parsedMinor = null;
+                          }
+                          final perDayMinor =
+                              parsedMinor != null && parsedMinor > 0
+                              ? (parsedMinor / _daysForPeriod(form)).round()
+                              : null;
+                          return TextField(
+                            controller: _limitController,
+                            keyboardType: const TextInputType.numberWithOptions(
+                              decimal: true,
+                            ),
+                            style: AppTextStyles.amountMedium(context),
+                            decoration: InputDecoration(
+                              labelText: 'Budget Limit',
+                              prefixText:
+                                  '${CurrencyFormatter.symbolFor(currency)} ',
+                              helperText: perDayMinor == null
+                                  ? null
+                                  : '${CurrencyFormatter.format(perDayMinor, currencyCode: currency)} / day',
+                            ),
+                          );
+                        },
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      SegmentedButton<BudgetPeriod>(
+                        segments: const <ButtonSegment<BudgetPeriod>>[
+                          ButtonSegment<BudgetPeriod>(
+                            value: BudgetPeriod.monthly,
+                            label: Text('Monthly'),
+                          ),
+                          ButtonSegment<BudgetPeriod>(
+                            value: BudgetPeriod.weekly,
+                            label: Text('Weekly'),
+                          ),
+                          ButtonSegment<BudgetPeriod>(
+                            value: BudgetPeriod.custom,
+                            label: Text('Custom'),
+                          ),
+                        ],
+                        selected: <BudgetPeriod>{form.period},
+                        onSelectionChanged: (Set<BudgetPeriod> s) {
+                          _formNotifier.value = form.copyWith(period: s.first);
+                        },
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: <Widget>[
+                          Text('Alert threshold', style: textTheme.labelLarge),
+                          Text(
+                            '${form.alertPercent.round()}%',
+                            style: textTheme.labelLarge?.copyWith(
+                              color: scheme.primary,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ],
+                      ),
+                      Slider(
+                        value: form.alertPercent,
+                        min: 50,
+                        max: 100,
+                        divisions: 10,
+                        label: '${form.alertPercent.round()}%',
+                        onChanged: (double v) {
+                          _formNotifier.value = form.copyWith(alertPercent: v);
+                        },
+                      ),
+                      SwitchListTile(
+                        contentPadding: EdgeInsets.zero,
+                        value: form.rollover,
+                        onChanged: (bool v) {
+                          _formNotifier.value = form.copyWith(rollover: v);
+                        },
+                        title: const Text('Rollover unused balance'),
+                      ),
+                      if (form.errorText != null) ...<Widget>[
+                        const SizedBox(height: AppSpacing.xs),
+                        Text(
+                          form.errorText!,
+                          style: textTheme.bodySmall?.copyWith(
+                            color: scheme.error,
+                          ),
+                        ),
+                      ],
                     ],
                   ),
-                  Slider(
-                    value: _alertPercent,
-                    min: 50,
-                    max: 100,
-                    divisions: 10,
-                    label: '${_alertPercent.round()}%',
-                    onChanged: (double v) => setState(() => _alertPercent = v),
+                ),
+              ),
+              SafeArea(
+                top: false,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.md,
+                    AppSpacing.sm,
+                    AppSpacing.md,
+                    AppSpacing.md,
                   ),
-                  SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    value: _rollover,
-                    onChanged: (bool v) => setState(() => _rollover = v),
-                    title: const Text('Rollover unused balance'),
-                  ),
-                  if (_errorText != null) ...<Widget>[
-                    const SizedBox(height: AppSpacing.xs),
-                    Text(
-                      _errorText!,
-                      style: textTheme.bodySmall?.copyWith(color: scheme.error),
+                  child: FilledButton(
+                    onPressed: form.submitting ? null : _submit,
+                    child: Text(
+                      form.submitting ? 'Saving...' : AppStrings.saveLabel,
                     ),
-                  ],
-                ],
+                  ),
+                ),
               ),
-            ),
-          ),
-          SafeArea(
-            top: false,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.md,
-                AppSpacing.sm,
-                AppSpacing.md,
-                AppSpacing.md,
-              ),
-              child: FilledButton(
-                onPressed: _submitting ? null : _submit,
-                child: Text(_submitting ? 'Saving...' : AppStrings.saveLabel),
-              ),
-            ),
-          ),
-        ],
+            ],
+          );
+        },
       ),
+    );
+  }
+}
+
+class _BudgetFormStateData {
+  const _BudgetFormStateData({
+    required this.period,
+    required this.categoryUid,
+    required this.startDateUtc,
+    required this.endDateUtc,
+    required this.alertPercent,
+    required this.rollover,
+    this.errorText,
+    this.submitting = false,
+  });
+
+  final BudgetPeriod period;
+  final String? categoryUid;
+  final DateTime startDateUtc;
+  final DateTime? endDateUtc;
+  final double alertPercent;
+  final bool rollover;
+  final String? errorText;
+  final bool submitting;
+
+  _BudgetFormStateData copyWith({
+    BudgetPeriod? period,
+    String? categoryUid,
+    bool clearCategory = false,
+    DateTime? startDateUtc,
+    DateTime? endDateUtc,
+    double? alertPercent,
+    bool? rollover,
+    String? errorText,
+    bool clearError = false,
+    bool? submitting,
+  }) {
+    return _BudgetFormStateData(
+      period: period ?? this.period,
+      categoryUid: clearCategory ? null : (categoryUid ?? this.categoryUid),
+      startDateUtc: startDateUtc ?? this.startDateUtc,
+      endDateUtc: endDateUtc ?? this.endDateUtc,
+      alertPercent: alertPercent ?? this.alertPercent,
+      rollover: rollover ?? this.rollover,
+      errorText: clearError ? null : (errorText ?? this.errorText),
+      submitting: submitting ?? this.submitting,
     );
   }
 }

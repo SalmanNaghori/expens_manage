@@ -1,6 +1,7 @@
 import 'package:expens_manage/core/notifications/notification_service.dart';
 import 'package:expens_manage/features/accounts/data/services/account_seeder.dart';
 import 'package:expens_manage/features/categories/data/services/category_seeder.dart';
+import 'package:expens_manage/features/loans/domain/usecases/loan_usecases.dart';
 import 'package:expens_manage/features/permissions/presentation/controller/permission_cubit.dart';
 import 'package:expens_manage/features/profiles/data/services/profile_migration_service.dart';
 import 'package:expens_manage/features/profiles/presentation/controller/active_profile_cubit.dart';
@@ -21,6 +22,7 @@ class AppInitializer {
     required CategorySeeder categorySeeder,
     NotificationService? notificationService,
     PermissionCubit? permissionCubit,
+    CleanPreLoanTransactionsUseCase? cleanPreLoanTransactions,
     required Talker talker,
   }) : _preferences = preferences,
        _profileMigrationService = profileMigrationService,
@@ -29,6 +31,7 @@ class AppInitializer {
        _categorySeeder = categorySeeder,
        _notificationService = notificationService,
        _permissionCubit = permissionCubit,
+       _cleanPreLoanTransactions = cleanPreLoanTransactions,
        _talker = talker;
 
   /// SharedPreferences key marking that initial defaults were applied.
@@ -53,6 +56,7 @@ class AppInitializer {
   final CategorySeeder _categorySeeder;
   final NotificationService? _notificationService;
   final PermissionCubit? _permissionCubit;
+  final CleanPreLoanTransactionsUseCase? _cleanPreLoanTransactions;
   final Talker _talker;
 
   /// Whether first-launch onboarding still needs to be shown.
@@ -92,7 +96,13 @@ class AppInitializer {
     // 5. Ensure default income & expense categories are seeded.
     await _categorySeeder.seedIfNeeded();
 
-    // 6. Initialize notifications & permission status without requesting OS permissions.
+    // 6. Remove any pre-loan historical EMI transactions from dashboard.
+    final cleaned = await _cleanPreLoanTransactions?.call() ?? 0;
+    if (cleaned > 0) {
+      _talker.info('Cleaned pre-loan EMI transactions count=$cleaned');
+    }
+
+    // 7. Initialize notifications & permission status without requesting OS permissions.
     await _notificationService?.initialize();
     await _permissionCubit?.refreshStatus();
 

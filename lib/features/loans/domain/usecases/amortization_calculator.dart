@@ -226,7 +226,10 @@ abstract final class AmortizationCalculator {
       return sortedPaid;
     }
 
-    final remainingTenure = (loan.tenureMonths - sortedPaid.length).clamp(1, 999);
+    final remainingTenure = (loan.tenureMonths - sortedPaid.length).clamp(
+      1,
+      999,
+    );
     final now = AppDateUtils.nowUtc();
     final emi = loan.emiMinor > 0
         ? loan.emiMinor
@@ -240,6 +243,9 @@ abstract final class AmortizationCalculator {
     final result = <LoanPayment>[...sortedPaid];
     var currentBalance = remainingPrincipal;
     final monthlyRate = loan.interestRateBps / 10000.0 / 12.0;
+    final flatInterest = loan.interestRateBps <= 0
+        ? 0
+        : (remainingPrincipal * monthlyRate).round();
 
     for (var i = 1; i <= remainingTenure && currentBalance > 0; i++) {
       final installmentNum = sortedPaid.length + i;
@@ -248,6 +254,8 @@ abstract final class AmortizationCalculator {
 
       final interest = loan.interestRateBps <= 0
           ? 0
+          : loan.interestMethod == LoanInterestMethod.flat
+          ? flatInterest
           : (currentBalance * monthlyRate).round();
 
       var principal = isLast ? currentBalance : (emi - interest);

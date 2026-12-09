@@ -17,6 +17,8 @@ import 'package:expens_manage/features/categories/domain/entities/category.dart'
 import 'package:expens_manage/features/categories/domain/repositories/category_repository.dart';
 import 'package:expens_manage/features/categories/presentation/controller/categories_cubit.dart';
 import 'package:expens_manage/features/categories/presentation/screens/categories_screen.dart';
+import 'package:expens_manage/features/categories/presentation/screens/category_form_screen.dart';
+import 'package:expens_manage/features/categories/presentation/screens/icon_picker_screen.dart';
 import 'package:expens_manage/features/dashboard/presentation/controller/dashboard_cubit.dart';
 import 'package:expens_manage/features/dashboard/presentation/screens/dashboard_screen.dart';
 import 'package:expens_manage/features/goals/presentation/controller/goals_cubit.dart';
@@ -24,11 +26,15 @@ import 'package:expens_manage/features/goals/presentation/screens/goals_screen.d
 import 'package:expens_manage/features/import_export/presentation/controller/import_export_cubit.dart';
 import 'package:expens_manage/features/import_export/presentation/screens/import_export_screen.dart';
 import 'package:expens_manage/features/loans/presentation/controller/loans_cubit.dart';
+import 'package:expens_manage/features/loans/presentation/screens/add_loan_screen.dart';
 import 'package:expens_manage/features/loans/presentation/screens/loan_detail_screen.dart';
 import 'package:expens_manage/features/loans/presentation/screens/loans_screen.dart';
 import 'package:expens_manage/features/more/presentation/screens/more_screen.dart';
+import 'package:expens_manage/features/notifications/presentation/controller/notification_cubit.dart';
+import 'package:expens_manage/features/notifications/presentation/screens/notifications_screen.dart';
 import 'package:expens_manage/features/onboarding/presentation/controller/onboarding_cubit.dart';
 import 'package:expens_manage/features/onboarding/presentation/screens/onboarding_screen.dart';
+import 'package:expens_manage/features/permissions/presentation/controller/permission_cubit.dart';
 import 'package:expens_manage/features/plan/presentation/screens/plan_screen.dart';
 import 'package:expens_manage/features/reports/presentation/controller/pdf_export_cubit.dart';
 import 'package:expens_manage/features/reports/presentation/controller/reports_cubit.dart';
@@ -37,10 +43,12 @@ import 'package:expens_manage/features/reports/presentation/screens/reports_scre
 import 'package:expens_manage/features/reports/presentation/widgets/report_filter_sheet.dart';
 import 'package:expens_manage/features/settings/presentation/controller/settings_cubit.dart';
 import 'package:expens_manage/features/settings/presentation/screens/exchange_rates_screen.dart';
+import 'package:expens_manage/features/settings/presentation/screens/language_screen.dart';
 import 'package:expens_manage/features/settings/presentation/screens/settings_screen.dart';
 import 'package:expens_manage/features/transactions/presentation/controller/transactions_cubit.dart';
 import 'package:expens_manage/features/transactions/presentation/screens/add_transaction_screen.dart';
-import 'package:expens_manage/features/transactions/presentation/screens/transaction_search_screen.dart';
+import 'package:expens_manage/features/transactions/presentation/screens/calendar_screen.dart';
+import 'package:expens_manage/features/transactions/presentation/screens/transactions_screen.dart';
 import 'package:expens_manage/features/transactions/presentation/widgets/transaction_filter_sheet.dart';
 import 'package:expens_manage/features/trash/presentation/controller/trash_cubit.dart';
 import 'package:expens_manage/features/trash/presentation/screens/trash_screen.dart';
@@ -58,7 +66,8 @@ abstract final class AppRoutes {
   static const String accounts = '/accounts';
   static const String reports = '/reports';
   static const String search = '/search';
-  static const String transactions = '/search';
+  static const String calendar = '/calendar';
+  static const String transactions = '/transactions';
   static const String pdfExport = '/reports/pdf-export';
   static const String plan = '/plan';
   static const String budgets = '/budgets';
@@ -68,12 +77,17 @@ abstract final class AppRoutes {
   static const String loans = '/more/loans';
   static const String goals = '/more/goals';
   static const String settings = '/more/settings';
+  static const String notifications = '/more/notifications';
+  static const String language = '/more/language';
   static const String exchangeRates = '/more/exchange-rates';
   static const String recycleBin = '/more/recycle-bin';
   static const String debugLogs = '/more/debug-logs';
   static const String addTransaction = '/add-transaction';
   static const String accountDetail = '/account-detail';
   static const String accountForm = '/account-form';
+  static const String categoryForm = '/category-form';
+  static const String iconPicker = '/icon-picker';
+  static const String loanForm = '/loan-form';
 }
 
 /// Application [GoRouter] configuration with a 4-tab shell and bottom-right FAB.
@@ -239,12 +253,38 @@ abstract final class AppRouter {
                 GoRoute(
                   path: AppRoutes.search,
                   builder: (BuildContext context, GoRouterState state) {
-                    return const TransactionSearchScreen();
+                    return const TransactionsScreen();
                   },
                 ),
               ],
             ),
           ],
+        ),
+        GoRoute(
+          parentNavigatorKey: _rootNavigatorKey,
+          path: AppRoutes.calendar,
+          pageBuilder: (BuildContext context, GoRouterState state) {
+            return _sharedAxisPage(
+              state: state,
+              child: BlocProvider<TransactionsCubit>(
+                create: (_) => sl<TransactionsCubit>()..load(),
+                child: const CalendarScreen(),
+              ),
+            );
+          },
+        ),
+        GoRoute(
+          parentNavigatorKey: _rootNavigatorKey,
+          path: AppRoutes.transactions,
+          pageBuilder: (BuildContext context, GoRouterState state) {
+            return _sharedAxisPage(
+              state: state,
+              child: BlocProvider<TransactionsCubit>(
+                create: (_) => sl<TransactionsCubit>()..load(),
+                child: const TransactionsScreen(),
+              ),
+            );
+          },
         ),
         GoRoute(
           parentNavigatorKey: _rootNavigatorKey,
@@ -268,6 +308,58 @@ abstract final class AppRouter {
                 value: sl<AccountsCubit>(),
                 child: AccountFormScreen(existing: existing),
               ),
+            );
+          },
+        ),
+        GoRoute(
+          parentNavigatorKey: _rootNavigatorKey,
+          path: AppRoutes.categoryForm,
+          pageBuilder: (BuildContext context, GoRouterState state) {
+            final args = state.extra as CategoryFormArgs?;
+            return _sharedAxisPage(
+              state: state,
+              child: BlocProvider<CategoriesCubit>.value(
+                value: sl<CategoriesCubit>(),
+                child: CategoryFormScreen(
+                  existing: args?.existing,
+                  initialType: args?.initialType ?? CategoryType.expense,
+                ),
+              ),
+            );
+          },
+        ),
+        GoRoute(
+          parentNavigatorKey: _rootNavigatorKey,
+          path: AppRoutes.iconPicker,
+          pageBuilder: (BuildContext context, GoRouterState state) {
+            final initialIconId = state.extra as String? ?? 'solid:tag';
+            return _sharedAxisPage(
+              state: state,
+              child: IconPickerScreen(initialIconId: initialIconId),
+            );
+          },
+        ),
+        GoRoute(
+          parentNavigatorKey: _rootNavigatorKey,
+          path: AppRoutes.loanForm,
+          pageBuilder: (BuildContext context, GoRouterState state) {
+            final args = state.extra as AddLoanArgs?;
+            final accounts = args?.accounts ?? const <Account>[];
+            final child = AddLoanScreen(
+              accounts: accounts,
+              existingLoan: args?.existingLoan,
+            );
+            return _sharedAxisPage(
+              state: state,
+              child: args?.cubit != null
+                  ? BlocProvider<LoansCubit>.value(
+                      value: args!.cubit!,
+                      child: child,
+                    )
+                  : BlocProvider<LoansCubit>(
+                      create: (_) => sl<LoansCubit>()..load(),
+                      child: child,
+                    ),
             );
           },
         ),
@@ -373,6 +465,41 @@ abstract final class AppRouter {
               child: BlocProvider<SettingsCubit>.value(
                 value: sl<SettingsCubit>(),
                 child: const SettingsScreen(),
+              ),
+            );
+          },
+        ),
+        GoRoute(
+          parentNavigatorKey: _rootNavigatorKey,
+          path: AppRoutes.notifications,
+          pageBuilder: (BuildContext context, GoRouterState state) {
+            return _sharedAxisPage(
+              state: state,
+              child: MultiBlocProvider(
+                providers: <BlocProvider<dynamic>>[
+                  if (sl.isRegistered<PermissionCubit>())
+                    BlocProvider<PermissionCubit>.value(
+                      value: sl<PermissionCubit>(),
+                    ),
+                  if (sl.isRegistered<NotificationCubit>())
+                    BlocProvider<NotificationCubit>.value(
+                      value: sl<NotificationCubit>(),
+                    ),
+                ],
+                child: const NotificationsScreen(),
+              ),
+            );
+          },
+        ),
+        GoRoute(
+          parentNavigatorKey: _rootNavigatorKey,
+          path: AppRoutes.language,
+          pageBuilder: (BuildContext context, GoRouterState state) {
+            return _sharedAxisPage(
+              state: state,
+              child: BlocProvider<SettingsCubit>.value(
+                value: sl<SettingsCubit>(),
+                child: const LanguageScreen(),
               ),
             );
           },
@@ -573,7 +700,8 @@ class _AppShellScaffold extends StatelessWidget {
     final disableAnimations = MediaQuery.disableAnimationsOf(context);
 
     final path = GoRouterState.of(context).uri.path;
-    final isTopTab = !Navigator.of(context).canPop() &&
+    final isTopTab =
+        !Navigator.of(context).canPop() &&
         (path == AppRoutes.home ||
             path == AppRoutes.accounts ||
             path == AppRoutes.reports ||
@@ -587,6 +715,21 @@ class _AppShellScaffold extends StatelessWidget {
           ? Hero(
               tag: AddTransactionScreen.heroTag,
               createRectTween: AddTransactionScreen.createHeroRectTween,
+              flightShuttleBuilder:
+                  (
+                    BuildContext flightContext,
+                    Animation<double> animation,
+                    HeroFlightDirection flightDirection,
+                    BuildContext fromHeroContext,
+                    BuildContext toHeroContext,
+                  ) {
+                    final Hero toHero = toHeroContext.widget as Hero;
+                    return Material(
+                      color: Theme.of(flightContext).colorScheme.primary,
+                      shape: const CircleBorder(),
+                      child: toHero.child,
+                    );
+                  },
               child: Material(
                 color: scheme.primary,
                 shape: const CircleBorder(),

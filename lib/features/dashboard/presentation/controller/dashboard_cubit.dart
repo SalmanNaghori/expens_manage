@@ -247,8 +247,10 @@ class DashboardCubit extends Cubit<DashboardState> {
           categories: categories,
           budgets: budgets,
           upcomingEmis: upcoming.take(5).toList(),
-          recentTransactions:
-              filteredTx.where((TransactionEntry t) => !t.isHidden).take(5).toList(),
+          recentTransactions: filteredTx
+              .where((TransactionEntry t) => !t.isHidden)
+              .take(5)
+              .toList(),
           hideBalances: hideBalances,
           goals: goals,
           activeLoansCount: activeLoansCount,

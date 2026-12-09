@@ -32,13 +32,22 @@ class DashboardPlanningCard extends StatefulWidget {
 }
 
 class _DashboardPlanningCardState extends State<DashboardPlanningCard> {
-  _PlanningTab _tab = _PlanningTab.budgets;
-  bool _expanded = false;
+  late final ValueNotifier<_PlanningTab> _tabNotifier;
+  final ValueNotifier<bool> _expandedNotifier = ValueNotifier<bool>(false);
 
   @override
   void initState() {
     super.initState();
-    _tab = _firstAvailableTab(widget.state);
+    _tabNotifier = ValueNotifier<_PlanningTab>(
+      _firstAvailableTab(widget.state),
+    );
+  }
+
+  @override
+  void dispose() {
+    _tabNotifier.dispose();
+    _expandedNotifier.dispose();
+    super.dispose();
   }
 
   _PlanningTab _firstAvailableTab(DashboardSuccess state) {
@@ -64,88 +73,105 @@ class _DashboardPlanningCardState extends State<DashboardPlanningCard> {
       if (state.goals.isNotEmpty) _PlanningTab.goals,
       if (state.upcomingEmis.isNotEmpty) _PlanningTab.emis,
     ];
-    final activeTab = availableTabs.contains(_tab) ? _tab : availableTabs.first;
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-      child: AppCard(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Row(
-              children: <Widget>[
-                Expanded(
-                  child: Wrap(
-                    spacing: AppSpacing.xs,
-                    children: availableTabs.map((_PlanningTab t) {
-                      final selected = t == activeTab;
-                      final label = switch (t) {
-                        _PlanningTab.budgets =>
-                          'Budgets (${state.budgets.length})',
-                        _PlanningTab.goals => 'Goals (${state.goals.length})',
-                        _PlanningTab.emis =>
-                          'EMIs (${state.upcomingEmis.length})',
-                      };
-                      return ChoiceChip(
-                        label: Text(label),
-                        selected: selected,
-                        onSelected: (_) => setState(() => _tab = t),
-                      );
-                    }).toList(),
-                  ),
+    return ValueListenableBuilder<_PlanningTab>(
+      valueListenable: _tabNotifier,
+      builder: (BuildContext context, _PlanningTab currentTab, _) {
+        final activeTab = availableTabs.contains(currentTab)
+            ? currentTab
+            : availableTabs.first;
+        return ValueListenableBuilder<bool>(
+          valueListenable: _expandedNotifier,
+          builder: (BuildContext context, bool expanded, _) {
+            return Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+              child: AppCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Row(
+                      children: <Widget>[
+                        Expanded(
+                          child: Wrap(
+                            spacing: AppSpacing.xs,
+                            children: availableTabs.map((_PlanningTab t) {
+                              final selected = t == activeTab;
+                              final label = switch (t) {
+                                _PlanningTab.budgets =>
+                                  'Budgets (${state.budgets.length})',
+                                _PlanningTab.goals =>
+                                  'Goals (${state.goals.length})',
+                                _PlanningTab.emis =>
+                                  'EMIs (${state.upcomingEmis.length})',
+                              };
+                              return ChoiceChip(
+                                label: Text(label),
+                                selected: selected,
+                                onSelected: (_) => _tabNotifier.value = t,
+                              );
+                            }).toList(),
+                          ),
+                        ),
+                        TextButton(
+                          onPressed: () {
+                            if (activeTab == _PlanningTab.goals) {
+                              context.push(AppRoutes.goals);
+                            } else {
+                              context.go(AppRoutes.plan);
+                            }
+                          },
+                          child: const Text('Manage'),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    AnimatedSize(
+                      duration: disableAnimations
+                          ? AppDurations.zero
+                          : AppDurations.fast,
+                      curve: AppCurves.emphasized,
+                      child: switch (activeTab) {
+                        _PlanningTab.budgets => _buildBudgetsPreview(
+                          state,
+                          expanded,
+                          appColors,
+                          scheme,
+                          textTheme,
+                        ),
+                        _PlanningTab.goals => _buildGoalsPreview(
+                          state,
+                          expanded,
+                          appColors,
+                          scheme,
+                          textTheme,
+                        ),
+                        _PlanningTab.emis => _buildEmisPreview(
+                          state,
+                          expanded,
+                          scheme,
+                          textTheme,
+                          disableAnimations,
+                        ),
+                      },
+                    ),
+                  ],
                 ),
-                TextButton(
-                  onPressed: () {
-                    if (activeTab == _PlanningTab.goals) {
-                      context.push(AppRoutes.goals);
-                    } else {
-                      context.go(AppRoutes.plan);
-                    }
-                  },
-                  child: const Text('Manage'),
-                ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            AnimatedSize(
-              duration: disableAnimations
-                  ? AppDurations.zero
-                  : AppDurations.fast,
-              curve: AppCurves.emphasized,
-              child: switch (activeTab) {
-                _PlanningTab.budgets => _buildBudgetsPreview(
-                  state,
-                  appColors,
-                  scheme,
-                  textTheme,
-                ),
-                _PlanningTab.goals => _buildGoalsPreview(
-                  state,
-                  appColors,
-                  scheme,
-                  textTheme,
-                ),
-                _PlanningTab.emis => _buildEmisPreview(
-                  state,
-                  scheme,
-                  textTheme,
-                  disableAnimations,
-                ),
-              },
-            ),
-          ],
-        ),
-      ),
+              ),
+            );
+          },
+        );
+      },
     );
   }
 
   Widget _buildBudgetsPreview(
     DashboardSuccess state,
+    bool expanded,
     AppColors appColors,
     ColorScheme scheme,
     TextTheme textTheme,
   ) {
-    final visible = _expanded ? state.budgets : state.budgets.take(2).toList();
+    final visible = expanded ? state.budgets : state.budgets.take(2).toList();
     return Column(
       children: <Widget>[
         ...visible.map((BudgetProgress b) {
@@ -165,9 +191,9 @@ class _DashboardPlanningCardState extends State<DashboardPlanningCard> {
         }),
         if (state.budgets.length > 2)
           _ExpandToggle(
-            expanded: _expanded,
+            expanded: expanded,
             extraCount: state.budgets.length - 2,
-            onTap: () => setState(() => _expanded = !_expanded),
+            onTap: () => _expandedNotifier.value = !_expandedNotifier.value,
           ),
       ],
     );
@@ -175,11 +201,12 @@ class _DashboardPlanningCardState extends State<DashboardPlanningCard> {
 
   Widget _buildGoalsPreview(
     DashboardSuccess state,
+    bool expanded,
     AppColors appColors,
     ColorScheme scheme,
     TextTheme textTheme,
   ) {
-    final visible = _expanded ? state.goals : state.goals.take(2).toList();
+    final visible = expanded ? state.goals : state.goals.take(2).toList();
     return Column(
       children: <Widget>[
         ...visible.map((GoalWithProgress g) {
@@ -197,9 +224,9 @@ class _DashboardPlanningCardState extends State<DashboardPlanningCard> {
         }),
         if (state.goals.length > 2)
           _ExpandToggle(
-            expanded: _expanded,
+            expanded: expanded,
             extraCount: state.goals.length - 2,
-            onTap: () => setState(() => _expanded = !_expanded),
+            onTap: () => _expandedNotifier.value = !_expandedNotifier.value,
           ),
       ],
     );
@@ -207,11 +234,12 @@ class _DashboardPlanningCardState extends State<DashboardPlanningCard> {
 
   Widget _buildEmisPreview(
     DashboardSuccess state,
+    bool expanded,
     ColorScheme scheme,
     TextTheme textTheme,
     bool disableAnimations,
   ) {
-    final visible = _expanded
+    final visible = expanded
         ? state.upcomingEmis
         : state.upcomingEmis.take(2).toList();
     return Column(
@@ -233,43 +261,48 @@ class _DashboardPlanningCardState extends State<DashboardPlanningCard> {
               );
             },
             closedBuilder: (BuildContext ctx, VoidCallback openContainer) {
-              return InkWell(
-                onTap: openContainer,
-                borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-                  child: Row(
-                    children: <Widget>[
-                      const Icon(
-                        Icons.event_repeat_rounded,
-                        size: AppDimens.iconMd,
-                      ),
-                      const SizedBox(width: AppSpacing.ms),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: <Widget>[
-                            Text(
-                              emi.loan.name,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: textTheme.titleSmall,
-                            ),
-                            Text(
-                              'Due ${AppDateUtils.formatShortDate(emi.payment.dueDateUtc)}',
-                              style: textTheme.bodySmall?.copyWith(
-                                color: scheme.onSurfaceVariant,
-                              ),
-                            ),
-                          ],
+              return Material(
+                type: MaterialType.transparency,
+                child: InkWell(
+                  onTap: openContainer,
+                  borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      vertical: AppSpacing.xs,
+                    ),
+                    child: Row(
+                      children: <Widget>[
+                        const Icon(
+                          Icons.event_repeat_rounded,
+                          size: AppDimens.iconMd,
                         ),
-                      ),
-                      AmountText(
-                        amountMinor: emi.payment.totalMinor,
-                        currencyCode: state.displayCurrency,
-                        hide: state.hideBalances,
-                      ),
-                    ],
+                        const SizedBox(width: AppSpacing.ms),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: <Widget>[
+                              Text(
+                                emi.loan.name,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: textTheme.titleSmall,
+                              ),
+                              Text(
+                                'Due ${AppDateUtils.formatShortDate(emi.payment.dueDateUtc)}',
+                                style: textTheme.bodySmall?.copyWith(
+                                  color: scheme.onSurfaceVariant,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        AmountText(
+                          amountMinor: emi.payment.totalMinor,
+                          currencyCode: state.displayCurrency,
+                          hide: state.hideBalances,
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               );
@@ -278,9 +311,9 @@ class _DashboardPlanningCardState extends State<DashboardPlanningCard> {
         }),
         if (state.upcomingEmis.length > 2)
           _ExpandToggle(
-            expanded: _expanded,
+            expanded: expanded,
             extraCount: state.upcomingEmis.length - 2,
-            onTap: () => setState(() => _expanded = !_expanded),
+            onTap: () => _expandedNotifier.value = !_expandedNotifier.value,
           ),
       ],
     );

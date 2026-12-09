@@ -40,7 +40,7 @@ final _entities = <obx_int.ModelEntity>[
   obx_int.ModelEntity(
     id: const obx_int.IdUid(1, 6553725407911162075),
     name: 'AccountOb',
-    lastPropertyId: const obx_int.IdUid(17, 1531733857136682301),
+    lastPropertyId: const obx_int.IdUid(23, 5574855187374649026),
     flags: 0,
     properties: <obx_int.ModelProperty>[
       obx_int.ModelProperty(
@@ -146,6 +146,42 @@ final _entities = <obx_int.ModelEntity>[
         type: 9,
         flags: 2048,
         indexId: const obx_int.IdUid(21, 3920326265190117262),
+      ),
+      obx_int.ModelProperty(
+        id: const obx_int.IdUid(18, 5578708208028333259),
+        name: 'accentColorValue',
+        type: 6,
+        flags: 0,
+      ),
+      obx_int.ModelProperty(
+        id: const obx_int.IdUid(19, 6516025788592456741),
+        name: 'accountNumberLast4',
+        type: 9,
+        flags: 0,
+      ),
+      obx_int.ModelProperty(
+        id: const obx_int.IdUid(20, 4476146377957566304),
+        name: 'creditLimitMinor',
+        type: 6,
+        flags: 0,
+      ),
+      obx_int.ModelProperty(
+        id: const obx_int.IdUid(21, 3792714610162387348),
+        name: 'statementDay',
+        type: 6,
+        flags: 0,
+      ),
+      obx_int.ModelProperty(
+        id: const obx_int.IdUid(22, 8441624308896337718),
+        name: 'dueDay',
+        type: 6,
+        flags: 0,
+      ),
+      obx_int.ModelProperty(
+        id: const obx_int.IdUid(23, 5574855187374649026),
+        name: 'notes',
+        type: 9,
+        flags: 0,
       ),
     ],
     relations: <obx_int.ModelRelation>[],
@@ -628,7 +664,7 @@ final _entities = <obx_int.ModelEntity>[
   obx_int.ModelEntity(
     id: const obx_int.IdUid(6, 5184889683101712045),
     name: 'LoanOb',
-    lastPropertyId: const obx_int.IdUid(19, 8682663841272452236),
+    lastPropertyId: const obx_int.IdUid(24, 5154784977409979341),
     flags: 0,
     properties: <obx_int.ModelProperty>[
       obx_int.ModelProperty(
@@ -747,6 +783,36 @@ final _entities = <obx_int.ModelEntity>[
         type: 9,
         flags: 2048,
         indexId: const obx_int.IdUid(28, 4326069351887072072),
+      ),
+      obx_int.ModelProperty(
+        id: const obx_int.IdUid(20, 288811443591002670),
+        name: 'interestMethod',
+        type: 9,
+        flags: 0,
+      ),
+      obx_int.ModelProperty(
+        id: const obx_int.IdUid(21, 1358262062244147207),
+        name: 'lenderName',
+        type: 9,
+        flags: 0,
+      ),
+      obx_int.ModelProperty(
+        id: const obx_int.IdUid(22, 7237274571722161080),
+        name: 'description',
+        type: 9,
+        flags: 0,
+      ),
+      obx_int.ModelProperty(
+        id: const obx_int.IdUid(23, 4877641538820619775),
+        name: 'autoRecord',
+        type: 1,
+        flags: 0,
+      ),
+      obx_int.ModelProperty(
+        id: const obx_int.IdUid(24, 5154784977409979341),
+        name: 'interestCategoryUid',
+        type: 9,
+        flags: 0,
       ),
     ],
     relations: <obx_int.ModelRelation>[],
@@ -978,7 +1044,7 @@ final _entities = <obx_int.ModelEntity>[
   obx_int.ModelEntity(
     id: const obx_int.IdUid(9, 4467679380690981750),
     name: 'TransactionOb',
-    lastPropertyId: const obx_int.IdUid(24, 787865107927472846),
+    lastPropertyId: const obx_int.IdUid(25, 7592710912715724181),
     flags: 0,
     properties: <obx_int.ModelProperty>[
       obx_int.ModelProperty(
@@ -1130,6 +1196,12 @@ final _entities = <obx_int.ModelEntity>[
         id: const obx_int.IdUid(24, 787865107927472846),
         name: 'personUid',
         type: 9,
+        flags: 0,
+      ),
+      obx_int.ModelProperty(
+        id: const obx_int.IdUid(25, 7592710912715724181),
+        name: 'isHidden',
+        type: 1,
         flags: 0,
       ),
     ],
@@ -2251,7 +2323,11 @@ obx_int.ModelDefinition getObjectBoxModel() {
         final typeOffset = fbb.writeString(object.type);
         final currencyOffset = fbb.writeString(object.currency);
         final profileUidOffset = fbb.writeString(object.profileUid);
-        fbb.startTable(18);
+        final accountNumberLast4Offset = fbb.writeString(
+          object.accountNumberLast4,
+        );
+        final notesOffset = fbb.writeString(object.notes);
+        fbb.startTable(24);
         fbb.addInt64(0, object.id);
         fbb.addOffset(1, uidOffset);
         fbb.addOffset(2, userIdOffset);
@@ -2269,6 +2345,12 @@ obx_int.ModelDefinition getObjectBoxModel() {
         fbb.addInt64(14, object.colorValue);
         fbb.addBool(15, object.isArchived);
         fbb.addOffset(16, profileUidOffset);
+        fbb.addInt64(17, object.accentColorValue);
+        fbb.addOffset(18, accountNumberLast4Offset);
+        fbb.addInt64(19, object.creditLimitMinor);
+        fbb.addInt64(20, object.statementDay);
+        fbb.addInt64(21, object.dueDay);
+        fbb.addOffset(22, notesOffset);
         fbb.finish(fbb.endTable());
         return object.id;
       },
@@ -2343,6 +2425,36 @@ obx_int.ModelDefinition getObjectBoxModel() {
           32,
           0,
         );
+        final accentColorValueParam = const fb.Int64Reader().vTableGet(
+          buffer,
+          rootOffset,
+          38,
+          0,
+        );
+        final accountNumberLast4Param = const fb.StringReader(
+          asciiOptimization: true,
+        ).vTableGet(buffer, rootOffset, 40, '');
+        final creditLimitMinorParam = const fb.Int64Reader().vTableGet(
+          buffer,
+          rootOffset,
+          42,
+          0,
+        );
+        final statementDayParam = const fb.Int64Reader().vTableGet(
+          buffer,
+          rootOffset,
+          44,
+          0,
+        );
+        final dueDayParam = const fb.Int64Reader().vTableGet(
+          buffer,
+          rootOffset,
+          46,
+          0,
+        );
+        final notesParam = const fb.StringReader(
+          asciiOptimization: true,
+        ).vTableGet(buffer, rootOffset, 48, '');
         final isArchivedParam = const fb.BoolReader().vTableGet(
           buffer,
           rootOffset,
@@ -2366,6 +2478,12 @@ obx_int.ModelDefinition getObjectBoxModel() {
           currency: currencyParam,
           openingBalanceMinor: openingBalanceMinorParam,
           colorValue: colorValueParam,
+          accentColorValue: accentColorValueParam,
+          accountNumberLast4: accountNumberLast4Param,
+          creditLimitMinor: creditLimitMinorParam,
+          statementDay: statementDayParam,
+          dueDay: dueDayParam,
+          notes: notesParam,
           isArchived: isArchivedParam,
         );
 
@@ -2990,7 +3108,13 @@ obx_int.ModelDefinition getObjectBoxModel() {
         final linkedAccountUidOffset = fbb.writeString(object.linkedAccountUid);
         final statusOffset = fbb.writeString(object.status);
         final profileUidOffset = fbb.writeString(object.profileUid);
-        fbb.startTable(20);
+        final interestMethodOffset = fbb.writeString(object.interestMethod);
+        final lenderNameOffset = fbb.writeString(object.lenderName);
+        final descriptionOffset = fbb.writeString(object.description);
+        final interestCategoryUidOffset = fbb.writeString(
+          object.interestCategoryUid,
+        );
+        fbb.startTable(25);
         fbb.addInt64(0, object.id);
         fbb.addOffset(1, uidOffset);
         fbb.addOffset(2, userIdOffset);
@@ -3010,6 +3134,11 @@ obx_int.ModelDefinition getObjectBoxModel() {
         fbb.addOffset(16, linkedAccountUidOffset);
         fbb.addOffset(17, statusOffset);
         fbb.addOffset(18, profileUidOffset);
+        fbb.addOffset(19, interestMethodOffset);
+        fbb.addOffset(20, lenderNameOffset);
+        fbb.addOffset(21, descriptionOffset);
+        fbb.addBool(22, object.autoRecord);
+        fbb.addOffset(23, interestCategoryUidOffset);
         fbb.finish(fbb.endTable());
         return object.id;
       },
@@ -3063,6 +3192,12 @@ obx_int.ModelDefinition getObjectBoxModel() {
         final nameParam = const fb.StringReader(
           asciiOptimization: true,
         ).vTableGet(buffer, rootOffset, 22, '');
+        final lenderNameParam = const fb.StringReader(
+          asciiOptimization: true,
+        ).vTableGet(buffer, rootOffset, 44, '');
+        final descriptionParam = const fb.StringReader(
+          asciiOptimization: true,
+        ).vTableGet(buffer, rootOffset, 46, '');
         final directionParam = const fb.StringReader(
           asciiOptimization: true,
         ).vTableGet(buffer, rootOffset, 24, '');
@@ -3078,6 +3213,9 @@ obx_int.ModelDefinition getObjectBoxModel() {
           28,
           0,
         );
+        final interestMethodParam = const fb.StringReader(
+          asciiOptimization: true,
+        ).vTableGet(buffer, rootOffset, 42, '');
         final tenureMonthsParam = const fb.Int64Reader().vTableGet(
           buffer,
           rootOffset,
@@ -3102,6 +3240,15 @@ obx_int.ModelDefinition getObjectBoxModel() {
         final statusParam = const fb.StringReader(
           asciiOptimization: true,
         ).vTableGet(buffer, rootOffset, 38, '');
+        final autoRecordParam = const fb.BoolReader().vTableGet(
+          buffer,
+          rootOffset,
+          48,
+          false,
+        );
+        final interestCategoryUidParam = const fb.StringReader(
+          asciiOptimization: true,
+        ).vTableGet(buffer, rootOffset, 50, '');
         final object = LoanOb(
           id: idParam,
           uid: uidParam,
@@ -3114,14 +3261,19 @@ obx_int.ModelDefinition getObjectBoxModel() {
           deviceId: deviceIdParam,
           profileUid: profileUidParam,
           name: nameParam,
+          lenderName: lenderNameParam,
+          description: descriptionParam,
           direction: directionParam,
           principalMinor: principalMinorParam,
           interestRateBps: interestRateBpsParam,
+          interestMethod: interestMethodParam,
           tenureMonths: tenureMonthsParam,
           emiMinor: emiMinorParam,
           startDateMs: startDateMsParam,
           linkedAccountUid: linkedAccountUidParam,
           status: statusParam,
+          autoRecord: autoRecordParam,
+          interestCategoryUid: interestCategoryUidParam,
         );
 
         return object;
@@ -3452,7 +3604,7 @@ obx_int.ModelDefinition getObjectBoxModel() {
         final personUidOffset = object.personUid == null
             ? null
             : fbb.writeString(object.personUid!);
-        fbb.startTable(25);
+        fbb.startTable(26);
         fbb.addInt64(0, object.id);
         fbb.addOffset(1, uidOffset);
         fbb.addOffset(2, userIdOffset);
@@ -3477,6 +3629,7 @@ obx_int.ModelDefinition getObjectBoxModel() {
         fbb.addOffset(21, tagUidsOffset);
         fbb.addOffset(22, placeUidOffset);
         fbb.addOffset(23, personUidOffset);
+        fbb.addBool(24, object.isHidden);
         fbb.finish(fbb.endTable());
         return object.id;
       },
@@ -3576,6 +3729,12 @@ obx_int.ModelDefinition getObjectBoxModel() {
         final personUidParam = const fb.StringReader(
           asciiOptimization: true,
         ).vTableGetNullable(buffer, rootOffset, 50);
+        final isHiddenParam = const fb.BoolReader().vTableGet(
+          buffer,
+          rootOffset,
+          52,
+          false,
+        );
         final object = TransactionOb(
           id: idParam,
           uid: uidParam,
@@ -3601,6 +3760,7 @@ obx_int.ModelDefinition getObjectBoxModel() {
           tagUids: tagUidsParam,
           placeUid: placeUidParam,
           personUid: personUidParam,
+          isHidden: isHiddenParam,
         );
 
         return object;
@@ -5003,6 +5163,36 @@ class AccountOb_ {
   static final profileUid = obx.QueryStringProperty<AccountOb>(
     _entities[0].properties[16],
   );
+
+  /// See [AccountOb.accentColorValue].
+  static final accentColorValue = obx.QueryIntegerProperty<AccountOb>(
+    _entities[0].properties[17],
+  );
+
+  /// See [AccountOb.accountNumberLast4].
+  static final accountNumberLast4 = obx.QueryStringProperty<AccountOb>(
+    _entities[0].properties[18],
+  );
+
+  /// See [AccountOb.creditLimitMinor].
+  static final creditLimitMinor = obx.QueryIntegerProperty<AccountOb>(
+    _entities[0].properties[19],
+  );
+
+  /// See [AccountOb.statementDay].
+  static final statementDay = obx.QueryIntegerProperty<AccountOb>(
+    _entities[0].properties[20],
+  );
+
+  /// See [AccountOb.dueDay].
+  static final dueDay = obx.QueryIntegerProperty<AccountOb>(
+    _entities[0].properties[21],
+  );
+
+  /// See [AccountOb.notes].
+  static final notes = obx.QueryStringProperty<AccountOb>(
+    _entities[0].properties[22],
+  );
 }
 
 /// [BankProfileOb] entity fields to define ObjectBox queries.
@@ -5468,6 +5658,31 @@ class LoanOb_ {
   static final profileUid = obx.QueryStringProperty<LoanOb>(
     _entities[5].properties[18],
   );
+
+  /// See [LoanOb.interestMethod].
+  static final interestMethod = obx.QueryStringProperty<LoanOb>(
+    _entities[5].properties[19],
+  );
+
+  /// See [LoanOb.lenderName].
+  static final lenderName = obx.QueryStringProperty<LoanOb>(
+    _entities[5].properties[20],
+  );
+
+  /// See [LoanOb.description].
+  static final description = obx.QueryStringProperty<LoanOb>(
+    _entities[5].properties[21],
+  );
+
+  /// See [LoanOb.autoRecord].
+  static final autoRecord = obx.QueryBooleanProperty<LoanOb>(
+    _entities[5].properties[22],
+  );
+
+  /// See [LoanOb.interestCategoryUid].
+  static final interestCategoryUid = obx.QueryStringProperty<LoanOb>(
+    _entities[5].properties[23],
+  );
 }
 
 /// [LoanPaymentOb] entity fields to define ObjectBox queries.
@@ -5761,6 +5976,11 @@ class TransactionOb_ {
   /// See [TransactionOb.personUid].
   static final personUid = obx.QueryStringProperty<TransactionOb>(
     _entities[8].properties[23],
+  );
+
+  /// See [TransactionOb.isHidden].
+  static final isHidden = obx.QueryBooleanProperty<TransactionOb>(
+    _entities[8].properties[24],
   );
 }
 

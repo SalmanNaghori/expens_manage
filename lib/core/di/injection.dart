@@ -255,10 +255,14 @@ Future<void> configureDependencies({Talker? talker}) async {
       transactionRepository: sl<TransactionRepository>(),
       categoryRepository: sl<CategoryRepository>(),
       loanRepository: sl<LoanRepository>(),
+      loanPaymentRepository: sl<LoanPaymentRepository>(),
       budgetRepository: sl<BudgetRepository>(),
       bankProfileRepository: sl<BankProfileRepository>(),
+      goalRepository: sl<GoalRepository>(),
+      contributionRepository: sl<GoalContributionRepository>(),
       profileRepository: sl<ProfileRepository>(),
       profileScope: sl<ProfileScope>(),
+      preferences: sl<SharedPreferences>(),
       talker: sl<Talker>(),
     ),
   );
@@ -381,6 +385,8 @@ Future<void> configureDependencies({Talker? talker}) async {
     () => CreateLoanUseCase(
       loanRepository: sl<LoanRepository>(),
       loanPaymentRepository: sl<LoanPaymentRepository>(),
+      transactionRepository: sl<TransactionRepository>(),
+      categoryRepository: sl<CategoryRepository>(),
       deviceIdProvider: sl<DeviceIdProvider>(),
       notificationService: sl<NotificationService>(),
     ),
@@ -401,6 +407,21 @@ Future<void> configureDependencies({Talker? talker}) async {
       categoryRepository: sl<CategoryRepository>(),
       deviceIdProvider: sl<DeviceIdProvider>(),
       notificationService: sl<NotificationService>(),
+    ),
+  );
+  sl.registerLazySingleton<UnmarkEmiPaidUseCase>(
+    () => UnmarkEmiPaidUseCase(
+      loanRepository: sl<LoanRepository>(),
+      loanPaymentRepository: sl<LoanPaymentRepository>(),
+      transactionRepository: sl<TransactionRepository>(),
+      notificationService: sl<NotificationService>(),
+    ),
+  );
+  sl.registerLazySingleton<CleanPreLoanTransactionsUseCase>(
+    () => CleanPreLoanTransactionsUseCase(
+      loanRepository: sl<LoanRepository>(),
+      loanPaymentRepository: sl<LoanPaymentRepository>(),
+      transactionRepository: sl<TransactionRepository>(),
     ),
   );
   sl.registerLazySingleton<GetBudgetsWithProgressUseCase>(
@@ -505,6 +526,7 @@ Future<void> configureDependencies({Talker? talker}) async {
       createLoan: sl<CreateLoanUseCase>(),
       updateLoan: sl<UpdateLoanUseCase>(),
       markEmiPaid: sl<MarkEmiPaidUseCase>(),
+      unmarkEmiPaid: sl<UnmarkEmiPaidUseCase>(),
       loanRepository: sl<LoanRepository>(),
       accountRepository: sl<AccountRepository>(),
       talker: sl<Talker>(),
@@ -645,6 +667,7 @@ Future<void> configureDependencies({Talker? talker}) async {
       categorySeeder: sl<CategorySeeder>(),
       notificationService: sl<NotificationService>(),
       permissionCubit: sl<PermissionCubit>(),
+      cleanPreLoanTransactions: sl<CleanPreLoanTransactionsUseCase>(),
       talker: sl<Talker>(),
     ),
   );

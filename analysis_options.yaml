@@ -3,7 +3,9 @@ include: package:flutter_lints/flutter.yaml
 analyzer:
   exclude:
     - '**/*.g.dart'
+    - '**/*.freezed.dart'
     - '**/objectbox.g.dart'
+    - 'lib/l10n/app_localizations*.dart'
     - build/**
     - android/**
 
@@ -12,14 +14,20 @@ linter:
     always_declare_return_types: true
     avoid_dynamic_calls: true
     avoid_print: true
+    avoid_unnecessary_containers: true
     cancel_subscriptions: true
     close_sinks: true
     directives_ordering: true
     prefer_const_constructors: true
+    prefer_const_constructors_in_immutables: true
     prefer_const_declarations: true
     prefer_const_literals_to_create_immutables: true
     prefer_final_locals: true
     prefer_single_quotes: true
     require_trailing_commas: true
+    sized_box_for_whitespace: true
+    sort_child_properties_last: true
     unawaited_futures: true
+    unnecessary_late: true
     use_key_in_widget_constructors: true
+    use_super_parameters: true

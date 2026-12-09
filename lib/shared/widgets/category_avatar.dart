@@ -1,7 +1,11 @@
 import 'package:expens_manage/core/theme/app_colors.dart';
+import 'package:expens_manage/core/theme/app_dimens.dart';
+import 'package:expens_manage/core/theme/font_awesome_icon_resolver.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Circular category icon badge tinted with the category's color.
+/// Circular category icon badge tinted with the category's background color,
+/// displaying a high-contrast dark/black icon foreground.
 class CategoryAvatar extends StatelessWidget {
   /// Creates a [CategoryAvatar].
   const CategoryAvatar({
@@ -9,10 +13,11 @@ class CategoryAvatar extends StatelessWidget {
     required this.iconName,
     this.colorValue,
     this.size = 42,
-    this.fallbackIcon = Icons.category_outlined,
+    this.fallbackIcon = FontAwesomeIcons.tag,
+    this.iconColor,
   });
 
-  /// Material icon identifier stored on a `Category`.
+  /// Material or Font Awesome icon identifier stored on a `Category`.
   final String iconName;
 
   /// ARGB color value stored on a `Category`.
@@ -22,50 +27,49 @@ class CategoryAvatar extends StatelessWidget {
   final double size;
 
   /// Fallback icon if [iconName] is unrecognized.
-  final IconData fallbackIcon;
+  final FaIconData fallbackIcon;
 
-  /// Resolves a stored category [iconName] to a Material [IconData].
-  static IconData resolveIcon(String iconName, {IconData? fallback}) {
-    return switch (iconName) {
-      'restaurant' || 'food' => Icons.restaurant_rounded,
-      'shopping_cart' || 'groceries' => Icons.shopping_cart_rounded,
-      'directions_car' || 'transport' => Icons.directions_car_rounded,
-      'receipt_long' || 'bills' => Icons.receipt_long_rounded,
-      'shopping_bag' || 'shopping' => Icons.shopping_bag_rounded,
-      'medical_services' || 'health' => Icons.medical_services_rounded,
-      'movie' || 'entertainment' => Icons.movie_rounded,
-      'flight' || 'travel' => Icons.flight_rounded,
-      'school' || 'education' => Icons.school_rounded,
-      'payments' || 'salary' => Icons.payments_rounded,
-      'work' || 'freelance' => Icons.work_rounded,
-      'trending_up' || 'investment' => Icons.trending_up_rounded,
-      'card_giftcard' || 'gift' => Icons.card_giftcard_rounded,
-      'swap_horiz' || 'transfer' => Icons.swap_horiz_rounded,
-      _ => fallback ?? Icons.category_rounded,
-    };
+  /// Optional foreground icon color override (defaults to black/dark charcoal).
+  final Color? iconColor;
+
+  /// Resolves a stored icon identifier or legacy name to a [FaIconData].
+  static FaIconData resolveIcon(
+    String name, {
+    FaIconData fallback = FontAwesomeIcons.tag,
+  }) {
+    return FontAwesomeIconResolver.resolveIcon(name, fallback: fallback);
   }
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final brightness = Theme.of(context).brightness;
     final appColors = context.appColors;
     final baseColor = AppColors.resolveColor(
       colorValue,
       fallback: iconName == 'transfer' ? appColors.transfer : scheme.primary,
     );
+    final accentColor = AppColors.adaptiveAccent(baseColor, brightness);
+
+    final effectiveIconColor =
+        iconColor ??
+        (brightness == Brightness.dark
+            ? AppColors.warmSurfaceLight
+            : AppColors.onColor(Colors.white));
 
     return Container(
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: baseColor.withValues(alpha: 0.14),
-        shape: BoxShape.circle,
+        color: accentColor.withValues(alpha: 0.18),
+        borderRadius: BorderRadius.circular(AppDimens.categoryIconRadius),
       ),
       alignment: Alignment.center,
-      child: Icon(
-        resolveIcon(iconName, fallback: fallbackIcon),
-        size: size * 0.5,
-        color: baseColor,
+      child: FontAwesomeIconResolver.buildFaIcon(
+        iconName,
+        size: size * 0.48,
+        color: effectiveIconColor,
+        fallback: fallbackIcon,
       ),
     );
   }

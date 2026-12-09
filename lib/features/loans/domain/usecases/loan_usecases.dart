@@ -68,6 +68,31 @@ class LoanWithSummary extends Equatable {
   double get progress =>
       totalInstallments == 0 ? 0.0 : paidInstallments / totalInstallments;
 
+  /// Total scheduled interest across all installments in minor units.
+  int get totalInterestMinor =>
+      payments.fold<int>(0, (int sum, LoanPayment p) => sum + p.interestMinor);
+
+  /// Total scheduled payable amount (principal + interest) in minor units.
+  int get totalPayableMinor {
+    if (payments.isEmpty) {
+      return loan.principalMinor;
+    }
+    return payments.fold<int>(
+      0,
+      (int sum, LoanPayment p) => sum + p.totalMinor,
+    );
+  }
+
+  /// Remaining unpaid interest across future installments in minor units.
+  int get remainingInterestMinor => payments
+      .where((LoanPayment p) => !p.isPaid)
+      .fold<int>(0, (int sum, LoanPayment p) => sum + p.interestMinor);
+
+  /// Remaining unpaid amount including interest in minor units.
+  int get remainingPayableMinor => payments
+      .where((LoanPayment p) => !p.isPaid)
+      .fold<int>(0, (int sum, LoanPayment p) => sum + p.totalMinor);
+
   @override
   List<Object?> get props => <Object?>[
     loan,
@@ -165,21 +190,32 @@ class CreateLoanUseCase {
   const CreateLoanUseCase({
     required LoanRepository loanRepository,
     required LoanPaymentRepository loanPaymentRepository,
+    TransactionRepository? transactionRepository,
+    CategoryRepository? categoryRepository,
     required DeviceIdProvider deviceIdProvider,
     required NotificationService notificationService,
   }) : _loanRepository = loanRepository,
        _loanPaymentRepository = loanPaymentRepository,
+       _transactionRepository = transactionRepository,
+       _categoryRepository = categoryRepository,
        _deviceIdProvider = deviceIdProvider,
        _notificationService = notificationService;
 
   final LoanRepository _loanRepository;
   final LoanPaymentRepository _loanPaymentRepository;
+  final TransactionRepository? _transactionRepository;
+  final CategoryRepository? _categoryRepository;
   final DeviceIdProvider _deviceIdProvider;
   final NotificationService _notificationService;
 
   /// Creates the loan and persists its [LoanPayment] schedule.
+  ///
+  /// When [initialPaidInstallments] > 0 (migrating an ongoing loan), the first
+  /// [initialPaidInstallments] are marked paid without creating transactions.
   Future<Loan> call({
     required String name,
+    String lenderName = '',
+    String description = '',
     required LoanDirection direction,
     required int principalMinor,
     required int interestRateBps,
@@ -188,6 +224,10 @@ class CreateLoanUseCase {
     int? customEmiMinor,
     required DateTime startDateUtc,
     required String linkedAccountUid,
+    int initialPaidInstallments = 0,
+    bool autoRecord = false,
+    String interestCategoryUid = '',
+    bool addAmountToAccount = false,
   }) async {
     final trimmedName = name.trim();
     if (trimmedName.isEmpty) {
@@ -214,6 +254,7 @@ class CreateLoanUseCase {
             method: interestMethod,
           );
 
+    final paidCount = initialPaidInstallments.clamp(0, tenureMonths);
     final loan = Loan(
       uid: UuidUtils.generateV4(),
       createdAt: now,
@@ -222,6 +263,8 @@ class CreateLoanUseCase {
       version: 1,
       deviceId: deviceId,
       name: trimmedName,
+      lenderName: lenderName.trim(),
+      description: description.trim(),
       direction: direction,
       principalMinor: principalMinor,
       interestRateBps: interestRateBps,
@@ -230,7 +273,9 @@ class CreateLoanUseCase {
       emiMinor: computedEmi,
       startDateUtc: AppDateUtils.startOfDayUtc(startDateUtc),
       linkedAccountUid: linkedAccountUid,
-      status: LoanStatus.active,
+      status: paidCount >= tenureMonths ? LoanStatus.closed : LoanStatus.active,
+      autoRecord: autoRecord,
+      interestCategoryUid: interestCategoryUid,
     );
 
     final savedLoan = await _loanRepository.save(loan);
@@ -239,16 +284,66 @@ class CreateLoanUseCase {
       deviceId: deviceId,
     );
 
-    for (final payment in schedule) {
-      await _loanPaymentRepository.save(payment);
+    for (var i = 0; i < schedule.length; i++) {
+      final payment = schedule[i];
+      if (i < paidCount) {
+        await _loanPaymentRepository.save(
+          payment.copyWith(isPaid: true, paidDateUtc: payment.dueDateUtc),
+        );
+      } else {
+        await _loanPaymentRepository.save(payment);
+      }
     }
 
-    if (schedule.isNotEmpty) {
+    final nextUnpaid = schedule.skip(paidCount).toList();
+    if (nextUnpaid.isEmpty) {
+      await _notificationService.cancelReminder(savedLoan.uid);
+    } else {
       await _notificationService.scheduleEmiReminder(
         loanUid: savedLoan.uid,
         loanName: savedLoan.name,
-        dueDateUtc: schedule.first.dueDateUtc,
+        dueDateUtc: nextUnpaid.first.dueDateUtc,
       );
+    }
+
+    if (addAmountToAccount &&
+        paidCount == 0 &&
+        _transactionRepository != null) {
+      final isBorrowed = direction == LoanDirection.borrowed;
+      final txType = isBorrowed
+          ? TransactionType.income
+          : TransactionType.expense;
+      var categoryUid = interestCategoryUid.trim();
+      if (categoryUid.isEmpty && _categoryRepository != null) {
+        final categories = await _categoryRepository.getAll();
+        final targetType = isBorrowed
+            ? CategoryType.income
+            : CategoryType.expense;
+        for (final c in categories) {
+          if (c.type == targetType) {
+            categoryUid = c.uid;
+            break;
+          }
+        }
+      }
+      final tx = TransactionEntry(
+        uid: UuidUtils.generateV4(),
+        createdAt: now,
+        updatedAt: now,
+        syncStatus: SyncStatus.pending,
+        version: 1,
+        deviceId: deviceId,
+        accountUid: linkedAccountUid,
+        categoryUid: categoryUid,
+        type: txType,
+        amountMinor: principalMinor,
+        payee: lenderName.trim().isNotEmpty ? lenderName.trim() : trimmedName,
+        note: isBorrowed
+            ? 'Loan disbursed: $trimmedName'
+            : 'Loan lent: $trimmedName',
+        dateUtc: AppDateUtils.startOfDayUtc(startDateUtc),
+      );
+      await _transactionRepository.save(tx);
     }
 
     return savedLoan;
@@ -278,6 +373,8 @@ class UpdateLoanUseCase {
   Future<Loan> call({
     required Loan existingLoan,
     required String name,
+    String lenderName = '',
+    String description = '',
     required LoanDirection direction,
     required int principalMinor,
     required int interestRateBps,
@@ -286,6 +383,8 @@ class UpdateLoanUseCase {
     int? customEmiMinor,
     required DateTime startDateUtc,
     required String linkedAccountUid,
+    bool? autoRecord,
+    String? interestCategoryUid,
   }) async {
     final trimmedName = name.trim();
     if (trimmedName.isEmpty) {
@@ -314,6 +413,8 @@ class UpdateLoanUseCase {
 
     final updatedLoan = existingLoan.copyWith(
       name: trimmedName,
+      lenderName: lenderName.trim(),
+      description: description.trim(),
       direction: direction,
       principalMinor: principalMinor,
       interestRateBps: interestRateBps,
@@ -322,6 +423,9 @@ class UpdateLoanUseCase {
       emiMinor: computedEmi,
       startDateUtc: AppDateUtils.startOfDayUtc(startDateUtc),
       linkedAccountUid: linkedAccountUid,
+      autoRecord: autoRecord ?? existingLoan.autoRecord,
+      interestCategoryUid:
+          interestCategoryUid ?? existingLoan.interestCategoryUid,
       updatedAt: now,
       version: existingLoan.version + 1,
       syncStatus: SyncStatus.pending,
@@ -330,12 +434,15 @@ class UpdateLoanUseCase {
     final savedLoan = await _loanRepository.save(updatedLoan);
 
     // Load existing schedule
-    final existingPayments =
-        await _loanPaymentRepository.getByLoanUid(savedLoan.uid);
-    final paidPayments =
-        existingPayments.where((LoanPayment p) => p.isPaid).toList();
-    final unpaidPayments =
-        existingPayments.where((LoanPayment p) => !p.isPaid).toList();
+    final existingPayments = await _loanPaymentRepository.getByLoanUid(
+      savedLoan.uid,
+    );
+    final paidPayments = existingPayments
+        .where((LoanPayment p) => p.isPaid)
+        .toList();
+    final unpaidPayments = existingPayments
+        .where((LoanPayment p) => !p.isPaid)
+        .toList();
 
     // Delete existing unpaid payments
     for (final p in unpaidPayments) {
@@ -354,26 +461,32 @@ class UpdateLoanUseCase {
     }
 
     // Update EMI reminders
-    final allPayments =
-        await _loanPaymentRepository.getByLoanUid(savedLoan.uid);
-    final nextUnpaid =
-        allPayments.where((LoanPayment p) => !p.isPaid).toList()
-          ..sort(
-            (LoanPayment a, LoanPayment b) =>
-                a.dueDateUtc.compareTo(b.dueDateUtc),
-          );
+    final allPayments = await _loanPaymentRepository.getByLoanUid(
+      savedLoan.uid,
+    );
+    final nextUnpaid = allPayments.where((LoanPayment p) => !p.isPaid).toList()
+      ..sort(
+        (LoanPayment a, LoanPayment b) => a.dueDateUtc.compareTo(b.dueDateUtc),
+      );
+
+    final targetStatus = nextUnpaid.isEmpty
+        ? LoanStatus.closed
+        : LoanStatus.active;
+    final finalLoan = savedLoan.status == targetStatus
+        ? savedLoan
+        : await _loanRepository.save(savedLoan.copyWith(status: targetStatus));
 
     if (nextUnpaid.isEmpty) {
-      await _notificationService.cancelReminder(savedLoan.uid);
+      await _notificationService.cancelReminder(finalLoan.uid);
     } else {
       await _notificationService.scheduleEmiReminder(
-        loanUid: savedLoan.uid,
-        loanName: savedLoan.name,
+        loanUid: finalLoan.uid,
+        loanName: finalLoan.name,
         dueDateUtc: nextUnpaid.first.dueDateUtc,
       );
     }
 
-    return savedLoan;
+    return finalLoan;
   }
 }
 
@@ -480,5 +593,120 @@ class MarkEmiPaidUseCase {
       }
     }
     return categories.isNotEmpty ? categories.first.uid : '';
+  }
+}
+
+/// Reverts a paid [LoanPayment] back to unpaid, deletes its linked transaction
+/// if one was created, and reopens the [Loan] if it was closed.
+class UnmarkEmiPaidUseCase {
+  /// Creates an [UnmarkEmiPaidUseCase].
+  const UnmarkEmiPaidUseCase({
+    required LoanRepository loanRepository,
+    required LoanPaymentRepository loanPaymentRepository,
+    required TransactionRepository transactionRepository,
+    required NotificationService notificationService,
+  }) : _loanRepository = loanRepository,
+       _loanPaymentRepository = loanPaymentRepository,
+       _transactionRepository = transactionRepository,
+       _notificationService = notificationService;
+
+  final LoanRepository _loanRepository;
+  final LoanPaymentRepository _loanPaymentRepository;
+  final TransactionRepository _transactionRepository;
+  final NotificationService _notificationService;
+
+  /// Marks [payment] unpaid, deletes any linked transaction, and updates loan status.
+  Future<LoanPayment> call({
+    required Loan loan,
+    required LoanPayment payment,
+  }) async {
+    if (!payment.isPaid) {
+      return payment;
+    }
+
+    final linkedUid = payment.linkedTransactionUid;
+    if (linkedUid != null && linkedUid.isNotEmpty) {
+      await _transactionRepository.delete(linkedUid);
+    }
+
+    final now = AppDateUtils.nowUtc();
+    final updatedPayment = await _loanPaymentRepository.save(
+      payment.copyWith(
+        isPaid: false,
+        clearPaidDate: true,
+        clearLinkedTransactionUid: true,
+        updatedAt: now,
+        version: payment.version + 1,
+        syncStatus: SyncStatus.pending,
+      ),
+    );
+
+    if (loan.status == LoanStatus.closed) {
+      await _loanRepository.save(
+        loan.copyWith(
+          status: LoanStatus.active,
+          updatedAt: now,
+          version: loan.version + 1,
+          syncStatus: SyncStatus.pending,
+        ),
+      );
+    }
+
+    final allPayments = await _loanPaymentRepository.getByLoanUid(loan.uid);
+    final nextUnpaid = allPayments.where((LoanPayment p) => !p.isPaid).toList()
+      ..sort(
+        (LoanPayment a, LoanPayment b) => a.dueDateUtc.compareTo(b.dueDateUtc),
+      );
+    if (nextUnpaid.isNotEmpty) {
+      await _notificationService.scheduleEmiReminder(
+        loanUid: loan.uid,
+        loanName: loan.name,
+        dueDateUtc: nextUnpaid.first.dueDateUtc,
+      );
+    }
+
+    return updatedPayment;
+  }
+}
+
+/// Removes any linked dashboard transactions that were previously created for
+/// historical installments whose due date predates the loan's creation date
+/// in the app, while keeping those installments marked paid.
+class CleanPreLoanTransactionsUseCase {
+  /// Creates a [CleanPreLoanTransactionsUseCase].
+  const CleanPreLoanTransactionsUseCase({
+    required LoanRepository loanRepository,
+    required LoanPaymentRepository loanPaymentRepository,
+    required TransactionRepository transactionRepository,
+  }) : _loanRepository = loanRepository,
+       _loanPaymentRepository = loanPaymentRepository,
+       _transactionRepository = transactionRepository;
+
+  final LoanRepository _loanRepository;
+  final LoanPaymentRepository _loanPaymentRepository;
+  final TransactionRepository _transactionRepository;
+
+  /// Deletes pre-loan linked transactions and returns the number removed.
+  Future<int> call() async {
+    final loans = await _loanRepository.getAll();
+    var removedCount = 0;
+    for (final loan in loans) {
+      final createdDay = AppDateUtils.startOfDayUtc(loan.createdAt);
+      final payments = await _loanPaymentRepository.getByLoanUid(loan.uid);
+      for (final p in payments) {
+        final linkedUid = p.linkedTransactionUid;
+        if (p.isPaid &&
+            linkedUid != null &&
+            linkedUid.isNotEmpty &&
+            AppDateUtils.startOfDayUtc(p.dueDateUtc).isBefore(createdDay)) {
+          await _transactionRepository.delete(linkedUid);
+          await _loanPaymentRepository.save(
+            p.copyWith(clearLinkedTransactionUid: true),
+          );
+          removedCount++;
+        }
+      }
+    }
+    return removedCount;
   }
 }

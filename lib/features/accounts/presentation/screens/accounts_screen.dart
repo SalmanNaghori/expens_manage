@@ -34,9 +34,7 @@ class AccountsScreen extends StatelessWidget {
                     ? 'Hide archived accounts'
                     : AppStrings.showArchived,
                 icon: Icon(
-                  showArchived
-                      ? Icons.archive_rounded
-                      : Icons.archive_outlined,
+                  showArchived ? Icons.archive_rounded : Icons.archive_outlined,
                 ),
                 onPressed: () {
                   HapticFeedback.selectionClick();
@@ -180,13 +178,11 @@ class _AccountTile extends StatelessWidget {
                     ),
                     actions: <Widget>[
                       TextButton(
-                        onPressed: () =>
-                            Navigator.of(dialogContext).pop(false),
+                        onPressed: () => Navigator.of(dialogContext).pop(false),
                         child: const Text(AppStrings.cancelLabel),
                       ),
                       FilledButton(
-                        onPressed: () =>
-                            Navigator.of(dialogContext).pop(true),
+                        onPressed: () => Navigator.of(dialogContext).pop(true),
                         child: const Text('Move to bin'),
                       ),
                     ],

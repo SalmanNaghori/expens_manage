@@ -60,6 +60,8 @@ class Loan extends SyncEntity {
     required super.deviceId,
     this.profileUid = '',
     required this.name,
+    this.lenderName = '',
+    this.description = '',
     required this.direction,
     required this.principalMinor,
     required this.interestRateBps,
@@ -69,6 +71,8 @@ class Loan extends SyncEntity {
     required this.startDateUtc,
     required this.linkedAccountUid,
     required this.status,
+    this.autoRecord = false,
+    this.interestCategoryUid = '',
   });
 
   /// Owning `Profile.uid`.
@@ -76,6 +80,12 @@ class Loan extends SyncEntity {
 
   /// Display title of the loan.
   final String name;
+
+  /// Optional bank, lender, or borrower name.
+  final String lenderName;
+
+  /// Optional loan description / notes.
+  final String description;
 
   /// Borrowed vs lent direction.
   final LoanDirection direction;
@@ -104,10 +114,18 @@ class Loan extends SyncEntity {
   /// Current loan status.
   final LoanStatus status;
 
+  /// Whether due installments are recorded automatically on app open.
+  final bool autoRecord;
+
+  /// Optional category UID for interest/EMI transactions.
+  final String interestCategoryUid;
+
   /// Returns a copy with updated fields.
   Loan copyWith({
     String? profileUid,
     String? name,
+    String? lenderName,
+    String? description,
     LoanDirection? direction,
     int? principalMinor,
     int? interestRateBps,
@@ -117,6 +135,8 @@ class Loan extends SyncEntity {
     DateTime? startDateUtc,
     String? linkedAccountUid,
     LoanStatus? status,
+    bool? autoRecord,
+    String? interestCategoryUid,
     DateTime? updatedAt,
     DateTime? deletedAt,
     bool clearDeletedAt = false,
@@ -135,6 +155,8 @@ class Loan extends SyncEntity {
       deviceId: deviceId ?? this.deviceId,
       profileUid: profileUid ?? this.profileUid,
       name: name ?? this.name,
+      lenderName: lenderName ?? this.lenderName,
+      description: description ?? this.description,
       direction: direction ?? this.direction,
       principalMinor: principalMinor ?? this.principalMinor,
       interestRateBps: interestRateBps ?? this.interestRateBps,
@@ -144,6 +166,8 @@ class Loan extends SyncEntity {
       startDateUtc: startDateUtc ?? this.startDateUtc,
       linkedAccountUid: linkedAccountUid ?? this.linkedAccountUid,
       status: status ?? this.status,
+      autoRecord: autoRecord ?? this.autoRecord,
+      interestCategoryUid: interestCategoryUid ?? this.interestCategoryUid,
     );
   }
 
@@ -161,6 +185,8 @@ class Loan extends SyncEntity {
     'deviceId': deviceId,
     'profileUid': profileUid,
     'name': name,
+    'lenderName': lenderName,
+    'description': description,
     'direction': direction.name,
     'principalMinor': principalMinor,
     'interestRateBps': interestRateBps,
@@ -170,6 +196,8 @@ class Loan extends SyncEntity {
     'startDateUtc': AppDateUtils.toIsoUtcString(startDateUtc),
     'linkedAccountUid': linkedAccountUid,
     'status': status.name,
+    'autoRecord': autoRecord,
+    'interestCategoryUid': interestCategoryUid,
   };
 
   @override
@@ -184,6 +212,8 @@ class Loan extends SyncEntity {
     deviceId,
     profileUid,
     name,
+    lenderName,
+    description,
     direction,
     principalMinor,
     interestRateBps,
@@ -193,5 +223,7 @@ class Loan extends SyncEntity {
     startDateUtc,
     linkedAccountUid,
     status,
+    autoRecord,
+    interestCategoryUid,
   ];
 }

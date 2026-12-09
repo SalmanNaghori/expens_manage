@@ -352,14 +352,25 @@ class _ExportBackupView extends StatefulWidget {
 }
 
 class _ExportBackupViewState extends State<_ExportBackupView> {
-  String? _accountUid;
-  String? _categoryUid;
+  final ValueNotifier<String?> _accountUidNotifier = ValueNotifier<String?>(
+    null,
+  );
+  final ValueNotifier<String?> _categoryUidNotifier = ValueNotifier<String?>(
+    null,
+  );
+
+  @override
+  void dispose() {
+    _accountUidNotifier.dispose();
+    _categoryUidNotifier.dispose();
+    super.dispose();
+  }
 
   Future<void> _exportAndShare(String format) async {
     final path = await context.read<ImportExportCubit>().exportFiltered(
       format: format,
-      accountUid: _accountUid,
-      categoryUid: _categoryUid,
+      accountUid: _accountUidNotifier.value,
+      categoryUid: _categoryUidNotifier.value,
     );
     if (path != null && mounted) {
       await SharePlus.instance.share(ShareParams(files: <XFile>[XFile(path)]));
@@ -403,40 +414,54 @@ class _ExportBackupViewState extends State<_ExportBackupView> {
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.md),
       children: <Widget>[
-        DropdownButtonFormField<String?>(
-          initialValue: _accountUid,
-          decoration: const InputDecoration(
-            labelText: AppStrings.fromAccountLabel,
-          ),
-          items: <DropdownMenuItem<String?>>[
-            const DropdownMenuItem<String?>(
-              value: null,
-              child: Text(AppStrings.filterAll),
-            ),
-            ...widget.state.accounts.map(
-              (Account a) =>
-                  DropdownMenuItem<String?>(value: a.uid, child: Text(a.name)),
-            ),
-          ],
-          onChanged: (String? val) => setState(() => _accountUid = val),
+        ValueListenableBuilder<String?>(
+          valueListenable: _accountUidNotifier,
+          builder: (BuildContext context, String? accountUid, _) {
+            return DropdownButtonFormField<String?>(
+              initialValue: accountUid,
+              decoration: const InputDecoration(
+                labelText: AppStrings.fromAccountLabel,
+              ),
+              items: <DropdownMenuItem<String?>>[
+                const DropdownMenuItem<String?>(
+                  value: null,
+                  child: Text(AppStrings.filterAll),
+                ),
+                ...widget.state.accounts.map(
+                  (Account a) => DropdownMenuItem<String?>(
+                    value: a.uid,
+                    child: Text(a.name),
+                  ),
+                ),
+              ],
+              onChanged: (String? val) => _accountUidNotifier.value = val,
+            );
+          },
         ),
         const SizedBox(height: AppSpacing.sm),
-        DropdownButtonFormField<String?>(
-          initialValue: _categoryUid,
-          decoration: const InputDecoration(
-            labelText: AppStrings.categoryLabel,
-          ),
-          items: <DropdownMenuItem<String?>>[
-            const DropdownMenuItem<String?>(
-              value: null,
-              child: Text(AppStrings.filterAll),
-            ),
-            ...widget.state.categories.map(
-              (Category c) =>
-                  DropdownMenuItem<String?>(value: c.uid, child: Text(c.name)),
-            ),
-          ],
-          onChanged: (String? val) => setState(() => _categoryUid = val),
+        ValueListenableBuilder<String?>(
+          valueListenable: _categoryUidNotifier,
+          builder: (BuildContext context, String? categoryUid, _) {
+            return DropdownButtonFormField<String?>(
+              initialValue: categoryUid,
+              decoration: const InputDecoration(
+                labelText: AppStrings.categoryLabel,
+              ),
+              items: <DropdownMenuItem<String?>>[
+                const DropdownMenuItem<String?>(
+                  value: null,
+                  child: Text(AppStrings.filterAll),
+                ),
+                ...widget.state.categories.map(
+                  (Category c) => DropdownMenuItem<String?>(
+                    value: c.uid,
+                    child: Text(c.name),
+                  ),
+                ),
+              ],
+              onChanged: (String? val) => _categoryUidNotifier.value = val,
+            );
+          },
         ),
         const SizedBox(height: AppSpacing.md),
         Wrap(

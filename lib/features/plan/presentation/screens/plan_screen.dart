@@ -40,7 +40,7 @@ class _PlanView extends StatefulWidget {
 class _PlanViewState extends State<_PlanView>
     with SingleTickerProviderStateMixin {
   late final TabController _tabController;
-  int _activeTab = 0;
+  final ValueNotifier<int> _activeTabNotifier = ValueNotifier<int>(0);
 
   @override
   void initState() {
@@ -48,20 +48,21 @@ class _PlanViewState extends State<_PlanView>
     _tabController = TabController(length: 2, vsync: this)
       ..addListener(() {
         if (!_tabController.indexIsChanging &&
-            _tabController.index != _activeTab) {
-          setState(() => _activeTab = _tabController.index);
+            _tabController.index != _activeTabNotifier.value) {
+          _activeTabNotifier.value = _tabController.index;
         }
       });
   }
 
   @override
   void dispose() {
+    _activeTabNotifier.dispose();
     _tabController.dispose();
     super.dispose();
   }
 
   void _onAddPressed(BuildContext context) {
-    if (_activeTab == 0) {
+    if (_activeTabNotifier.value == 0) {
       final state = context.read<BudgetsCubit>().state;
       if (state is BudgetsSuccess) {
         openBudgetFormSheet(context, categories: state.categories);
@@ -90,12 +91,17 @@ class _PlanViewState extends State<_PlanView>
         actions: <Widget>[
           Padding(
             padding: const EdgeInsets.only(right: AppSpacing.sm),
-            child: IconButton.filledTonal(
-              tooltip: _activeTab == 0
-                  ? AppStrings.addBudgetLabel
-                  : AppStrings.addLoanLabel,
-              icon: const Icon(Icons.add_rounded),
-              onPressed: () => _onAddPressed(context),
+            child: ValueListenableBuilder<int>(
+              valueListenable: _activeTabNotifier,
+              builder: (BuildContext context, int activeTab, _) {
+                return IconButton.filledTonal(
+                  tooltip: activeTab == 0
+                      ? AppStrings.addBudgetLabel
+                      : AppStrings.addLoanLabel,
+                  icon: const Icon(Icons.add_rounded),
+                  onPressed: () => _onAddPressed(context),
+                );
+              },
             ),
           ),
         ],
@@ -117,7 +123,7 @@ class _PlanViewState extends State<_PlanView>
               ),
               child: TabBar(
                 controller: _tabController,
-                onTap: (int idx) => setState(() => _activeTab = idx),
+                onTap: (int idx) => _activeTabNotifier.value = idx,
                 indicatorSize: TabBarIndicatorSize.tab,
                 dividerColor: scheme.surface.withValues(alpha: 0),
                 indicator: BoxDecoration(
@@ -135,29 +141,34 @@ class _PlanViewState extends State<_PlanView>
           ),
         ),
       ),
-      body: PageTransitionSwitcher(
-        duration: disableAnimations ? AppDurations.zero : AppDurations.fast,
-        transitionBuilder:
-            (
-              Widget child,
-              Animation<double> primaryAnimation,
-              Animation<double> secondaryAnimation,
-            ) {
-              return FadeThroughTransition(
-                animation: primaryAnimation,
-                secondaryAnimation: secondaryAnimation,
-                child: child,
-              );
-            },
-        child: _activeTab == 0
-            ? BudgetsBody(
-                key: const ValueKey<int>(0),
-                bottomPadding: AppSpacing.shellBottomClearance(context),
-              )
-            : LoansBody(
-                key: const ValueKey<int>(1),
-                bottomPadding: AppSpacing.shellBottomClearance(context),
-              ),
+      body: ValueListenableBuilder<int>(
+        valueListenable: _activeTabNotifier,
+        builder: (BuildContext context, int activeTab, _) {
+          return PageTransitionSwitcher(
+            duration: disableAnimations ? AppDurations.zero : AppDurations.fast,
+            transitionBuilder:
+                (
+                  Widget child,
+                  Animation<double> primaryAnimation,
+                  Animation<double> secondaryAnimation,
+                ) {
+                  return FadeThroughTransition(
+                    animation: primaryAnimation,
+                    secondaryAnimation: secondaryAnimation,
+                    child: child,
+                  );
+                },
+            child: activeTab == 0
+                ? BudgetsBody(
+                    key: const ValueKey<int>(0),
+                    bottomPadding: AppSpacing.shellBottomClearance(context),
+                  )
+                : LoansBody(
+                    key: const ValueKey<int>(1),
+                    bottomPadding: AppSpacing.shellBottomClearance(context),
+                  ),
+          );
+        },
       ),
     );
   }

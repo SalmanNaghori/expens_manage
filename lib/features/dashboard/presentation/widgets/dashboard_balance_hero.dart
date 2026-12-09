@@ -237,7 +237,9 @@ class _AccountCategoryTab extends StatelessWidget {
                     final acc = item.account;
                     final cardColor = Color(acc.colorValue);
                     final accentColor = AppColors.resolveColor(
-                      acc.accentColorValue != 0 ? acc.accentColorValue : acc.colorValue,
+                      acc.accentColorValue != 0
+                          ? acc.accentColorValue
+                          : acc.colorValue,
                       fallback: scheme.primary,
                     );
                     final textColor = AppColors.onColor(cardColor);
@@ -245,7 +247,9 @@ class _AccountCategoryTab extends StatelessWidget {
                     return Container(
                       decoration: BoxDecoration(
                         color: cardColor,
-                        borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+                        borderRadius: BorderRadius.circular(
+                          AppSpacing.radiusMd,
+                        ),
                         border: Border.all(
                           color: accentColor.withValues(alpha: 0.5),
                           width: 1.5,
@@ -391,7 +395,8 @@ class DashboardBalanceHero extends StatelessWidget {
                         HapticFeedback.selectionClick();
                         MonthPickerSheet.show(
                           context,
-                          selectedDate: state.selectedMonthUtc ?? DateTime.now(),
+                          selectedDate:
+                              state.selectedMonthUtc ?? DateTime.now(),
                           onMonthSelected: (DateTime date) {
                             context.read<DashboardCubit>().setMonth(date);
                           },
@@ -405,7 +410,9 @@ class DashboardBalanceHero extends StatelessWidget {
                         ),
                         decoration: BoxDecoration(
                           color: scheme.surfaceContainerHigh,
-                          borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
+                          borderRadius: BorderRadius.circular(
+                            AppSpacing.radiusSm,
+                          ),
                         ),
                         child: Row(
                           children: <Widget>[
@@ -437,7 +444,9 @@ class DashboardBalanceHero extends StatelessWidget {
                         size: AppSpacing.iconSm,
                         color: scheme.onSurfaceVariant,
                       ),
-                      tooltip: state.hideBalances ? 'Show balance' : 'Hide balance',
+                      tooltip: state.hideBalances
+                          ? 'Show balance'
+                          : 'Hide balance',
                       onPressed: () {
                         HapticFeedback.selectionClick();
                         context.read<DashboardCubit>().toggleHideBalances();
@@ -486,11 +495,7 @@ class DashboardBalanceHero extends StatelessWidget {
                     ),
                   ),
 
-                  Container(
-                    width: 1,
-                    height: 36,
-                    color: scheme.outlineVariant,
-                  ),
+                  Container(width: 1, height: 36, color: scheme.outlineVariant),
 
                   // Out Column
                   Expanded(
@@ -505,11 +510,7 @@ class DashboardBalanceHero extends StatelessWidget {
                     ),
                   ),
 
-                  Container(
-                    width: 1,
-                    height: 36,
-                    color: scheme.outlineVariant,
-                  ),
+                  Container(width: 1, height: 36, color: scheme.outlineVariant),
 
                   // Kept Column
                   Expanded(

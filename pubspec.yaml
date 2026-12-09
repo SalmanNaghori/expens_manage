@@ -1,5 +1,5 @@
 name: expens_manage
-description: "A new Flutter project."
+description: "Offline-first personal expense, account, budget, loan, goal, and analytics manager built with Flutter, ObjectBox, Cubit, and GoRouter."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -64,10 +64,13 @@ dependencies:
   flutter_animate: ^4.5.2
   animations: ^2.2.0
   google_fonts: ^8.2.1
+  font_awesome_flutter: ^11.0.0
+  freezed_annotation: ^3.0.0
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  freezed: ^4.0.0
 
   # The "flutter_lints" package below contains a set of recommended lints to
   # encourage good coding practices. The lint set provided by the package is
@@ -79,16 +82,14 @@ dev_dependencies:
   bloc_test: ^10.0.0
   mocktail: ^1.0.5
   objectbox_generator: ^6.0.0-rc.1
+  analyzer: 14.5.0
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
 
 # The following section is specific to Flutter packages.
 flutter:
-
-  # The following line ensures that the Material Icons font is
-  # included with your application, so that you can use the icons in
-  # the material Icons class.
+  generate: true
   uses-material-design: true
 
   # To add assets to your application, add an assets section, like this:

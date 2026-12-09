@@ -18,6 +18,8 @@ class LoanOb {
     required this.deviceId,
     this.profileUid = '',
     required this.name,
+    this.lenderName = '',
+    this.description = '',
     required this.direction,
     required this.principalMinor,
     required this.interestRateBps,
@@ -27,6 +29,8 @@ class LoanOb {
     required this.startDateMs,
     required this.linkedAccountUid,
     required this.status,
+    this.autoRecord = false,
+    this.interestCategoryUid = '',
   });
 
   /// Maps a domain [Loan] into a [LoanOb].
@@ -43,6 +47,8 @@ class LoanOb {
       deviceId: domain.deviceId,
       profileUid: domain.profileUid,
       name: domain.name,
+      lenderName: domain.lenderName,
+      description: domain.description,
       direction: domain.direction.name,
       principalMinor: domain.principalMinor,
       interestRateBps: domain.interestRateBps,
@@ -52,6 +58,8 @@ class LoanOb {
       startDateMs: domain.startDateUtc.toUtc().millisecondsSinceEpoch,
       linkedAccountUid: domain.linkedAccountUid,
       status: domain.status.name,
+      autoRecord: domain.autoRecord,
+      interestCategoryUid: domain.interestCategoryUid,
     );
   }
 
@@ -73,6 +81,8 @@ class LoanOb {
   String profileUid;
 
   String name;
+  String lenderName;
+  String description;
   String direction;
   int principalMinor;
   int interestRateBps;
@@ -85,6 +95,8 @@ class LoanOb {
   String linkedAccountUid;
 
   String status;
+  bool autoRecord;
+  String interestCategoryUid;
 
   /// Converts this ObjectBox record into a domain [Loan].
   Loan toDomain() {
@@ -101,6 +113,8 @@ class LoanOb {
       deviceId: deviceId,
       profileUid: profileUid,
       name: name,
+      lenderName: lenderName,
+      description: description,
       direction: LoanDirection.fromString(direction),
       principalMinor: principalMinor,
       interestRateBps: interestRateBps,
@@ -113,6 +127,8 @@ class LoanOb {
       ),
       linkedAccountUid: linkedAccountUid,
       status: LoanStatus.fromString(status),
+      autoRecord: autoRecord,
+      interestCategoryUid: interestCategoryUid,
     );
   }
 }

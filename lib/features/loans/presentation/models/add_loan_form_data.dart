@@ -4,7 +4,7 @@ part 'add_loan_form_data.freezed.dart';
 
 /// Form state model for Add/Edit Loan screen.
 @freezed
-class AddLoanFormData with _$AddLoanFormData {
+abstract class AddLoanFormData with _$AddLoanFormData {
   /// Creates an [AddLoanFormData].
   const factory AddLoanFormData({
     @Default('') String name,

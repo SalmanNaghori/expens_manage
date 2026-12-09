@@ -1,4 +1,3 @@
-import 'package:expens_manage/core/theme/app_dimens.dart';
 import 'package:expens_manage/core/theme/app_spacing.dart';
 import 'package:expens_manage/core/utils/date_utils.dart';
 import 'package:expens_manage/core/utils/money_utils.dart';
@@ -299,7 +298,7 @@ class _SearchResultTile extends StatelessWidget {
     return AppCard(
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.md,
-        vertical: AppSpacing.sm,
+        vertical: AppSpacing.md,
       ),
       onTap: onTap,
       child: Row(
@@ -307,9 +306,9 @@ class _SearchResultTile extends StatelessWidget {
           CategoryAvatar(
             iconName: category?.iconName ?? 'category',
             colorValue: category?.colorValue,
-            size: AppDimens.avatarMd,
+            size: 48.0,
           ),
-          const SizedBox(width: AppSpacing.sm),
+          const SizedBox(width: AppSpacing.md),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -318,14 +317,19 @@ class _SearchResultTile extends StatelessWidget {
                   title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: textTheme.titleSmall,
+                  style: textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 16,
+                  ),
                 ),
+                const SizedBox(height: 2),
                 Text(
-                  '${AppDateUtils.formatShortDate(transaction.dateUtc)} · ${account?.name ?? 'Account'}',
+                  '${account?.name ?? 'Account'} · ${AppDateUtils.formatRelativeDateWithTime(transaction.dateUtc)}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: textTheme.bodySmall?.copyWith(
+                  style: textTheme.bodyMedium?.copyWith(
                     color: scheme.onSurfaceVariant,
+                    fontSize: 13,
                   ),
                 ),
               ],
@@ -430,11 +434,37 @@ class _SearchFilterSheet extends StatefulWidget {
   State<_SearchFilterSheet> createState() => _SearchFilterSheetState();
 }
 
+class _SearchFilterStateData {
+  const _SearchFilterStateData({
+    required this.datePreset,
+    this.type,
+    required this.accountUids,
+    required this.categoryUids,
+  });
+
+  final DateRangePreset datePreset;
+  final TransactionType? type;
+  final Set<String> accountUids;
+  final Set<String> categoryUids;
+
+  _SearchFilterStateData copyWith({
+    DateRangePreset? datePreset,
+    TransactionType? type,
+    bool clearType = false,
+    Set<String>? accountUids,
+    Set<String>? categoryUids,
+  }) {
+    return _SearchFilterStateData(
+      datePreset: datePreset ?? this.datePreset,
+      type: clearType ? null : (type ?? this.type),
+      accountUids: accountUids ?? this.accountUids,
+      categoryUids: categoryUids ?? this.categoryUids,
+    );
+  }
+}
+
 class _SearchFilterSheetState extends State<_SearchFilterSheet> {
-  late DateRangePreset _datePreset;
-  TransactionType? _type;
-  late Set<String> _accountUids;
-  late Set<String> _categoryUids;
+  late final ValueNotifier<_SearchFilterStateData> _filterNotifier;
   late final TextEditingController _minAmountController;
   late final TextEditingController _maxAmountController;
 
@@ -442,10 +472,14 @@ class _SearchFilterSheetState extends State<_SearchFilterSheet> {
   void initState() {
     super.initState();
     final f = widget.initialFilter;
-    _datePreset = f.datePreset;
-    _type = f.type;
-    _accountUids = Set<String>.from(f.accountUids);
-    _categoryUids = Set<String>.from(f.categoryUids);
+    _filterNotifier = ValueNotifier<_SearchFilterStateData>(
+      _SearchFilterStateData(
+        datePreset: f.datePreset,
+        type: f.type,
+        accountUids: Set<String>.from(f.accountUids),
+        categoryUids: Set<String>.from(f.categoryUids),
+      ),
+    );
     _minAmountController = TextEditingController(
       text: f.minAmountMinor == null
           ? ''
@@ -460,6 +494,7 @@ class _SearchFilterSheetState extends State<_SearchFilterSheet> {
 
   @override
   void dispose() {
+    _filterNotifier.dispose();
     _minAmountController.dispose();
     _maxAmountController.dispose();
     super.dispose();
@@ -482,12 +517,13 @@ class _SearchFilterSheetState extends State<_SearchFilterSheet> {
       }
     } catch (_) {}
 
+    final current = _filterNotifier.value;
     final updated = widget.initialFilter.copyWith(
-      datePreset: _datePreset,
-      type: _type,
-      clearType: _type == null,
-      accountUids: _accountUids,
-      categoryUids: _categoryUids,
+      datePreset: current.datePreset,
+      type: current.type,
+      clearType: current.type == null,
+      accountUids: current.accountUids,
+      categoryUids: current.categoryUids,
       minAmountMinor: minMinor,
       maxAmountMinor: maxMinor,
       clearAmountRange: minMinor == null && maxMinor == null,
@@ -500,132 +536,153 @@ class _SearchFilterSheetState extends State<_SearchFilterSheet> {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
 
-    return SingleChildScrollView(
-      padding: EdgeInsets.fromLTRB(
-        AppSpacing.md,
-        AppSpacing.md,
-        AppSpacing.md,
-        AppSpacing.sheetBottomPadding(context),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          Text('Filter Transactions', style: textTheme.titleLarge),
-          const SizedBox(height: AppSpacing.md),
-          Text('Date Range', style: textTheme.titleSmall),
-          const SizedBox(height: AppSpacing.xs),
-          Wrap(
-            spacing: AppSpacing.xs,
-            runSpacing: AppSpacing.xs,
-            children: DateRangePreset.values.map((DateRangePreset preset) {
-              return ChoiceChip(
-                label: Text(preset.label),
-                selected: _datePreset == preset,
-                onSelected: (_) => setState(() => _datePreset = preset),
-              );
-            }).toList(),
+    return ValueListenableBuilder<_SearchFilterStateData>(
+      valueListenable: _filterNotifier,
+      builder: (BuildContext context, _SearchFilterStateData filter, _) {
+        return SingleChildScrollView(
+          padding: EdgeInsets.fromLTRB(
+            AppSpacing.md,
+            AppSpacing.md,
+            AppSpacing.md,
+            AppSpacing.sheetBottomPadding(context),
           ),
-          const SizedBox(height: AppSpacing.md),
-          Text('Transaction Type', style: textTheme.titleSmall),
-          const SizedBox(height: AppSpacing.xs),
-          Wrap(
-            spacing: AppSpacing.xs,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              ChoiceChip(
-                label: const Text('All'),
-                selected: _type == null,
-                onSelected: (_) => setState(() => _type = null),
+              Text('Filter Transactions', style: textTheme.titleLarge),
+              const SizedBox(height: AppSpacing.md),
+              Text('Date Range', style: textTheme.titleSmall),
+              const SizedBox(height: AppSpacing.xs),
+              Wrap(
+                spacing: AppSpacing.xs,
+                runSpacing: AppSpacing.xs,
+                children: DateRangePreset.values.map((DateRangePreset preset) {
+                  return ChoiceChip(
+                    label: Text(preset.label),
+                    selected: filter.datePreset == preset,
+                    onSelected: (_) => _filterNotifier.value = filter.copyWith(
+                      datePreset: preset,
+                    ),
+                  );
+                }).toList(),
               ),
-              ...TransactionType.values.map((TransactionType t) {
-                return ChoiceChip(
-                  label: Text(t.name.toUpperCase()),
-                  selected: _type == t,
-                  onSelected: (_) => setState(() => _type = t),
-                );
-              }),
+              const SizedBox(height: AppSpacing.md),
+              Text('Transaction Type', style: textTheme.titleSmall),
+              const SizedBox(height: AppSpacing.xs),
+              Wrap(
+                spacing: AppSpacing.xs,
+                children: <Widget>[
+                  ChoiceChip(
+                    label: const Text('All'),
+                    selected: filter.type == null,
+                    onSelected: (_) => _filterNotifier.value = filter.copyWith(
+                      clearType: true,
+                    ),
+                  ),
+                  ...TransactionType.values.map((TransactionType t) {
+                    return ChoiceChip(
+                      label: Text(t.name.toUpperCase()),
+                      selected: filter.type == t,
+                      onSelected: (_) =>
+                          _filterNotifier.value = filter.copyWith(type: t),
+                    );
+                  }),
+                ],
+              ),
+              if (widget.accounts.isNotEmpty) ...<Widget>[
+                const SizedBox(height: AppSpacing.md),
+                Text('Accounts', style: textTheme.titleSmall),
+                const SizedBox(height: AppSpacing.xs),
+                Wrap(
+                  spacing: AppSpacing.xs,
+                  runSpacing: AppSpacing.xs,
+                  children: widget.accounts.map((Account acc) {
+                    final selected = filter.accountUids.contains(acc.uid);
+                    return FilterChip(
+                      label: Text(acc.name),
+                      selected: selected,
+                      onSelected: (bool on) {
+                        final next = Set<String>.from(filter.accountUids);
+                        if (on) {
+                          next.add(acc.uid);
+                        } else {
+                          next.remove(acc.uid);
+                        }
+                        _filterNotifier.value = filter.copyWith(
+                          accountUids: next,
+                        );
+                      },
+                    );
+                  }).toList(),
+                ),
+              ],
+              if (widget.categories.isNotEmpty) ...<Widget>[
+                const SizedBox(height: AppSpacing.md),
+                Text('Categories', style: textTheme.titleSmall),
+                const SizedBox(height: AppSpacing.xs),
+                Wrap(
+                  spacing: AppSpacing.xs,
+                  runSpacing: AppSpacing.xs,
+                  children: widget.categories.map((Category cat) {
+                    final selected = filter.categoryUids.contains(cat.uid);
+                    return FilterChip(
+                      label: Text(cat.name),
+                      selected: selected,
+                      onSelected: (bool on) {
+                        final next = Set<String>.from(filter.categoryUids);
+                        if (on) {
+                          next.add(cat.uid);
+                        } else {
+                          next.remove(cat.uid);
+                        }
+                        _filterNotifier.value = filter.copyWith(
+                          categoryUids: next,
+                        );
+                      },
+                    );
+                  }).toList(),
+                ),
+              ],
+              const SizedBox(height: AppSpacing.md),
+              Text('Amount Range', style: textTheme.titleSmall),
+              const SizedBox(height: AppSpacing.xs),
+              Row(
+                children: <Widget>[
+                  Expanded(
+                    child: TextField(
+                      controller: _minAmountController,
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
+                      decoration: const InputDecoration(
+                        labelText: 'Min Amount',
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: TextField(
+                      controller: _maxAmountController,
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
+                      decoration: const InputDecoration(
+                        labelText: 'Max Amount',
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              FilledButton(
+                onPressed: _apply,
+                child: const Text('Apply Filters'),
+              ),
             ],
           ),
-          if (widget.accounts.isNotEmpty) ...<Widget>[
-            const SizedBox(height: AppSpacing.md),
-            Text('Accounts', style: textTheme.titleSmall),
-            const SizedBox(height: AppSpacing.xs),
-            Wrap(
-              spacing: AppSpacing.xs,
-              runSpacing: AppSpacing.xs,
-              children: widget.accounts.map((Account acc) {
-                final selected = _accountUids.contains(acc.uid);
-                return FilterChip(
-                  label: Text(acc.name),
-                  selected: selected,
-                  onSelected: (bool on) {
-                    setState(() {
-                      if (on) {
-                        _accountUids.add(acc.uid);
-                      } else {
-                        _accountUids.remove(acc.uid);
-                      }
-                    });
-                  },
-                );
-              }).toList(),
-            ),
-          ],
-          if (widget.categories.isNotEmpty) ...<Widget>[
-            const SizedBox(height: AppSpacing.md),
-            Text('Categories', style: textTheme.titleSmall),
-            const SizedBox(height: AppSpacing.xs),
-            Wrap(
-              spacing: AppSpacing.xs,
-              runSpacing: AppSpacing.xs,
-              children: widget.categories.map((Category cat) {
-                final selected = _categoryUids.contains(cat.uid);
-                return FilterChip(
-                  label: Text(cat.name),
-                  selected: selected,
-                  onSelected: (bool on) {
-                    setState(() {
-                      if (on) {
-                        _categoryUids.add(cat.uid);
-                      } else {
-                        _categoryUids.remove(cat.uid);
-                      }
-                    });
-                  },
-                );
-              }).toList(),
-            ),
-          ],
-          const SizedBox(height: AppSpacing.md),
-          Text('Amount Range', style: textTheme.titleSmall),
-          const SizedBox(height: AppSpacing.xs),
-          Row(
-            children: <Widget>[
-              Expanded(
-                child: TextField(
-                  controller: _minAmountController,
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
-                  ),
-                  decoration: const InputDecoration(labelText: 'Min Amount'),
-                ),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              Expanded(
-                child: TextField(
-                  controller: _maxAmountController,
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
-                  ),
-                  decoration: const InputDecoration(labelText: 'Max Amount'),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.lg),
-          FilledButton(onPressed: _apply, child: const Text('Apply Filters')),
-        ],
-      ),
+        );
+      },
     );
   }
 }

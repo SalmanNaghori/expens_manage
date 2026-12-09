@@ -8,11 +8,11 @@ import 'package:flutter/services.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Shared, reusable category selection chip component adhering to Section 52 specs:
-/// - Unselected: Font Awesome icon and text rendered in the saved category color
-///   over a neutral theme-aware background.
-/// - Selected: Smooth animated transition to saved category color background with
-///   both icon and text turning white.
+/// Shared, reusable category selection chip component adhering to Section 52 & 53 specs:
+/// - Radius: 12 logical pixels ([AppDimens.categoryTileRadius]).
+/// - Sizing: Centralized shared dimensions from [AppDimens].
+/// - Unselected: Font Awesome icon and text rendered in the saved category color over neutral surface.
+/// - Selected: Smooth animated transition to saved category color background with both icon and text turning white.
 class CategorySelectionChip extends StatelessWidget {
   /// Creates a [CategorySelectionChip].
   const CategorySelectionChip({
@@ -61,11 +61,10 @@ class CategorySelectionChip extends StatelessWidget {
 
     final bg = isSelected ? selectedBg : unselectedBg;
     final fg = isSelected ? Colors.white : catColor;
-    final border = isSelected
-        ? selectedBg
-        : catColor.withValues(alpha: 0.35);
+    final border = isSelected ? selectedBg : catColor.withValues(alpha: 0.35);
 
-    final iconData = FontAwesomeIconResolver.getIconData(category.iconName);
+    final iconData = FontAwesomeIconResolver.resolveIcon(category.iconName);
+    final borderRadius = BorderRadius.circular(AppDimens.categoryTileRadius);
 
     return AnimatedScale(
       scale: isSelected ? 1.04 : 1.0,
@@ -76,42 +75,52 @@ class CategorySelectionChip extends StatelessWidget {
         curve: AppCurves.emphasized,
         decoration: BoxDecoration(
           color: bg,
-          borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
+          borderRadius: borderRadius,
           border: Border.all(color: border, width: isSelected ? 1.5 : 1.0),
         ),
+        clipBehavior: Clip.antiAlias,
         child: Material(
           color: Colors.transparent,
           child: InkWell(
-            borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
+            borderRadius: borderRadius,
             onTap: () {
               HapticFeedback.selectionClick();
               onTap();
             },
             child: Padding(
               padding: EdgeInsets.symmetric(
-                horizontal: compact ? AppSpacing.sm : AppSpacing.md,
-                vertical: compact ? AppSpacing.xs : AppSpacing.sm,
+                horizontal: compact ? AppSpacing.xs : AppSpacing.md,
+                vertical: compact
+                    ? AppSpacing.xs
+                    : AppDimens.categoryTilePadding,
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
-                  FaIcon(
-                    iconData,
-                    size: AppDimens.iconSm,
-                    color: fg,
+                  IconTheme(
+                    data: IconThemeData(
+                      color: fg,
+                      size: AppDimens.categoryIconSize,
+                    ),
+                    child: FaIcon(
+                      iconData,
+                      size: AppDimens.categoryIconSize,
+                      color: fg,
+                    ),
                   ),
                   const SizedBox(width: AppSpacing.xs),
                   AnimatedDefaultTextStyle(
                     duration: duration,
                     curve: AppCurves.emphasized,
-                    style: (Theme.of(context).textTheme.labelMedium ??
-                            const TextStyle())
-                        .copyWith(
-                          color: fg,
-                          fontWeight: isSelected
-                              ? FontWeight.w700
-                              : FontWeight.w600,
-                        ),
+                    style:
+                        (Theme.of(context).textTheme.labelMedium ??
+                                const TextStyle())
+                            .copyWith(
+                              color: fg,
+                              fontWeight: isSelected
+                                  ? FontWeight.w700
+                                  : FontWeight.w600,
+                            ),
                     child: Text(
                       category.name,
                       maxLines: 1,
@@ -128,8 +137,8 @@ class CategorySelectionChip extends StatelessWidget {
   }
 }
 
-/// Circular tile style for horizontal category selectors that maintains
-/// synchronized icon and text colors in both unselected and selected states.
+/// Tile style for horizontal category selectors with 20% expanded dimensions,
+/// exactly 12px border radius, and explicit white icon/text selected state.
 class CategorySelectionTile extends StatelessWidget {
   /// Creates a [CategorySelectionTile].
   const CategorySelectionTile({
@@ -166,10 +175,11 @@ class CategorySelectionTile extends StatelessWidget {
     final fg = isSelected ? Colors.white : catColor;
     final border = isSelected ? selectedBg : catColor.withValues(alpha: 0.35);
 
-    final iconData = FontAwesomeIconResolver.getIconData(category.iconName);
+    final iconData = FontAwesomeIconResolver.resolveIcon(category.iconName);
+    final tileRadius = BorderRadius.circular(AppDimens.categoryTileRadius);
 
     return SizedBox(
-      width: 72,
+      width: AppDimens.categoryTileWidth,
       child: GestureDetector(
         onTap: () {
           HapticFeedback.selectionClick();
@@ -179,16 +189,16 @@ class CategorySelectionTile extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
             AnimatedScale(
-              scale: isSelected ? 1.06 : 1.0,
+              scale: isSelected ? 1.05 : 1.0,
               duration: duration,
               curve: AppCurves.emphasized,
               child: AnimatedContainer(
                 duration: duration,
                 curve: AppCurves.emphasized,
-                width: 48,
-                height: 48,
+                width: AppDimens.categoryIconContainerSize,
+                height: AppDimens.categoryIconContainerSize,
                 decoration: BoxDecoration(
-                  shape: BoxShape.circle,
+                  borderRadius: tileRadius,
                   color: bg,
                   border: Border.all(
                     color: border,
@@ -196,10 +206,16 @@ class CategorySelectionTile extends StatelessWidget {
                   ),
                 ),
                 alignment: Alignment.center,
-                child: FaIcon(
-                  iconData,
-                  size: AppDimens.iconSm,
-                  color: fg,
+                child: IconTheme(
+                  data: IconThemeData(
+                    color: fg,
+                    size: AppDimens.categoryIconSize,
+                  ),
+                  child: FaIcon(
+                    iconData,
+                    size: AppDimens.categoryIconSize,
+                    color: fg,
+                  ),
                 ),
               ),
             ),
@@ -207,12 +223,14 @@ class CategorySelectionTile extends StatelessWidget {
             AnimatedDefaultTextStyle(
               duration: duration,
               curve: AppCurves.emphasized,
-              style: (Theme.of(context).textTheme.labelSmall ??
-                      const TextStyle())
-                  .copyWith(
-                    color: fg,
-                    fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
-                  ),
+              style:
+                  (Theme.of(context).textTheme.labelSmall ?? const TextStyle())
+                      .copyWith(
+                        color: fg,
+                        fontWeight: isSelected
+                            ? FontWeight.w700
+                            : FontWeight.w600,
+                      ),
               child: Text(
                 category.name,
                 maxLines: 1,

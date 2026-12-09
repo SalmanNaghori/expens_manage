@@ -214,38 +214,37 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 ),
               ),
             )
-          else
-            ...<Widget>[
-              for (final group in filteredGroups)
-                ActivityDateGroup(
-                  group: group,
-                  defaultCurrency: defaultCurrency,
-                  accountsByUid: accountsByUid,
-                  categoriesByUid: categoriesByUid,
-                  selectedUids: state.selectedUids,
-                  isMultiSelect: state.isMultiSelect,
-                  onEditTransaction: (TransactionEntry tx) =>
-                      _openQuickAdd(state, existing: tx),
-                  onDeleteTransaction: _deleteWithUndo,
-                  onTapTransaction: (TransactionEntry tx) {
-                    final account = accountsByUid[tx.accountUid];
-                    final toAccount = tx.toAccountUid == null
-                        ? null
-                        : accountsByUid[tx.toAccountUid!];
-                    final category = categoriesByUid[tx.categoryUid];
-                    TransactionDetailSheet.show(
-                      context,
-                      transaction: tx,
-                      currencyCode: account?.currency ?? defaultCurrency,
-                      account: account,
-                      toAccount: toAccount,
-                      category: category,
-                      onEdit: () => _openQuickAdd(state, existing: tx),
-                      onDelete: () => _deleteWithUndo(tx),
-                    );
-                  },
-                ),
-            ],
+          else ...<Widget>[
+            for (final group in filteredGroups)
+              ActivityDateGroup(
+                group: group,
+                defaultCurrency: defaultCurrency,
+                accountsByUid: accountsByUid,
+                categoriesByUid: categoriesByUid,
+                selectedUids: state.selectedUids,
+                isMultiSelect: state.isMultiSelect,
+                onEditTransaction: (TransactionEntry tx) =>
+                    _openQuickAdd(state, existing: tx),
+                onDeleteTransaction: _deleteWithUndo,
+                onTapTransaction: (TransactionEntry tx) {
+                  final account = accountsByUid[tx.accountUid];
+                  final toAccount = tx.toAccountUid == null
+                      ? null
+                      : accountsByUid[tx.toAccountUid!];
+                  final category = categoriesByUid[tx.categoryUid];
+                  TransactionDetailSheet.show(
+                    context,
+                    transaction: tx,
+                    currencyCode: account?.currency ?? defaultCurrency,
+                    account: account,
+                    toAccount: toAccount,
+                    category: category,
+                    onEdit: () => _openQuickAdd(state, existing: tx),
+                    onDelete: () => _deleteWithUndo(tx),
+                  );
+                },
+              ),
+          ],
           SliverToBoxAdapter(
             child: SizedBox(height: AppSpacing.shellBottomClearance(context)),
           ),

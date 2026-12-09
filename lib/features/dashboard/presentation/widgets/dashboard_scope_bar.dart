@@ -6,7 +6,6 @@ import 'package:expens_manage/features/accounts/domain/usecases/get_accounts_wit
 import 'package:expens_manage/features/dashboard/presentation/controller/dashboard_cubit.dart';
 import 'package:expens_manage/features/dashboard/presentation/controller/dashboard_state.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Compact month switcher and account filter row at the top of the dashboard.
@@ -23,7 +22,8 @@ class DashboardScopeBar extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final disableAnimations = MediaQuery.disableAnimationsOf(context);
     final month = state.selectedMonthUtc ?? AppDateUtils.nowUtc();
-    final monthLabel = DateFormat('MMM yyyy').format(month.toLocal());
+    final locale = Localizations.maybeLocaleOf(context)?.languageCode;
+    final monthLabel = AppDateUtils.formatMonthYear(month, locale: locale);
 
     String accountLabel = 'All accounts';
     if (state.selectedAccountUid != null) {
