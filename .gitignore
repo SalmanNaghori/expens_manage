@@ -48,9 +48,9 @@ android/captures/
 android/local.properties
 android/key.properties
 
-# Tests & coverage
-test/
-coverage/
+# Tests & coverage (root level)
+/test/
+/coverage/
 
 # Generated & build artifacts
 *.g.dart
