@@ -11,18 +11,21 @@ import 'package:expens_manage/features/transactions/presentation/controller/tran
 import 'package:expens_manage/features/transactions/presentation/screens/add_transaction_screen.dart';
 import 'package:expens_manage/features/transactions/presentation/widgets/activity_date_group.dart';
 import 'package:expens_manage/features/transactions/presentation/widgets/activity_filter_header.dart';
+import 'package:expens_manage/features/transactions/presentation/widgets/daily_transaction_calendar.dart';
 import 'package:expens_manage/features/transactions/presentation/widgets/transaction_detail_sheet.dart';
+import 'package:expens_manage/shared/widgets/app_card.dart';
 import 'package:expens_manage/shared/widgets/category_avatar.dart';
 import 'package:expens_manage/shared/widgets/empty_state.dart';
 import 'package:expens_manage/shared/widgets/shimmer_loader.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Activity screen with refined search, Type/Account/Category/Date filters,
-/// date-grouped warm ledger cards, swipe edit/delete with undo, detail sheet,
-/// and multi-select bulk actions.
+/// Calendar and Activity screen with interactive daily transaction totals,
+/// month summary (Income, Expense, Net), date-filtered transaction list,
+/// and list/calendar toggle.
 class TransactionsScreen extends StatefulWidget {
   /// Creates a [TransactionsScreen].
   const TransactionsScreen({super.key});
@@ -33,6 +36,8 @@ class TransactionsScreen extends StatefulWidget {
 
 class _TransactionsScreenState extends State<TransactionsScreen> {
   final TextEditingController _searchController = TextEditingController();
+  bool _showCalendar = false;
+  DateTime _selectedCalendarDate = DateTime.now();
 
   @override
   void dispose() {
@@ -43,6 +48,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
   Future<void> _openQuickAdd(
     TransactionsSuccess state, {
     TransactionEntry? existing,
+    DateTime? date,
   }) async {
     final cubit = context.read<TransactionsCubit>();
     final saved = await context.push<bool>(
@@ -134,6 +140,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
         .watch<CurrencyCubit>()
         .state
         .defaultCurrency;
+    final scheme = Theme.of(context).colorScheme;
 
     return BlocBuilder<TransactionsCubit, TransactionsState>(
       builder: (BuildContext context, TransactionsState state) {
@@ -145,7 +152,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
             title: Text(
               isMultiSelect
                   ? '${state.selectedUids.length} selected'
-                  : AppStrings.tabActivity,
+                  : (_showCalendar ? 'Calendar' : AppStrings.tabActivity),
             ),
             leading: isMultiSelect
                 ? IconButton(
@@ -153,7 +160,12 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                     onPressed: () =>
                         context.read<TransactionsCubit>().clearSelection(),
                   )
-                : null,
+                : (Navigator.of(context).canPop()
+                      ? IconButton(
+                          icon: const Icon(Icons.arrow_back_rounded),
+                          onPressed: () => Navigator.of(context).pop(),
+                        )
+                      : null),
             actions: isMultiSelect
                 ? <Widget>[
                     IconButton(
@@ -171,17 +183,39 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                     ),
                   ]
                 : <Widget>[
-                    if (state is TransactionsSuccess)
+                    if (state is TransactionsSuccess) ...<Widget>[
                       Padding(
                         padding: const EdgeInsets.only(right: AppSpacing.sm),
-                        child: IconButton.filledTonal(
-                          tooltip: AppStrings.addTransaction,
-                          icon: const Icon(Icons.add_rounded),
-                          onPressed: () => _openQuickAdd(state),
+                        child: TextButton(
+                          onPressed: () {
+                            HapticFeedback.selectionClick();
+                            setState(() {
+                              _showCalendar = !_showCalendar;
+                            });
+                          },
+                          child: Text(
+                            _showCalendar ? 'See all' : 'Calendar',
+                            style: TextStyle(
+                              color: scheme.primary,
+                              fontWeight: FontWeight.w700,
+                              fontSize: 15,
+                            ),
+                          ),
                         ),
                       ),
+                    ],
                   ],
           ),
+          floatingActionButton: state is TransactionsSuccess
+              ? FloatingActionButton(
+                  onPressed: () => _openQuickAdd(
+                    state,
+                    date: _showCalendar ? _selectedCalendarDate : null,
+                  ),
+                  tooltip: AppStrings.addTransaction,
+                  child: const Icon(Icons.add_rounded),
+                )
+              : null,
           body: switch (state) {
             TransactionsInitial() || TransactionsLoading() =>
               const ShimmerLoader(itemCount: 6, showHeroCard: false),
@@ -192,25 +226,10 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
               actionLabel: AppStrings.retryLabel,
               onAction: () => context.read<TransactionsCubit>().load(),
             ),
-            TransactionsSuccess() => Column(
-              children: <Widget>[
-                ActivityFilterHeader(
-                  searchController: _searchController,
-                  state: state,
-                  onPickDateRange: () => _pickDateRange(state),
-                ),
-                Expanded(
-                  child: state.groups.isEmpty
-                      ? EmptyState(
-                          icon: Icons.receipt_long_rounded,
-                          title: AppStrings.noTransactionsTitle,
-                          subtitle: AppStrings.noTransactionsSubtitle,
-                          actionLabel: AppStrings.addTransaction,
-                          onAction: () => _openQuickAdd(state),
-                        )
-                      : _buildList(context, state, defaultCurrency),
-                ),
-              ],
+            TransactionsSuccess() => _buildMainContent(
+              context,
+              state,
+              defaultCurrency,
             ),
           },
         );
@@ -218,10 +237,137 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
     );
   }
 
+  Widget _buildMainContent(
+    BuildContext context,
+    TransactionsSuccess state,
+    String defaultCurrency,
+  ) {
+    if (!_showCalendar) {
+      return Column(
+        children: <Widget>[
+          ActivityFilterHeader(
+            searchController: _searchController,
+            state: state,
+            onPickDateRange: () => _pickDateRange(state),
+          ),
+          Expanded(
+            child: state.groups.isEmpty
+                ? EmptyState(
+                    icon: Icons.receipt_long_rounded,
+                    title: AppStrings.noTransactionsTitle,
+                    subtitle: AppStrings.noTransactionsSubtitle,
+                    actionLabel: AppStrings.addTransaction,
+                    onAction: () => _openQuickAdd(state),
+                  )
+                : _buildList(context, state, defaultCurrency, state.groups),
+          ),
+        ],
+      );
+    }
+
+    final selectedDateStr = DateFormat(
+      'EEEE, MMMM d',
+    ).format(_selectedCalendarDate);
+
+    final filteredGroups = state.groups.where((g) {
+      return g.dayLocal.year == _selectedCalendarDate.year &&
+          g.dayLocal.month == _selectedCalendarDate.month &&
+          g.dayLocal.day == _selectedCalendarDate.day;
+    }).toList();
+
+    return RefreshIndicator(
+      onRefresh: () => context.read<TransactionsCubit>().load(),
+      child: CustomScrollView(
+        slivers: <Widget>[
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.md,
+                AppSpacing.xs,
+                AppSpacing.md,
+                AppSpacing.md,
+              ),
+              child: DailyTransactionCalendar(
+                transactions: state.allTransactions,
+                currencyCode: defaultCurrency,
+                selectedDate: _selectedCalendarDate,
+                onDateSelected: (DateTime date) {
+                  setState(() {
+                    _selectedCalendarDate = date;
+                  });
+                },
+              ),
+            ),
+          ),
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.md,
+                AppSpacing.xs,
+                AppSpacing.md,
+                AppSpacing.sm,
+              ),
+              child: Text(
+                selectedDateStr,
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.3,
+                ),
+              ),
+            ),
+          ),
+          if (filteredGroups.isEmpty)
+            const SliverToBoxAdapter(
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: AppSpacing.md),
+                child: AppCard(
+                  child: EmptyState(
+                    icon: Icons.receipt_long_outlined,
+                    title: 'No transactions found',
+                    subtitle: 'No transactions for this day',
+                  ),
+                ),
+              ),
+            )
+          else
+            ..._buildGroupSlivers(
+              context,
+              state,
+              defaultCurrency,
+              filteredGroups,
+            ),
+          SliverToBoxAdapter(
+            child: SizedBox(height: AppSpacing.shellBottomClearance(context)),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildList(
     BuildContext context,
     TransactionsSuccess state,
     String defaultCurrency,
+    List<TransactionDayGroup> groups,
+  ) {
+    return RefreshIndicator(
+      onRefresh: () => context.read<TransactionsCubit>().load(),
+      child: CustomScrollView(
+        slivers: <Widget>[
+          ..._buildGroupSlivers(context, state, defaultCurrency, groups),
+          SliverToBoxAdapter(
+            child: SizedBox(height: AppSpacing.shellBottomClearance(context)),
+          ),
+        ],
+      ),
+    );
+  }
+
+  List<Widget> _buildGroupSlivers(
+    BuildContext context,
+    TransactionsSuccess state,
+    String defaultCurrency,
+    List<TransactionDayGroup> groups,
   ) {
     final accountsByUid = <String, Account>{
       for (final a in state.accounts) a.uid: a,
@@ -230,44 +376,36 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
       for (final c in state.categories) c.uid: c,
     };
 
-    return RefreshIndicator(
-      onRefresh: () => context.read<TransactionsCubit>().load(),
-      child: CustomScrollView(
-        slivers: <Widget>[
-          for (final group in state.groups)
-            ActivityDateGroup(
-              group: group,
-              defaultCurrency: defaultCurrency,
-              accountsByUid: accountsByUid,
-              categoriesByUid: categoriesByUid,
-              selectedUids: state.selectedUids,
-              isMultiSelect: state.isMultiSelect,
-              onEditTransaction: (TransactionEntry tx) =>
-                  _openQuickAdd(state, existing: tx),
-              onDeleteTransaction: _deleteWithUndo,
-              onTapTransaction: (TransactionEntry tx) {
-                final account = accountsByUid[tx.accountUid];
-                final toAccount = tx.toAccountUid == null
-                    ? null
-                    : accountsByUid[tx.toAccountUid!];
-                final category = categoriesByUid[tx.categoryUid];
-                TransactionDetailSheet.show(
-                  context,
-                  transaction: tx,
-                  currencyCode: account?.currency ?? defaultCurrency,
-                  account: account,
-                  toAccount: toAccount,
-                  category: category,
-                  onEdit: () => _openQuickAdd(state, existing: tx),
-                  onDelete: () => _deleteWithUndo(tx),
-                );
-              },
-            ),
-          SliverToBoxAdapter(
-            child: SizedBox(height: AppSpacing.shellBottomClearance(context)),
-          ),
-        ],
-      ),
-    );
+    return <Widget>[
+      for (final group in groups)
+        ActivityDateGroup(
+          group: group,
+          defaultCurrency: defaultCurrency,
+          accountsByUid: accountsByUid,
+          categoriesByUid: categoriesByUid,
+          selectedUids: state.selectedUids,
+          isMultiSelect: state.isMultiSelect,
+          onEditTransaction: (TransactionEntry tx) =>
+              _openQuickAdd(state, existing: tx),
+          onDeleteTransaction: _deleteWithUndo,
+          onTapTransaction: (TransactionEntry tx) {
+            final account = accountsByUid[tx.accountUid];
+            final toAccount = tx.toAccountUid == null
+                ? null
+                : accountsByUid[tx.toAccountUid!];
+            final category = categoriesByUid[tx.categoryUid];
+            TransactionDetailSheet.show(
+              context,
+              transaction: tx,
+              currencyCode: account?.currency ?? defaultCurrency,
+              account: account,
+              toAccount: toAccount,
+              category: category,
+              onEdit: () => _openQuickAdd(state, existing: tx),
+              onDelete: () => _deleteWithUndo(tx),
+            );
+          },
+        ),
+    ];
   }
 }

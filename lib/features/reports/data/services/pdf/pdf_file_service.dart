@@ -1,8 +1,8 @@
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:expens_manage/core/utils/date_utils.dart';
 import 'package:expens_manage/features/reports/domain/entities/pdf_report_config.dart';
-import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:printing/printing.dart';
 import 'package:share_plus/share_plus.dart';
@@ -15,9 +15,8 @@ class PdfFileService {
 
   /// Builds a unique filename for [config].
   String buildFilename(PdfReportConfig config) {
-    final df = DateFormat('yyyyMMdd');
-    final start = df.format(config.startDateUtc);
-    final end = df.format(config.endDateUtc);
+    final start = AppDateUtils.formatCompactFileDate(config.startDateUtc);
+    final end = AppDateUtils.formatCompactFileDate(config.endDateUtc);
     final ts = DateTime.now().millisecondsSinceEpoch;
     return '${config.reportType.fileSlug}_${start}_to_${end}_$ts.pdf';
   }

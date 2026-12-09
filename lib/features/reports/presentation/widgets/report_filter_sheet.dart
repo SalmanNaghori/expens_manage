@@ -8,7 +8,6 @@ import 'package:expens_manage/shared/widgets/app_bottom_sheet.dart';
 import 'package:expens_manage/shared/widgets/category_avatar.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 enum ReportDateRangePreset {
@@ -47,45 +46,94 @@ class ReportFilterSheet extends StatefulWidget {
   State<ReportFilterSheet> createState() => _ReportFilterSheetState();
 }
 
+class _ReportFilterData {
+  const _ReportFilterData({
+    required this.preset,
+    required this.startUtc,
+    required this.endUtc,
+    this.selectedAccountUid,
+    required this.selectedCategoryUids,
+  });
+
+  final ReportDateRangePreset preset;
+  final DateTime startUtc;
+  final DateTime endUtc;
+  final String? selectedAccountUid;
+  final Set<String> selectedCategoryUids;
+
+  _ReportFilterData copyWith({
+    ReportDateRangePreset? preset,
+    DateTime? startUtc,
+    DateTime? endUtc,
+    String? selectedAccountUid,
+    bool clearAccountUid = false,
+    Set<String>? selectedCategoryUids,
+  }) {
+    return _ReportFilterData(
+      preset: preset ?? this.preset,
+      startUtc: startUtc ?? this.startUtc,
+      endUtc: endUtc ?? this.endUtc,
+      selectedAccountUid: clearAccountUid
+          ? null
+          : (selectedAccountUid ?? this.selectedAccountUid),
+      selectedCategoryUids: selectedCategoryUids ?? this.selectedCategoryUids,
+    );
+  }
+}
+
 class _ReportFilterSheetState extends State<ReportFilterSheet> {
-  late ReportDateRangePreset _preset;
-  late DateTime _startUtc;
-  late DateTime _endUtc;
-  String? _selectedAccountUid;
-  late Set<String> _selectedCategoryUids;
+  late final ValueNotifier<_ReportFilterData> _filterNotifier;
 
   @override
   void initState() {
     super.initState();
     final state = context.read<ReportsCubit>().state;
     if (state is ReportsSuccess) {
-      _startUtc = state.startDateUtc;
-      _endUtc = state.endDateUtc;
-      _selectedAccountUid = state.selectedAccountUid;
-      _selectedCategoryUids = Set<String>.from(state.selectedCategoryUids);
-      _preset = _determinePreset(_startUtc, _endUtc);
+      _filterNotifier = ValueNotifier<_ReportFilterData>(
+        _ReportFilterData(
+          preset: _determinePreset(state.startDateUtc, state.endDateUtc),
+          startUtc: state.startDateUtc,
+          endUtc: state.endDateUtc,
+          selectedAccountUid: state.selectedAccountUid,
+          selectedCategoryUids: Set<String>.from(state.selectedCategoryUids),
+        ),
+      );
     } else {
       final now = AppDateUtils.nowUtc();
-      _startUtc = DateTime.utc(now.year, now.month - 5, 1);
-      _endUtc = now;
-      _selectedCategoryUids = <String>{};
-      _preset = ReportDateRangePreset.last6Months;
+      _filterNotifier = ValueNotifier<_ReportFilterData>(
+        _ReportFilterData(
+          preset: ReportDateRangePreset.last6Months,
+          startUtc: DateTime.utc(now.year, now.month - 5, 1),
+          endUtc: now,
+          selectedCategoryUids: <String>{},
+        ),
+      );
     }
+  }
+
+  @override
+  void dispose() {
+    _filterNotifier.dispose();
+    super.dispose();
   }
 
   ReportDateRangePreset _determinePreset(DateTime start, DateTime end) {
     final now = AppDateUtils.nowUtc();
     final thisMonthStart = DateTime.utc(now.year, now.month, 1);
-    if (start.year == thisMonthStart.year && start.month == thisMonthStart.month) {
+    if (start.year == thisMonthStart.year &&
+        start.month == thisMonthStart.month) {
       return ReportDateRangePreset.thisMonth;
     }
     final lastMonthStart = DateTime.utc(now.year, now.month - 1, 1);
     final lastMonthEnd = DateTime.utc(now.year, now.month, 0);
-    if (start.year == lastMonthStart.year && start.month == lastMonthStart.month && end.day == lastMonthEnd.day) {
+    if (start.year == lastMonthStart.year &&
+        start.month == lastMonthStart.month &&
+        end.day == lastMonthEnd.day) {
       return ReportDateRangePreset.lastMonth;
     }
     final threeMonthsAgo = DateTime.utc(now.year, now.month - 2, 1);
-    if (start.year == threeMonthsAgo.year && start.month == threeMonthsAgo.month) {
+    if (start.year == threeMonthsAgo.year &&
+        start.month == threeMonthsAgo.month) {
       return ReportDateRangePreset.last3Months;
     }
     final sixMonthsAgo = DateTime.utc(now.year, now.month - 5, 1);
@@ -100,79 +148,100 @@ class _ReportFilterSheetState extends State<ReportFilterSheet> {
 
   void _applyPreset(ReportDateRangePreset preset) {
     final now = AppDateUtils.nowUtc();
+    DateTime start;
+    DateTime end;
     switch (preset) {
       case ReportDateRangePreset.thisMonth:
-        _startUtc = DateTime.utc(now.year, now.month, 1);
-        _endUtc = now;
+        start = DateTime.utc(now.year, now.month, 1);
+        end = now;
         break;
       case ReportDateRangePreset.lastMonth:
-        _startUtc = DateTime.utc(now.year, now.month - 1, 1);
-        _endUtc = DateTime.utc(now.year, now.month, 0, 23, 59, 59);
+        start = DateTime.utc(now.year, now.month - 1, 1);
+        end = DateTime.utc(now.year, now.month, 0, 23, 59, 59);
         break;
       case ReportDateRangePreset.last3Months:
-        _startUtc = DateTime.utc(now.year, now.month - 2, 1);
-        _endUtc = now;
+        start = DateTime.utc(now.year, now.month - 2, 1);
+        end = now;
         break;
       case ReportDateRangePreset.last6Months:
-        _startUtc = DateTime.utc(now.year, now.month - 5, 1);
-        _endUtc = now;
+        start = DateTime.utc(now.year, now.month - 5, 1);
+        end = now;
         break;
       case ReportDateRangePreset.thisYear:
-        _startUtc = DateTime.utc(now.year, 1, 1);
-        _endUtc = now;
+        start = DateTime.utc(now.year, 1, 1);
+        end = now;
         break;
       case ReportDateRangePreset.lastYear:
-        _startUtc = DateTime.utc(now.year - 1, 1, 1);
-        _endUtc = DateTime.utc(now.year - 1, 12, 31, 23, 59, 59);
+        start = DateTime.utc(now.year - 1, 1, 1);
+        end = DateTime.utc(now.year - 1, 12, 31, 23, 59, 59);
         break;
       case ReportDateRangePreset.allTime:
-        _startUtc = DateTime.utc(2000, 1, 1);
-        _endUtc = now;
+        start = DateTime.utc(2000, 1, 1);
+        end = now;
         break;
       case ReportDateRangePreset.custom:
         _pickCustomDateRange();
         return;
     }
-    setState(() => _preset = preset);
+    _filterNotifier.value = _filterNotifier.value.copyWith(
+      preset: preset,
+      startUtc: start,
+      endUtc: end,
+    );
   }
 
   Future<void> _pickCustomDateRange() async {
+    final current = _filterNotifier.value;
     final picked = await showDateRangePicker(
       context: context,
       firstDate: DateTime(2000),
       lastDate: DateTime.now().add(const Duration(days: 365)),
-      initialDateRange: DateTimeRange(start: _startUtc.toLocal(), end: _endUtc.toLocal()),
+      initialDateRange: DateTimeRange(
+        start: current.startUtc.toLocal(),
+        end: current.endUtc.toLocal(),
+      ),
     );
     if (picked != null) {
-      setState(() {
-        _startUtc = DateTime.utc(picked.start.year, picked.start.month, picked.start.day);
-        _endUtc = DateTime.utc(picked.end.year, picked.end.month, picked.end.day, 23, 59, 59);
-        _preset = ReportDateRangePreset.custom;
-      });
+      _filterNotifier.value = current.copyWith(
+        startUtc: DateTime.utc(
+          picked.start.year,
+          picked.start.month,
+          picked.start.day,
+        ),
+        endUtc: DateTime.utc(
+          picked.end.year,
+          picked.end.month,
+          picked.end.day,
+          23,
+          59,
+          59,
+        ),
+        preset: ReportDateRangePreset.custom,
+      );
     }
   }
 
   void _reset() {
     HapticFeedback.lightImpact();
     final now = AppDateUtils.nowUtc();
-    setState(() {
-      _preset = ReportDateRangePreset.last6Months;
-      _startUtc = DateTime.utc(now.year, now.month - 5, 1);
-      _endUtc = now;
-      _selectedAccountUid = null;
-      _selectedCategoryUids = <String>{};
-    });
+    _filterNotifier.value = _ReportFilterData(
+      preset: ReportDateRangePreset.last6Months,
+      startUtc: DateTime.utc(now.year, now.month - 5, 1),
+      endUtc: now,
+      selectedCategoryUids: <String>{},
+    );
   }
 
   void _submit() {
     HapticFeedback.lightImpact();
+    final filter = _filterNotifier.value;
     context.read<ReportsCubit>().load(
-      startDateUtc: _startUtc,
-      endDateUtc: _endUtc,
-      accountUid: _selectedAccountUid,
-      clearAccount: _selectedAccountUid == null,
-      categoryUids: _selectedCategoryUids,
-      clearCategories: _selectedCategoryUids.isEmpty,
+      startDateUtc: filter.startUtc,
+      endDateUtc: filter.endUtc,
+      accountUid: filter.selectedAccountUid,
+      clearAccount: filter.selectedAccountUid == null,
+      categoryUids: filter.selectedCategoryUids,
+      clearCategories: filter.selectedCategoryUids.isEmpty,
     );
     Navigator.of(context).pop();
   }
@@ -184,148 +253,178 @@ class _ReportFilterSheetState extends State<ReportFilterSheet> {
     final state = context.watch<ReportsCubit>().state;
 
     final accounts = state is ReportsSuccess ? state.allAccounts : <Account>[];
-    final categories = state is ReportsSuccess ? state.categories : <Category>[];
+    final categories = state is ReportsSuccess
+        ? state.categories
+        : <Category>[];
+    final locale = Localizations.maybeLocaleOf(context)?.languageCode;
 
-    final dateRangeFormat = DateFormat('dd MMM yyyy');
-    final dateRangeLabel = '${dateRangeFormat.format(_startUtc.toLocal())} – ${dateRangeFormat.format(_endUtc.toLocal())}';
+    return ValueListenableBuilder<_ReportFilterData>(
+      valueListenable: _filterNotifier,
+      builder: (BuildContext context, _ReportFilterData filter, _) {
+        final dateRangeLabel =
+            '${AppDateUtils.formatShortDate(filter.startUtc, locale: locale)} – ${AppDateUtils.formatShortDate(filter.endUtc, locale: locale)}';
 
-    return AppBottomSheet(
-      title: 'Report Filters',
-      subtitle: dateRangeLabel,
-      bottomActions: Row(
-        children: <Widget>[
-          Expanded(
-            child: OutlinedButton(
-              onPressed: _reset,
-              child: const Text('Reset'),
-            ),
-          ),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: FilledButton(
-              onPressed: _submit,
-              child: const Text('Apply Filters'),
-            ),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          Text('Date Range', style: textTheme.labelLarge),
-          const SizedBox(height: AppSpacing.sm),
-          Wrap(
-            spacing: AppSpacing.xs,
-            runSpacing: AppSpacing.xs,
+        return AppBottomSheet(
+          title: 'Report Filters',
+          subtitle: dateRangeLabel,
+          bottomActions: Row(
             children: <Widget>[
-              _FilterChipItem(
-                label: 'This Month',
-                selected: _preset == ReportDateRangePreset.thisMonth,
-                onSelected: (_) => _applyPreset(ReportDateRangePreset.thisMonth),
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: _reset,
+                  child: const Text('Reset'),
+                ),
               ),
-              _FilterChipItem(
-                label: 'Last Month',
-                selected: _preset == ReportDateRangePreset.lastMonth,
-                onSelected: (_) => _applyPreset(ReportDateRangePreset.lastMonth),
-              ),
-              _FilterChipItem(
-                label: 'Last 3 Months',
-                selected: _preset == ReportDateRangePreset.last3Months,
-                onSelected: (_) => _applyPreset(ReportDateRangePreset.last3Months),
-              ),
-              _FilterChipItem(
-                label: 'Last 6 Months',
-                selected: _preset == ReportDateRangePreset.last6Months,
-                onSelected: (_) => _applyPreset(ReportDateRangePreset.last6Months),
-              ),
-              _FilterChipItem(
-                label: 'This Year',
-                selected: _preset == ReportDateRangePreset.thisYear,
-                onSelected: (_) => _applyPreset(ReportDateRangePreset.thisYear),
-              ),
-              _FilterChipItem(
-                label: 'Custom Range',
-                selected: _preset == ReportDateRangePreset.custom,
-                onSelected: (_) => _pickCustomDateRange(),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.lg),
-
-          Text('Account', style: textTheme.labelLarge),
-          const SizedBox(height: AppSpacing.sm),
-          Wrap(
-            spacing: AppSpacing.xs,
-            runSpacing: AppSpacing.xs,
-            children: <Widget>[
-              _FilterChipItem(
-                label: 'All Accounts',
-                selected: _selectedAccountUid == null,
-                onSelected: (_) => setState(() => _selectedAccountUid = null),
-              ),
-              ...accounts.map((Account acc) {
-                final isSelected = _selectedAccountUid == acc.uid;
-                return _FilterChipItem(
-                  label: acc.name,
-                  selected: isSelected,
-                  onSelected: (_) => setState(() => _selectedAccountUid = isSelected ? null : acc.uid),
-                );
-              }),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.lg),
-
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: <Widget>[
-              Text('Categories', style: textTheme.labelLarge),
-              TextButton(
-                onPressed: () {
-                  setState(() {
-                    if (_selectedCategoryUids.length == categories.length) {
-                      _selectedCategoryUids.clear();
-                    } else {
-                      _selectedCategoryUids = categories.map((c) => c.uid).toSet();
-                    }
-                  });
-                },
-                child: Text(
-                  _selectedCategoryUids.length == categories.length ? 'Clear all' : 'Select all',
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: FilledButton(
+                  onPressed: _submit,
+                  child: const Text('Apply Filters'),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: AppSpacing.xs),
-          Wrap(
-            spacing: AppSpacing.xs,
-            runSpacing: AppSpacing.xs,
-            children: categories.map((Category cat) {
-              final isSelected = _selectedCategoryUids.contains(cat.uid);
-              return FilterChip(
-                showCheckmark: true,
-                avatar: CategoryAvatar(
-                  iconName: cat.iconName,
-                  colorValue: cat.colorValue,
-                  size: AppSpacing.iconSm + 4,
-                ),
-                label: Text(cat.name),
-                selected: isSelected,
-                selectedColor: scheme.primaryContainer,
-                checkmarkColor: scheme.onPrimaryContainer,
-                onSelected: (bool val) {
-                  setState(() {
-                    if (val) {
-                      _selectedCategoryUids.add(cat.uid);
-                    } else {
-                      _selectedCategoryUids.remove(cat.uid);
-                    }
-                  });
-                },
-              );
-            }).toList(),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Text('Date Range', style: textTheme.labelLarge),
+              const SizedBox(height: AppSpacing.sm),
+              Wrap(
+                spacing: AppSpacing.xs,
+                runSpacing: AppSpacing.xs,
+                children: <Widget>[
+                  _FilterChipItem(
+                    label: 'This Month',
+                    selected: filter.preset == ReportDateRangePreset.thisMonth,
+                    onSelected: (_) =>
+                        _applyPreset(ReportDateRangePreset.thisMonth),
+                  ),
+                  _FilterChipItem(
+                    label: 'Last Month',
+                    selected: filter.preset == ReportDateRangePreset.lastMonth,
+                    onSelected: (_) =>
+                        _applyPreset(ReportDateRangePreset.lastMonth),
+                  ),
+                  _FilterChipItem(
+                    label: 'Last 3 Months',
+                    selected:
+                        filter.preset == ReportDateRangePreset.last3Months,
+                    onSelected: (_) =>
+                        _applyPreset(ReportDateRangePreset.last3Months),
+                  ),
+                  _FilterChipItem(
+                    label: 'Last 6 Months',
+                    selected:
+                        filter.preset == ReportDateRangePreset.last6Months,
+                    onSelected: (_) =>
+                        _applyPreset(ReportDateRangePreset.last6Months),
+                  ),
+                  _FilterChipItem(
+                    label: 'This Year',
+                    selected: filter.preset == ReportDateRangePreset.thisYear,
+                    onSelected: (_) =>
+                        _applyPreset(ReportDateRangePreset.thisYear),
+                  ),
+                  _FilterChipItem(
+                    label: 'Custom Range',
+                    selected: filter.preset == ReportDateRangePreset.custom,
+                    onSelected: (_) => _pickCustomDateRange(),
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.lg),
+
+              Text('Account', style: textTheme.labelLarge),
+              const SizedBox(height: AppSpacing.sm),
+              Wrap(
+                spacing: AppSpacing.xs,
+                runSpacing: AppSpacing.xs,
+                children: <Widget>[
+                  _FilterChipItem(
+                    label: 'All Accounts',
+                    selected: filter.selectedAccountUid == null,
+                    onSelected: (_) => _filterNotifier.value = filter.copyWith(
+                      clearAccountUid: true,
+                    ),
+                  ),
+                  ...accounts.map((Account acc) {
+                    final isSelected = filter.selectedAccountUid == acc.uid;
+                    return _FilterChipItem(
+                      label: acc.name,
+                      selected: isSelected,
+                      onSelected: (_) =>
+                          _filterNotifier.value = filter.copyWith(
+                            selectedAccountUid: isSelected ? null : acc.uid,
+                            clearAccountUid: isSelected,
+                          ),
+                    );
+                  }),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.lg),
+
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: <Widget>[
+                  Text('Categories', style: textTheme.labelLarge),
+                  TextButton(
+                    onPressed: () {
+                      final next =
+                          filter.selectedCategoryUids.length ==
+                              categories.length
+                          ? <String>{}
+                          : categories.map((Category c) => c.uid).toSet();
+                      _filterNotifier.value = filter.copyWith(
+                        selectedCategoryUids: next,
+                      );
+                    },
+                    child: Text(
+                      filter.selectedCategoryUids.length == categories.length
+                          ? 'Clear all'
+                          : 'Select all',
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.xs),
+              Wrap(
+                spacing: AppSpacing.xs,
+                runSpacing: AppSpacing.xs,
+                children: categories.map((Category cat) {
+                  final isSelected = filter.selectedCategoryUids.contains(
+                    cat.uid,
+                  );
+                  return FilterChip(
+                    showCheckmark: true,
+                    avatar: CategoryAvatar(
+                      iconName: cat.iconName,
+                      colorValue: cat.colorValue,
+                      size: AppSpacing.iconSm + 4,
+                    ),
+                    label: Text(cat.name),
+                    selected: isSelected,
+                    selectedColor: scheme.primaryContainer,
+                    checkmarkColor: scheme.onPrimaryContainer,
+                    onSelected: (bool val) {
+                      final next = Set<String>.from(
+                        filter.selectedCategoryUids,
+                      );
+                      if (val) {
+                        next.add(cat.uid);
+                      } else {
+                        next.remove(cat.uid);
+                      }
+                      _filterNotifier.value = filter.copyWith(
+                        selectedCategoryUids: next,
+                      );
+                    },
+                  );
+                }).toList(),
+              ),
+            ],
           ),
-        ],
-      ),
+        );
+      },
     );
   }
 }

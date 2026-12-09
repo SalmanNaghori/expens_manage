@@ -19,8 +19,8 @@ class FontAwesomeIconItem {
   /// Display name e.g. 'Utensils'.
   final String name;
 
-  /// Underlying Font Awesome [IconData].
-  final IconData iconData;
+  /// Underlying Font Awesome [FaIconData].
+  final FaIconData iconData;
 
   /// Icon style: 'solid', 'regular', or 'brands'.
   final String style;
@@ -64,7 +64,7 @@ abstract final class FontAwesomeIconResolver {
     FontAwesomeIconItem(
       id: 'solid:credit-card',
       name: 'Credit Card',
-      iconData: FontAwesomeIcons.creditCard,
+      iconData: FontAwesomeIcons.solidCreditCard,
       style: 'solid',
       group: 'finance',
       keywords: <String>['card', 'payment', 'bank', 'debit'],
@@ -72,7 +72,7 @@ abstract final class FontAwesomeIconResolver {
     FontAwesomeIconItem(
       id: 'regular:credit-card',
       name: 'Credit Card (Outline)',
-      iconData: FontAwesomeIcons.regularCreditCard,
+      iconData: FontAwesomeIcons.creditCard,
       style: 'regular',
       group: 'finance',
       keywords: <String>['card', 'payment', 'bank'],
@@ -430,8 +430,8 @@ abstract final class FontAwesomeIconResolver {
   ];
 
   /// Resolves an [iconId] string (e.g. 'solid:utensils', 'regular:calendar',
-  /// 'brands:google', or legacy names like 'restaurant', 'food', 'tag') into an [IconData].
-  static IconData resolveIcon(String? iconId, {IconData? fallback}) {
+  /// 'brands:google', or legacy names like 'restaurant', 'food', 'tag') into a [FaIconData].
+  static FaIconData resolveIcon(String? iconId, {FaIconData? fallback}) {
     if (iconId == null || iconId.trim().isEmpty) {
       return fallback ?? FontAwesomeIcons.tag;
     }
@@ -484,7 +484,7 @@ abstract final class FontAwesomeIconResolver {
     String? iconId, {
     double? size,
     Color? color,
-    IconData? fallback,
+    FaIconData? fallback,
   }) {
     return FaIcon(
       resolveIcon(iconId, fallback: fallback),

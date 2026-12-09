@@ -4,7 +4,7 @@ part 'add_transaction_args.freezed.dart';
 
 /// Navigation arguments model for Add / Edit Transaction screen.
 @freezed
-class AddTransactionArgs with _$AddTransactionArgs {
+abstract class AddTransactionArgs with _$AddTransactionArgs {
   /// Creates an [AddTransactionArgs].
   const factory AddTransactionArgs({
     String? initialType,

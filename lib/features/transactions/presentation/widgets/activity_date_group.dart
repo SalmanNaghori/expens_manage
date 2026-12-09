@@ -189,6 +189,7 @@ class _TransactionRow extends StatelessWidget {
 
     final subtitleParts = <String>[
       if (account != null && account!.name.isNotEmpty) account!.name,
+      AppDateUtils.formatRelativeDateWithTime(transaction.dateUtc),
       if (category != null && transaction.payee.isNotEmpty) category!.name,
       if (transaction.note.isNotEmpty) transaction.note,
     ];
@@ -203,13 +204,13 @@ class _TransactionRow extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.symmetric(
             horizontal: AppSpacing.md,
-            vertical: AppSpacing.ms,
+            vertical: AppSpacing.md,
           ),
           child: Row(
             children: <Widget>[
               if (selected)
                 CircleAvatar(
-                  radius: AppDimens.avatarLg / 2,
+                  radius: 26,
                   backgroundColor: scheme.primary,
                   child: Icon(
                     Icons.check_rounded,
@@ -223,9 +224,9 @@ class _TransactionRow extends StatelessWidget {
                       ? 'transfer'
                       : (category?.iconName ?? 'category'),
                   colorValue: category?.colorValue,
-                  size: AppDimens.avatarLg,
+                  size: 52.0,
                 ),
-              const SizedBox(width: AppSpacing.ms),
+              const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -234,16 +235,20 @@ class _TransactionRow extends StatelessWidget {
                       title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: textTheme.titleSmall,
+                      style: textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 16,
+                      ),
                     ),
                     if (subtitleParts.isNotEmpty) ...<Widget>[
-                      const SizedBox(height: AppDimens.s2),
+                      const SizedBox(height: 2),
                       Text(
                         subtitleParts.join(' · '),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: textTheme.bodySmall?.copyWith(
+                        style: textTheme.bodyMedium?.copyWith(
                           color: scheme.onSurfaceVariant,
+                          fontSize: 13,
                         ),
                       ),
                     ],

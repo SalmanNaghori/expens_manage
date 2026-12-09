@@ -10,7 +10,6 @@ import 'package:expens_manage/features/import_export/data/services/xlsx_codec.da
 import 'package:expens_manage/features/loans/domain/entities/loan.dart';
 import 'package:expens_manage/features/transactions/domain/entities/transaction_entry.dart';
 import 'package:flutter/foundation.dart' hide Category;
-import 'package:intl/intl.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
@@ -43,7 +42,7 @@ class ExportService {
         'Currency',
       ],
       ...transactions.map((TransactionEntry tx) {
-        final dateStr = DateFormat('yyyy-MM-dd').format(tx.dateUtc);
+        final dateStr = AppDateUtils.formatIsoDate(tx.dateUtc);
         final narration = tx.payee.isNotEmpty ? tx.payee : tx.note;
         final debit = tx.type == TransactionType.expense
             ? MoneyUtils.toDecimalString(tx.amountMinor)
@@ -91,7 +90,7 @@ class ExportService {
         'Currency',
       ],
       ...transactions.map((TransactionEntry tx) {
-        final dateStr = DateFormat('yyyy-MM-dd').format(tx.dateUtc);
+        final dateStr = AppDateUtils.formatIsoDate(tx.dateUtc);
         final narration = tx.payee.isNotEmpty ? tx.payee : tx.note;
         final debit = tx.type == TransactionType.expense
             ? MoneyUtils.toDecimalString(tx.amountMinor)

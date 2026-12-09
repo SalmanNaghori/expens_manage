@@ -38,15 +38,9 @@ class TransactionFilterSheet extends StatefulWidget {
 }
 
 class _TransactionFilterSheetState extends State<TransactionFilterSheet> {
-  late DateRangePreset _datePreset;
-  DateTime? _customStartDateUtc;
-  DateTime? _customEndDateUtc;
-  TransactionType? _typeFilter;
-  late Set<String> _accountUids;
-  late Set<String> _categoryUids;
+  late final ValueNotifier<_TransactionFilterData> _filterNotifier;
   late final TextEditingController _minAmountController;
   late final TextEditingController _maxAmountController;
-  late TransactionSortOption _sortOption;
 
   @override
   void initState() {
@@ -54,27 +48,38 @@ class _TransactionFilterSheetState extends State<TransactionFilterSheet> {
     final state = context.read<TransactionsCubit>().state;
     if (state is TransactionsSuccess) {
       final f = state.filter;
-      _datePreset = f.datePreset;
-      _customStartDateUtc = f.startDateUtc;
-      _customEndDateUtc = f.endDateUtc;
-      _typeFilter = f.type;
-      _accountUids = Set<String>.from(f.accountUids);
-      _categoryUids = Set<String>.from(f.categoryUids);
+      _filterNotifier = ValueNotifier<_TransactionFilterData>(
+        _TransactionFilterData(
+          datePreset: f.datePreset,
+          customStartDateUtc: f.startDateUtc,
+          customEndDateUtc: f.endDateUtc,
+          typeFilter: f.type,
+          accountUids: Set<String>.unmodifiable(f.accountUids),
+          categoryUids: Set<String>.unmodifiable(f.categoryUids),
+          sortOption: f.sortOption,
+        ),
+      );
       _minAmountController = TextEditingController(
-        text: f.minAmountMinor != null ? MoneyUtils.toDecimalString(f.minAmountMinor!) : '',
+        text: f.minAmountMinor != null
+            ? MoneyUtils.toDecimalString(f.minAmountMinor!)
+            : '',
       );
       _maxAmountController = TextEditingController(
-        text: f.maxAmountMinor != null ? MoneyUtils.toDecimalString(f.maxAmountMinor!) : '',
+        text: f.maxAmountMinor != null
+            ? MoneyUtils.toDecimalString(f.maxAmountMinor!)
+            : '',
       );
-      _sortOption = f.sortOption;
     } else {
-      _datePreset = DateRangePreset.all;
-      _typeFilter = null;
-      _accountUids = <String>{};
-      _categoryUids = <String>{};
+      _filterNotifier = ValueNotifier<_TransactionFilterData>(
+        const _TransactionFilterData(
+          datePreset: DateRangePreset.all,
+          accountUids: <String>{},
+          categoryUids: <String>{},
+          sortOption: TransactionSortOption.newestFirst,
+        ),
+      );
       _minAmountController = TextEditingController();
       _maxAmountController = TextEditingController();
-      _sortOption = TransactionSortOption.newestFirst;
     }
   }
 
@@ -82,6 +87,7 @@ class _TransactionFilterSheetState extends State<TransactionFilterSheet> {
   void dispose() {
     _minAmountController.dispose();
     _maxAmountController.dispose();
+    _filterNotifier.dispose();
     super.dispose();
   }
 
@@ -92,27 +98,35 @@ class _TransactionFilterSheetState extends State<TransactionFilterSheet> {
       lastDate: DateTime.now().add(const Duration(days: 365)),
     );
     if (picked != null) {
-      setState(() {
-        _customStartDateUtc = DateTime.utc(picked.start.year, picked.start.month, picked.start.day);
-        _customEndDateUtc = DateTime.utc(picked.end.year, picked.end.month, picked.end.day, 23, 59, 59);
-        _datePreset = DateRangePreset.custom;
-      });
+      _filterNotifier.value = _filterNotifier.value.copyWith(
+        customStartDateUtc: DateTime.utc(
+          picked.start.year,
+          picked.start.month,
+          picked.start.day,
+        ),
+        customEndDateUtc: DateTime.utc(
+          picked.end.year,
+          picked.end.month,
+          picked.end.day,
+          23,
+          59,
+          59,
+        ),
+        datePreset: DateRangePreset.custom,
+      );
     }
   }
 
   void _reset() {
     HapticFeedback.lightImpact();
-    setState(() {
-      _datePreset = DateRangePreset.all;
-      _customStartDateUtc = null;
-      _customEndDateUtc = null;
-      _typeFilter = null;
-      _accountUids = <String>{};
-      _categoryUids = <String>{};
-      _minAmountController.clear();
-      _maxAmountController.clear();
-      _sortOption = TransactionSortOption.newestFirst;
-    });
+    _minAmountController.clear();
+    _maxAmountController.clear();
+    _filterNotifier.value = const _TransactionFilterData(
+      datePreset: DateRangePreset.all,
+      accountUids: <String>{},
+      categoryUids: <String>{},
+      sortOption: TransactionSortOption.newestFirst,
+    );
   }
 
   void _submit() {
@@ -131,19 +145,22 @@ class _TransactionFilterSheetState extends State<TransactionFilterSheet> {
     }
 
     final currentState = context.read<TransactionsCubit>().state;
-    final currentQuery = currentState is TransactionsSuccess ? currentState.filter.searchQuery : '';
+    final currentQuery = currentState is TransactionsSuccess
+        ? currentState.filter.searchQuery
+        : '';
 
+    final data = _filterNotifier.value;
     final updated = TransactionFilter(
       searchQuery: currentQuery,
-      datePreset: _datePreset,
-      startDateUtc: _customStartDateUtc,
-      endDateUtc: _customEndDateUtc,
-      type: _typeFilter,
-      accountUids: _accountUids,
-      categoryUids: _categoryUids,
+      datePreset: data.datePreset,
+      startDateUtc: data.customStartDateUtc,
+      endDateUtc: data.customEndDateUtc,
+      type: data.typeFilter,
+      accountUids: data.accountUids,
+      categoryUids: data.categoryUids,
       minAmountMinor: minMinor,
       maxAmountMinor: maxMinor,
-      sortOption: _sortOption,
+      sortOption: data.sortOption,
     );
 
     context.read<TransactionsCubit>().updateFilter(updated);
@@ -156,8 +173,12 @@ class _TransactionFilterSheetState extends State<TransactionFilterSheet> {
     final scheme = Theme.of(context).colorScheme;
     final state = context.watch<TransactionsCubit>().state;
 
-    final accounts = state is TransactionsSuccess ? state.accounts : <Account>[];
-    final categories = state is TransactionsSuccess ? state.categories : <Category>[];
+    final accounts = state is TransactionsSuccess
+        ? state.accounts
+        : <Account>[];
+    final categories = state is TransactionsSuccess
+        ? state.categories
+        : <Category>[];
 
     return AppBottomSheet(
       title: 'Transaction Filters',
@@ -178,212 +199,291 @@ class _TransactionFilterSheetState extends State<TransactionFilterSheet> {
           ),
         ],
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          // Sort option
-          Text('Sort By', style: textTheme.labelLarge),
-          const SizedBox(height: AppSpacing.sm),
-          SegmentedButton<TransactionSortOption>(
-            segments: const <ButtonSegment<TransactionSortOption>>[
-              ButtonSegment<TransactionSortOption>(
-                value: TransactionSortOption.newestFirst,
-                label: Text('Newest'),
-              ),
-              ButtonSegment<TransactionSortOption>(
-                value: TransactionSortOption.oldestFirst,
-                label: Text('Oldest'),
-              ),
-              ButtonSegment<TransactionSortOption>(
-                value: TransactionSortOption.highestAmount,
-                label: Text('Highest'),
-              ),
-              ButtonSegment<TransactionSortOption>(
-                value: TransactionSortOption.lowestAmount,
-                label: Text('Lowest'),
-              ),
-            ],
-            selected: <TransactionSortOption>{_sortOption},
-            onSelectionChanged: (Set<TransactionSortOption> s) {
-              setState(() => _sortOption = s.first);
-            },
-          ),
-          const SizedBox(height: AppSpacing.lg),
-
-          // Date range preset
-          Text('Date Range', style: textTheme.labelLarge),
-          const SizedBox(height: AppSpacing.sm),
-          Wrap(
-            spacing: AppSpacing.xs,
-            runSpacing: AppSpacing.xs,
+      child: ValueListenableBuilder<_TransactionFilterData>(
+        valueListenable: _filterNotifier,
+        builder: (context, data, _) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              _SelectableChip(
-                label: 'All Time',
-                selected: _datePreset == DateRangePreset.all,
-                onSelected: (_) => setState(() => _datePreset = DateRangePreset.all),
-              ),
-              _SelectableChip(
-                label: 'Today',
-                selected: _datePreset == DateRangePreset.today,
-                onSelected: (_) => setState(() => _datePreset = DateRangePreset.today),
-              ),
-              _SelectableChip(
-                label: 'This Week',
-                selected: _datePreset == DateRangePreset.thisWeek,
-                onSelected: (_) => setState(() => _datePreset = DateRangePreset.thisWeek),
-              ),
-              _SelectableChip(
-                label: 'This Month',
-                selected: _datePreset == DateRangePreset.thisMonth,
-                onSelected: (_) => setState(() => _datePreset = DateRangePreset.thisMonth),
-              ),
-              _SelectableChip(
-                label: 'Last Month',
-                selected: _datePreset == DateRangePreset.lastMonth,
-                onSelected: (_) => setState(() => _datePreset = DateRangePreset.lastMonth),
-              ),
-              _SelectableChip(
-                label: 'Custom',
-                selected: _datePreset == DateRangePreset.custom,
-                onSelected: (_) => _pickCustomRange(),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.lg),
-
-          // Type Filter
-          Text('Transaction Type', style: textTheme.labelLarge),
-          const SizedBox(height: AppSpacing.sm),
-          Wrap(
-            spacing: AppSpacing.xs,
-            runSpacing: AppSpacing.xs,
-            children: <Widget>[
-              ChoiceChip(
-                label: const Text('All'),
-                selected: _typeFilter == null,
-                onSelected: (_) => setState(() => _typeFilter = null),
-              ),
-              ...TransactionType.values.map((TransactionType t) {
-                return ChoiceChip(
-                  label: Text(t.name.toUpperCase()),
-                  selected: _typeFilter == t,
-                  onSelected: (_) => setState(() => _typeFilter = t),
-                );
-              }),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.lg),
-
-          // Amount range fields
-          Text('Amount Range', style: textTheme.labelLarge),
-          const SizedBox(height: AppSpacing.sm),
-          Row(
-            children: <Widget>[
-              Expanded(
-                child: TextField(
-                  controller: _minAmountController,
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  decoration: const InputDecoration(
-                    labelText: 'Min Amount',
-                    prefixText: '₹ ',
+              // Sort option
+              Text('Sort By', style: textTheme.labelLarge),
+              const SizedBox(height: AppSpacing.sm),
+              SegmentedButton<TransactionSortOption>(
+                segments: const <ButtonSegment<TransactionSortOption>>[
+                  ButtonSegment<TransactionSortOption>(
+                    value: TransactionSortOption.newestFirst,
+                    label: Text('Newest'),
                   ),
-                ),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              Expanded(
-                child: TextField(
-                  controller: _maxAmountController,
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  decoration: const InputDecoration(
-                    labelText: 'Max Amount',
-                    prefixText: '₹ ',
+                  ButtonSegment<TransactionSortOption>(
+                    value: TransactionSortOption.oldestFirst,
+                    label: Text('Oldest'),
                   ),
-                ),
+                  ButtonSegment<TransactionSortOption>(
+                    value: TransactionSortOption.highestAmount,
+                    label: Text('Highest'),
+                  ),
+                  ButtonSegment<TransactionSortOption>(
+                    value: TransactionSortOption.lowestAmount,
+                    label: Text('Lowest'),
+                  ),
+                ],
+                selected: <TransactionSortOption>{data.sortOption},
+                onSelectionChanged: (Set<TransactionSortOption> s) {
+                  _filterNotifier.value = data.copyWith(sortOption: s.first);
+                },
+              ),
+              const SizedBox(height: AppSpacing.lg),
+
+              // Date range preset
+              Text('Date Range', style: textTheme.labelLarge),
+              const SizedBox(height: AppSpacing.sm),
+              Wrap(
+                spacing: AppSpacing.xs,
+                runSpacing: AppSpacing.xs,
+                children: <Widget>[
+                  _SelectableChip(
+                    label: 'All Time',
+                    selected: data.datePreset == DateRangePreset.all,
+                    onSelected: (_) {
+                      _filterNotifier.value = data.copyWith(
+                        datePreset: DateRangePreset.all,
+                      );
+                    },
+                  ),
+                  _SelectableChip(
+                    label: 'Today',
+                    selected: data.datePreset == DateRangePreset.today,
+                    onSelected: (_) {
+                      _filterNotifier.value = data.copyWith(
+                        datePreset: DateRangePreset.today,
+                      );
+                    },
+                  ),
+                  _SelectableChip(
+                    label: 'This Week',
+                    selected: data.datePreset == DateRangePreset.thisWeek,
+                    onSelected: (_) {
+                      _filterNotifier.value = data.copyWith(
+                        datePreset: DateRangePreset.thisWeek,
+                      );
+                    },
+                  ),
+                  _SelectableChip(
+                    label: 'This Month',
+                    selected: data.datePreset == DateRangePreset.thisMonth,
+                    onSelected: (_) {
+                      _filterNotifier.value = data.copyWith(
+                        datePreset: DateRangePreset.thisMonth,
+                      );
+                    },
+                  ),
+                  _SelectableChip(
+                    label: 'Last Month',
+                    selected: data.datePreset == DateRangePreset.lastMonth,
+                    onSelected: (_) {
+                      _filterNotifier.value = data.copyWith(
+                        datePreset: DateRangePreset.lastMonth,
+                      );
+                    },
+                  ),
+                  _SelectableChip(
+                    label: 'Custom',
+                    selected: data.datePreset == DateRangePreset.custom,
+                    onSelected: (_) => _pickCustomRange(),
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.lg),
+
+              // Type Filter
+              Text('Transaction Type', style: textTheme.labelLarge),
+              const SizedBox(height: AppSpacing.sm),
+              Wrap(
+                spacing: AppSpacing.xs,
+                runSpacing: AppSpacing.xs,
+                children: <Widget>[
+                  ChoiceChip(
+                    label: const Text('All'),
+                    selected: data.typeFilter == null,
+                    onSelected: (_) {
+                      _filterNotifier.value = data.copyWith(clearType: true);
+                    },
+                  ),
+                  ...TransactionType.values.map((TransactionType t) {
+                    return ChoiceChip(
+                      label: Text(t.name.toUpperCase()),
+                      selected: data.typeFilter == t,
+                      onSelected: (_) {
+                        _filterNotifier.value = data.copyWith(typeFilter: t);
+                      },
+                    );
+                  }),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.lg),
+
+              // Amount range fields
+              Text('Amount Range', style: textTheme.labelLarge),
+              const SizedBox(height: AppSpacing.sm),
+              Row(
+                children: <Widget>[
+                  Expanded(
+                    child: TextField(
+                      controller: _minAmountController,
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
+                      decoration: const InputDecoration(
+                        labelText: 'Min Amount',
+                        prefixText: '₹ ',
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: TextField(
+                      controller: _maxAmountController,
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
+                      decoration: const InputDecoration(
+                        labelText: 'Max Amount',
+                        prefixText: '₹ ',
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.lg),
+
+              // Accounts Filter
+              Text('Accounts', style: textTheme.labelLarge),
+              const SizedBox(height: AppSpacing.sm),
+              Wrap(
+                spacing: AppSpacing.xs,
+                runSpacing: AppSpacing.xs,
+                children: accounts.map((Account acc) {
+                  final isSelected = data.accountUids.contains(acc.uid);
+                  return FilterChip(
+                    label: Text(acc.name),
+                    selected: isSelected,
+                    showCheckmark: true,
+                    selectedColor: scheme.primaryContainer,
+                    checkmarkColor: scheme.onPrimaryContainer,
+                    onSelected: (bool val) {
+                      final next = Set<String>.from(data.accountUids);
+                      if (val) {
+                        next.add(acc.uid);
+                      } else {
+                        next.remove(acc.uid);
+                      }
+                      _filterNotifier.value = data.copyWith(
+                        accountUids: Set<String>.unmodifiable(next),
+                      );
+                    },
+                  );
+                }).toList(),
+              ),
+              const SizedBox(height: AppSpacing.lg),
+
+              // Categories Filter
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: <Widget>[
+                  Text('Categories', style: textTheme.labelLarge),
+                  TextButton(
+                    onPressed: () {
+                      final next = data.categoryUids.length == categories.length
+                          ? <String>{}
+                          : categories.map((c) => c.uid).toSet();
+                      _filterNotifier.value = data.copyWith(
+                        categoryUids: Set<String>.unmodifiable(next),
+                      );
+                    },
+                    child: Text(
+                      data.categoryUids.length == categories.length
+                          ? 'Clear all'
+                          : 'Select all',
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.xs),
+              Wrap(
+                spacing: AppSpacing.xs,
+                runSpacing: AppSpacing.xs,
+                children: categories.map((Category cat) {
+                  final isSelected = data.categoryUids.contains(cat.uid);
+                  return FilterChip(
+                    avatar: CategoryAvatar(
+                      iconName: cat.iconName,
+                      colorValue: cat.colorValue,
+                      size: AppSpacing.iconSm + 4,
+                    ),
+                    label: Text(cat.name),
+                    selected: isSelected,
+                    showCheckmark: true,
+                    selectedColor: scheme.primaryContainer,
+                    checkmarkColor: scheme.onPrimaryContainer,
+                    onSelected: (bool val) {
+                      final next = Set<String>.from(data.categoryUids);
+                      if (val) {
+                        next.add(cat.uid);
+                      } else {
+                        next.remove(cat.uid);
+                      }
+                      _filterNotifier.value = data.copyWith(
+                        categoryUids: Set<String>.unmodifiable(next),
+                      );
+                    },
+                  );
+                }).toList(),
               ),
             ],
-          ),
-          const SizedBox(height: AppSpacing.lg),
-
-          // Accounts Filter
-          Text('Accounts', style: textTheme.labelLarge),
-          const SizedBox(height: AppSpacing.sm),
-          Wrap(
-            spacing: AppSpacing.xs,
-            runSpacing: AppSpacing.xs,
-            children: accounts.map((Account acc) {
-              final isSelected = _accountUids.contains(acc.uid);
-              return FilterChip(
-                label: Text(acc.name),
-                selected: isSelected,
-                showCheckmark: true,
-                selectedColor: scheme.primaryContainer,
-                checkmarkColor: scheme.onPrimaryContainer,
-                onSelected: (bool val) {
-                  setState(() {
-                    if (val) {
-                      _accountUids.add(acc.uid);
-                    } else {
-                      _accountUids.remove(acc.uid);
-                    }
-                  });
-                },
-              );
-            }).toList(),
-          ),
-          const SizedBox(height: AppSpacing.lg),
-
-          // Categories Filter
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: <Widget>[
-              Text('Categories', style: textTheme.labelLarge),
-              TextButton(
-                onPressed: () {
-                  setState(() {
-                    if (_categoryUids.length == categories.length) {
-                      _categoryUids.clear();
-                    } else {
-                      _categoryUids = categories.map((c) => c.uid).toSet();
-                    }
-                  });
-                },
-                child: Text(
-                  _categoryUids.length == categories.length ? 'Clear all' : 'Select all',
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          Wrap(
-            spacing: AppSpacing.xs,
-            runSpacing: AppSpacing.xs,
-            children: categories.map((Category cat) {
-              final isSelected = _categoryUids.contains(cat.uid);
-              return FilterChip(
-                avatar: CategoryAvatar(
-                  iconName: cat.iconName,
-                  colorValue: cat.colorValue,
-                  size: AppSpacing.iconSm + 4,
-                ),
-                label: Text(cat.name),
-                selected: isSelected,
-                showCheckmark: true,
-                selectedColor: scheme.primaryContainer,
-                checkmarkColor: scheme.onPrimaryContainer,
-                onSelected: (bool val) {
-                  setState(() {
-                    if (val) {
-                      _categoryUids.add(cat.uid);
-                    } else {
-                      _categoryUids.remove(cat.uid);
-                    }
-                  });
-                },
-              );
-            }).toList(),
-          ),
-        ],
+          );
+        },
       ),
+    );
+  }
+}
+
+class _TransactionFilterData {
+  const _TransactionFilterData({
+    required this.datePreset,
+    required this.accountUids,
+    required this.categoryUids,
+    required this.sortOption,
+    this.customStartDateUtc,
+    this.customEndDateUtc,
+    this.typeFilter,
+  });
+
+  final DateRangePreset datePreset;
+  final DateTime? customStartDateUtc;
+  final DateTime? customEndDateUtc;
+  final TransactionType? typeFilter;
+  final Set<String> accountUids;
+  final Set<String> categoryUids;
+  final TransactionSortOption sortOption;
+
+  _TransactionFilterData copyWith({
+    DateRangePreset? datePreset,
+    DateTime? customStartDateUtc,
+    DateTime? customEndDateUtc,
+    TransactionType? typeFilter,
+    bool clearType = false,
+    Set<String>? accountUids,
+    Set<String>? categoryUids,
+    TransactionSortOption? sortOption,
+  }) {
+    return _TransactionFilterData(
+      datePreset: datePreset ?? this.datePreset,
+      customStartDateUtc: customStartDateUtc ?? this.customStartDateUtc,
+      customEndDateUtc: customEndDateUtc ?? this.customEndDateUtc,
+      typeFilter: clearType ? null : (typeFilter ?? this.typeFilter),
+      accountUids: accountUids ?? this.accountUids,
+      categoryUids: categoryUids ?? this.categoryUids,
+      sortOption: sortOption ?? this.sortOption,
     );
   }
 }

@@ -47,3 +47,10 @@ android/.gradle/
 android/captures/
 android/local.properties
 android/key.properties
+/test/core/utils/date_utils_test.dart
+/test/core/architecture_lint_test.dart
+/test/core/theme_and_l10n_test.dart
+/test/features/categories/category_icon_color_test.dart
+/test/features/transactions/calendar_screen_test.dart
+/test/shared/category_selection_chip_test.dart
+/test/shared/daily_transaction_calendar_test.dart

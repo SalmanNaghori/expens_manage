@@ -39,82 +39,88 @@ class CurrencyPickerSheet extends StatefulWidget {
 
 class _CurrencyPickerSheetState extends State<CurrencyPickerSheet> {
   final TextEditingController _searchController = TextEditingController();
-  String _query = '';
+  final ValueNotifier<String> _queryNotifier = ValueNotifier<String>('');
 
   @override
   void dispose() {
     _searchController.dispose();
+    _queryNotifier.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final q = _query.trim().toLowerCase();
-    final filtered = q.isEmpty
-        ? CurrencyCatalog.all
-        : CurrencyCatalog.all.where((CurrencyInfo c) {
-            return c.code.toLowerCase().contains(q) ||
-                c.name.toLowerCase().contains(q) ||
-                c.symbol.toLowerCase().contains(q);
-          }).toList();
-
     final selectedUpper = widget.selectedCode.trim().toUpperCase();
 
-    return Padding(
-      padding: const EdgeInsets.all(AppSpacing.md),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          Text(
-            'Select Currency',
-            style: Theme.of(context).textTheme.titleLarge,
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          TextField(
-            controller: _searchController,
-            decoration: InputDecoration(
-              hintText: 'Search code, name, or symbol...',
-              prefixIcon: const Icon(Icons.search),
-              suffixIcon: _query.isNotEmpty
-                  ? IconButton(
-                      icon: const Icon(Icons.clear),
-                      onPressed: () {
-                        _searchController.clear();
-                        setState(() => _query = '');
-                      },
-                    )
-                  : null,
-              isDense: true,
-            ),
-            onChanged: (String val) => setState(() => _query = val),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          Expanded(
-            child: ListView.builder(
-              itemCount: filtered.length,
-              itemBuilder: (BuildContext context, int index) {
-                final info = filtered[index];
-                final isSelected = info.code == selectedUpper;
-                return ListTile(
-                  leading: Text(
-                    info.flag,
-                    style: Theme.of(context).textTheme.titleLarge,
-                  ),
-                  title: Text('${info.code} (${info.symbol})'),
-                  subtitle: Text(info.name),
-                  trailing: isSelected
-                      ? Icon(
-                          Icons.check,
-                          color: Theme.of(context).colorScheme.primary,
+    return ValueListenableBuilder<String>(
+      valueListenable: _queryNotifier,
+      builder: (BuildContext context, String query, _) {
+        final q = query.trim().toLowerCase();
+        final filtered = q.isEmpty
+            ? CurrencyCatalog.all
+            : CurrencyCatalog.all.where((CurrencyInfo c) {
+                return c.code.toLowerCase().contains(q) ||
+                    c.name.toLowerCase().contains(q) ||
+                    c.symbol.toLowerCase().contains(q);
+              }).toList();
+
+        return Padding(
+          padding: const EdgeInsets.all(AppSpacing.md),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Text(
+                'Select Currency',
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              TextField(
+                controller: _searchController,
+                decoration: InputDecoration(
+                  hintText: 'Search code, name, or symbol...',
+                  prefixIcon: const Icon(Icons.search),
+                  suffixIcon: query.isNotEmpty
+                      ? IconButton(
+                          icon: const Icon(Icons.clear),
+                          onPressed: () {
+                            _searchController.clear();
+                            _queryNotifier.value = '';
+                          },
                         )
                       : null,
-                  onTap: () => Navigator.of(context).pop(info.code),
-                );
-              },
-            ),
+                  isDense: true,
+                ),
+                onChanged: (String val) => _queryNotifier.value = val,
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              Expanded(
+                child: ListView.builder(
+                  itemCount: filtered.length,
+                  itemBuilder: (BuildContext context, int index) {
+                    final info = filtered[index];
+                    final isSelected = info.code == selectedUpper;
+                    return ListTile(
+                      leading: Text(
+                        info.flag,
+                        style: Theme.of(context).textTheme.titleLarge,
+                      ),
+                      title: Text('${info.code} (${info.symbol})'),
+                      subtitle: Text(info.name),
+                      trailing: isSelected
+                          ? Icon(
+                              Icons.check,
+                              color: Theme.of(context).colorScheme.primary,
+                            )
+                          : null,
+                      onTap: () => Navigator.of(context).pop(info.code),
+                    );
+                  },
+                ),
+              ),
+            ],
           ),
-        ],
-      ),
+        );
+      },
     );
   }
 }

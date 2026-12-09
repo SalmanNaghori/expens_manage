@@ -1,5 +1,6 @@
 import 'package:animations/animations.dart';
 import 'package:expens_manage/core/l10n/app_strings.dart';
+import 'package:expens_manage/core/router/app_router.dart';
 import 'package:expens_manage/core/theme/app_colors.dart';
 import 'package:expens_manage/core/theme/app_dimens.dart';
 import 'package:expens_manage/core/theme/app_durations.dart';
@@ -22,6 +23,7 @@ import 'package:expens_manage/shared/widgets/shimmer_loader.dart';
 import 'package:expens_manage/shared/widgets/staggered_entrance.dart';
 import 'package:expens_manage/shared/widgets/status_chip.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Filter options for the Loans tab.
@@ -40,13 +42,9 @@ Future<void> openAddLoanPage(
     return;
   }
   final cubit = context.read<LoansCubit>();
-  await Navigator.of(context, rootNavigator: true).push<bool>(
-    MaterialPageRoute<bool>(
-      builder: (BuildContext routeContext) => BlocProvider<LoansCubit>.value(
-        value: cubit,
-        child: AddLoanScreen(accounts: accounts),
-      ),
-    ),
+  await context.push<bool>(
+    AppRoutes.loanForm,
+    extra: AddLoanArgs(accounts: accounts, cubit: cubit),
   );
 }
 
@@ -102,7 +100,14 @@ class LoansBody extends StatefulWidget {
 }
 
 class _LoansBodyState extends State<LoansBody> {
-  LoanDirectionFilter _filter = LoanDirectionFilter.all;
+  final ValueNotifier<LoanDirectionFilter> _filterNotifier =
+      ValueNotifier<LoanDirectionFilter>(LoanDirectionFilter.all);
+
+  @override
+  void dispose() {
+    _filterNotifier.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -141,59 +146,65 @@ class _LoansBodyState extends State<LoansBody> {
     required List<LoanWithSummary> loans,
     required List<Account> accounts,
   }) {
-    final filtered = loans.where((LoanWithSummary item) {
-      return switch (_filter) {
-        LoanDirectionFilter.all => true,
-        LoanDirectionFilter.borrowed =>
-          item.loan.direction == LoanDirection.borrowed,
-        LoanDirectionFilter.lent => item.loan.direction == LoanDirection.lent,
-      };
-    }).toList();
+    return ValueListenableBuilder<LoanDirectionFilter>(
+      valueListenable: _filterNotifier,
+      builder: (BuildContext context, LoanDirectionFilter filter, _) {
+        final filtered = loans.where((LoanWithSummary item) {
+          return switch (filter) {
+            LoanDirectionFilter.all => true,
+            LoanDirectionFilter.borrowed =>
+              item.loan.direction == LoanDirection.borrowed,
+            LoanDirectionFilter.lent =>
+              item.loan.direction == LoanDirection.lent,
+          };
+        }).toList();
 
-    return RefreshIndicator(
-      onRefresh: () => context.read<LoansCubit>().load(),
-      child: ListView(
-        padding: EdgeInsets.fromLTRB(
-          AppSpacing.md,
-          AppSpacing.sm,
-          AppSpacing.md,
-          widget.bottomPadding,
-        ),
-        children: <Widget>[
-          StaggeredEntrance(
-            index: 0,
-            child: _LoansSummaryHero(
-              loans: filtered,
-              filter: _filter,
-              onFilterChanged: (LoanDirectionFilter next) {
-                setState(() => _filter = next);
-              },
+        return RefreshIndicator(
+          onRefresh: () => context.read<LoansCubit>().load(),
+          child: ListView(
+            padding: EdgeInsets.fromLTRB(
+              AppSpacing.md,
+              AppSpacing.sm,
+              AppSpacing.md,
+              widget.bottomPadding,
             ),
-          ),
-          const SizedBox(height: AppSpacing.lg),
-          if (filtered.isEmpty)
-            EmptyState(
-              icon: Icons.filter_list_off_rounded,
-              title: 'No ${_filter.name} loans',
-              subtitle: 'Switch filter or add a new loan.',
-              actionLabel: AppStrings.addLoanLabel,
-              onAction: () => openAddLoanPage(context, accounts),
-            )
-          else
-            ...List<Widget>.generate(filtered.length, (int index) {
-              return Padding(
-                padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-                child: StaggeredEntrance(
-                  index: index + 1,
-                  child: _LoanSummaryCard(
-                    summary: filtered[index],
-                    accounts: accounts,
-                  ),
+            children: <Widget>[
+              StaggeredEntrance(
+                index: 0,
+                child: _LoansSummaryHero(
+                  loans: filtered,
+                  filter: filter,
+                  onFilterChanged: (LoanDirectionFilter next) {
+                    _filterNotifier.value = next;
+                  },
                 ),
-              );
-            }),
-        ],
-      ),
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              if (filtered.isEmpty)
+                EmptyState(
+                  icon: Icons.filter_list_off_rounded,
+                  title: 'No ${filter.name} loans',
+                  subtitle: 'Switch filter or add a new loan.',
+                  actionLabel: AppStrings.addLoanLabel,
+                  onAction: () => openAddLoanPage(context, accounts),
+                )
+              else
+                ...List<Widget>.generate(filtered.length, (int index) {
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                    child: StaggeredEntrance(
+                      index: index + 1,
+                      child: _LoanSummaryCard(
+                        summary: filtered[index],
+                        accounts: accounts,
+                      ),
+                    ),
+                  );
+                }),
+            ],
+          ),
+        );
+      },
     );
   }
 }
@@ -228,13 +239,17 @@ class _LoansSummaryHero extends StatelessWidget {
       0,
       (int sum, LoanWithSummary l) => sum + l.outstandingPrincipalMinor,
     );
+    final totalRemainingPayable = loans.fold<int>(
+      0,
+      (int sum, LoanWithSummary l) => sum + l.remainingPayableMinor,
+    );
     final activeLoans = loans.where(
       (LoanWithSummary l) => l.loan.status == LoanStatus.active,
     );
     final activeCount = activeLoans.length;
-    final closedCount = loans.where(
-      (LoanWithSummary l) => l.loan.status == LoanStatus.closed,
-    ).length;
+    final closedCount = loans
+        .where((LoanWithSummary l) => l.loan.status == LoanStatus.closed)
+        .length;
 
     final monthlyEmiTotal = activeLoans.fold<int>(
       0,
@@ -344,6 +359,14 @@ class _LoansSummaryHero extends StatelessWidget {
             currencyCode: currency,
             style: AppTextStyles.amountHero(context),
             color: AppColors.onHero,
+          ),
+          const SizedBox(height: 2),
+          Text(
+            'With interest: ${CurrencyFormatter.format(totalRemainingPayable, currencyCode: currency)}',
+            style: textTheme.bodySmall?.copyWith(
+              color: AppColors.onHeroMuted,
+              fontWeight: FontWeight.w500,
+            ),
           ),
           const SizedBox(height: AppSpacing.md),
           Row(
@@ -533,125 +556,136 @@ class _LoanSummaryCard extends StatelessWidget {
         );
       },
       closedBuilder: (BuildContext ctx, VoidCallback openContainer) {
-        return InkWell(
-          onTap: openContainer,
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.md),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Row(
-                  children: <Widget>[
-                    AnimatedProgressRing(
-                      progress: summary.progress,
-                      color: loan.direction == LoanDirection.borrowed
-                          ? scheme.primary
-                          : appColors.income,
-                      size: AppDimens.quickActionSize,
-                      center: Text(
-                        '$percent%',
-                        style: textTheme.labelSmall?.copyWith(
-                          fontWeight: FontWeight.w700,
+        return Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            onTap: openContainer,
+            child: Padding(
+              padding: const EdgeInsets.all(AppSpacing.md),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      AnimatedProgressRing(
+                        progress: summary.progress,
+                        color: loan.direction == LoanDirection.borrowed
+                            ? scheme.primary
+                            : appColors.income,
+                        size: AppDimens.quickActionSize,
+                        center: Text(
+                          '$percent%',
+                          style: textTheme.labelSmall?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                       ),
-                    ),
-                    const SizedBox(width: AppSpacing.ms),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                      const SizedBox(width: AppSpacing.ms),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Row(
+                              children: <Widget>[
+                                Expanded(
+                                  child: Text(
+                                    loan.name,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: textTheme.titleMedium?.copyWith(
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: AppSpacing.xs),
+                                StatusChip(label: dueLabel, color: dueColor),
+                              ],
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              '$accountLabel · ${AppDateUtils.formatShortDate(loan.startDateUtc)}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: textTheme.bodySmall?.copyWith(
+                                color: scheme.onSurfaceVariant,
+                              ),
+                            ),
+                            const SizedBox(height: AppSpacing.xs),
+                            Row(
+                              children: <Widget>[
+                                Text(
+                                  'EMI ',
+                                  style: textTheme.labelSmall?.copyWith(
+                                    color: scheme.onSurfaceVariant,
+                                  ),
+                                ),
+                                AmountText(
+                                  amountMinor: loan.emiMinor,
+                                  currencyCode: currency,
+                                  style: textTheme.labelMedium?.copyWith(
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                                Text(
+                                  ' · ${summary.paidInstallments}/${summary.totalInstallments} paid',
+                                  style: textTheme.labelSmall?.copyWith(
+                                    color: scheme.onSurfaceVariant,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.ms),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(AppDimens.r6),
+                    child: SizedBox(
+                      height: AppDimens.progressBarHeight,
+                      child: Row(
                         children: <Widget>[
-                          Text(
-                            loan.name,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.w700,
+                          Expanded(
+                            flex: mathMaxInt((principalShare * 100).round(), 1),
+                            child: Container(color: scheme.primary),
+                          ),
+                          if (interestPaid > 0)
+                            Expanded(
+                              flex: mathMaxInt(
+                                ((1 - principalShare) * 100).round(),
+                                1,
+                              ),
+                              child: Container(color: appColors.warning),
                             ),
-                          ),
-                          Text(
-                            'Started ${AppDateUtils.formatShortDate(loan.startDateUtc)} · $accountLabel',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: textTheme.bodySmall?.copyWith(
-                              color: scheme.onSurfaceVariant,
-                            ),
-                          ),
-                          const SizedBox(height: AppSpacing.xs),
-                          Row(
-                            children: <Widget>[
-                              Text(
-                                'EMI ',
-                                style: textTheme.labelSmall?.copyWith(
-                                  color: scheme.onSurfaceVariant,
-                                ),
-                              ),
-                              AmountText(
-                                amountMinor: loan.emiMinor,
-                                currencyCode: currency,
-                                style: textTheme.labelMedium?.copyWith(
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                              Text(
-                                ' · ${summary.paidInstallments}/${summary.totalInstallments} paid',
-                                style: textTheme.labelSmall?.copyWith(
-                                  color: scheme.onSurfaceVariant,
-                                ),
-                              ),
-                            ],
-                          ),
                         ],
                       ),
                     ),
-                    const SizedBox(width: AppSpacing.xs),
-                    StatusChip(label: dueLabel, color: dueColor),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.ms),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(AppDimens.r6),
-                  child: SizedBox(
-                    height: AppDimens.progressBarHeight,
-                    child: Row(
-                      children: <Widget>[
-                        Expanded(
-                          flex: mathMaxInt((principalShare * 100).round(), 1),
-                          child: Container(color: scheme.primary),
-                        ),
-                        if (interestPaid > 0)
-                          Expanded(
-                            flex: mathMaxInt(
-                              ((1 - principalShare) * 100).round(),
-                              1,
-                            ),
-                            child: Container(color: appColors.warning),
-                          ),
-                      ],
-                    ),
                   ),
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: <Widget>[
-                    Text(
-                      'Original: ${CurrencyFormatter.formatCompact(loan.principalMinor, currencyCode: currency)}',
-                      style: textTheme.labelSmall?.copyWith(
-                        color: scheme.onSurfaceVariant,
+                  const SizedBox(height: AppSpacing.xs),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: <Widget>[
+                      Text(
+                        'Total (w/ int): ${CurrencyFormatter.formatCompact(summary.totalPayableMinor, currencyCode: currency)}',
+                        style: textTheme.labelSmall?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                        ),
                       ),
-                    ),
-                    Text(
-                      'Remaining: ${CurrencyFormatter.formatCompact(summary.outstandingPrincipalMinor, currencyCode: currency)}',
-                      style: textTheme.labelSmall?.copyWith(
-                        color: summary.outstandingPrincipalMinor > 0
-                            ? scheme.onSurface
-                            : appColors.income,
-                        fontWeight: FontWeight.w700,
+                      Text(
+                        'Remaining: ${CurrencyFormatter.formatCompact(summary.remainingPayableMinor, currencyCode: currency)}',
+                        style: textTheme.labelSmall?.copyWith(
+                          color: summary.remainingPayableMinor > 0
+                              ? scheme.onSurface
+                              : appColors.income,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
-                    ),
-                  ],
-                ),
-              ],
+                    ],
+                  ),
+                ],
+              ),
             ),
           ),
         );
@@ -661,7 +695,8 @@ class _LoanSummaryCard extends StatelessWidget {
 
   (String, Color) _dueBadge(BuildContext context) {
     final appColors = context.appColors;
-    if (summary.loan.status == LoanStatus.closed || summary.nextDueDateUtc == null) {
+    if (summary.loan.status == LoanStatus.closed ||
+        summary.nextDueDateUtc == null) {
       return ('Settled', appColors.income);
     }
     if (summary.overdueCount > 0) {

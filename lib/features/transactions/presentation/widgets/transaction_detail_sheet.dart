@@ -196,7 +196,12 @@ class TransactionDetailSheet extends StatelessWidget {
                     _DetailRow(label: 'Category', value: category!.name),
                   _DetailRow(
                     label: AppStrings.dateLabel,
-                    value: AppDateUtils.formatShortDate(transaction.dateUtc),
+                    value: AppDateUtils.formatFullDate(
+                      transaction.dateUtc,
+                      locale: Localizations.maybeLocaleOf(
+                        context,
+                      )?.languageCode,
+                    ),
                   ),
                   if (transaction.note.isNotEmpty)
                     _DetailRow(

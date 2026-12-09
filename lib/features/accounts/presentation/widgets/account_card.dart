@@ -65,12 +65,16 @@ class AccountCard extends StatelessWidget {
       fallback: scheme.primary,
     );
     final accentColor = AppColors.resolveColor(
-      account.accentColorValue != 0 ? account.accentColorValue : account.colorValue,
+      account.accentColorValue != 0
+          ? account.accentColorValue
+          : account.colorValue,
       fallback: cardColor,
     );
 
     // Full Card Background Color Treatment
-    final surfaceBase = isDark ? const Color(0xFF1E1A17) : const Color(0xFFFAF7F5);
+    final surfaceBase = isDark
+        ? const Color(0xFF1E1A17)
+        : const Color(0xFFFAF7F5);
     final cardBg = Color.alphaBlend(
       cardColor.withValues(alpha: isDark ? 0.32 : 0.22),
       surfaceBase,
@@ -86,7 +90,9 @@ class AccountCard extends StatelessWidget {
     final outstandingMinor = isCredit ? math.max(0, -balance) : 0;
     final creditLimitMinor = account.creditLimitMinor;
     final availableCreditMinor = isCredit
-        ? (creditLimitMinor > 0 ? math.max(0, creditLimitMinor - outstandingMinor) : 0)
+        ? (creditLimitMinor > 0
+              ? math.max(0, creditLimitMinor - outstandingMinor)
+              : 0)
         : 0;
     final utilization = (isCredit && creditLimitMinor > 0)
         ? (outstandingMinor / creditLimitMinor).clamp(0.0, 1.0)
@@ -106,7 +112,10 @@ class AccountCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: cardBg,
           borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-          border: Border.all(color: accentColor.withValues(alpha: 0.55), width: 1.5),
+          border: Border.all(
+            color: accentColor.withValues(alpha: 0.55),
+            width: 1.5,
+          ),
           boxShadow: const <BoxShadow>[
             BoxShadow(
               color: AppColors.cardShadow,
@@ -131,7 +140,9 @@ class AccountCard extends StatelessWidget {
                       Container(
                         padding: const EdgeInsets.all(AppSpacing.xs),
                         decoration: BoxDecoration(
-                          color: accentColor.withValues(alpha: isDark ? 0.35 : 0.25),
+                          color: accentColor.withValues(
+                            alpha: isDark ? 0.35 : 0.25,
+                          ),
                           shape: BoxShape.circle,
                         ),
                         child: Icon(
@@ -218,7 +229,10 @@ class AccountCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: cardBg,
         borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-        border: Border.all(color: accentColor.withValues(alpha: 0.60), width: 1.5),
+        border: Border.all(
+          color: accentColor.withValues(alpha: 0.60),
+          width: 1.5,
+        ),
         boxShadow: const <BoxShadow>[
           BoxShadow(
             color: AppColors.cardShadow,
@@ -243,7 +257,9 @@ class AccountCard extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.all(AppSpacing.sm),
                       decoration: BoxDecoration(
-                        color: accentColor.withValues(alpha: isDark ? 0.35 : 0.25),
+                        color: accentColor.withValues(
+                          alpha: isDark ? 0.35 : 0.25,
+                        ),
                         shape: BoxShape.circle,
                       ),
                       child: Icon(
@@ -272,14 +288,19 @@ class AccountCard extends StatelessWidget {
                               ),
                               if (account.isArchived)
                                 Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 6,
+                                    vertical: 2,
+                                  ),
                                   decoration: BoxDecoration(
                                     color: scheme.surfaceContainerHighest,
                                     borderRadius: BorderRadius.circular(4),
                                   ),
                                   child: Text(
                                     'Archived',
-                                    style: textTheme.labelSmall?.copyWith(fontSize: 10),
+                                    style: textTheme.labelSmall?.copyWith(
+                                      fontSize: 10,
+                                    ),
                                   ),
                                 ),
                             ],

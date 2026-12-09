@@ -1,4 +1,5 @@
 import 'package:expens_manage/core/l10n/app_strings.dart';
+import 'package:expens_manage/core/router/app_router.dart';
 import 'package:expens_manage/core/theme/app_colors.dart';
 import 'package:expens_manage/core/theme/app_dimens.dart';
 import 'package:expens_manage/core/theme/app_spacing.dart';
@@ -21,6 +22,7 @@ import 'package:expens_manage/shared/widgets/shimmer_loader.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Detail screen displaying loan hero header, principal vs interest donut,
@@ -80,7 +82,8 @@ class LoanDetailScreen extends StatelessWidget {
                 IconButton(
                   tooltip: 'Edit Loan',
                   icon: const Icon(Icons.edit_outlined),
-                  onPressed: () => _openEditLoanPage(context, loan, state.accounts),
+                  onPressed: () =>
+                      _openEditLoanPage(context, loan, state.accounts),
                 ),
                 PopupMenuButton<String>(
                   onSelected: (String val) async {
@@ -144,17 +147,11 @@ class LoanDetailScreen extends StatelessWidget {
                           Expanded(
                             flex: 2,
                             child: FilledButton(
-                              onPressed: () async {
-                                final ok = await context
-                                    .read<LoansCubit>()
-                                    .markEmiPaid(
-                                      loan: loan,
-                                      payment: nextInstallment,
-                                    );
-                                if (ok) {
-                                  await HapticFeedback.lightImpact();
-                                }
-                              },
+                              onPressed: () => _markEmiWithUndo(
+                                context,
+                                loan: loan,
+                                payment: nextInstallment,
+                              ),
                               child: Text(
                                 'Mark EMI #${nextInstallment.installmentNumber} paid',
                               ),
@@ -234,16 +231,9 @@ class LoanDetailScreen extends StatelessWidget {
     List<Account> accounts,
   ) async {
     final cubit = context.read<LoansCubit>();
-    await Navigator.of(context, rootNavigator: true).push<bool>(
-      MaterialPageRoute<bool>(
-        builder: (BuildContext routeContext) => BlocProvider<LoansCubit>.value(
-          value: cubit,
-          child: AddLoanScreen(
-            accounts: accounts,
-            existingLoan: loan,
-          ),
-        ),
-      ),
+    await context.push<bool>(
+      AppRoutes.loanForm,
+      extra: AddLoanArgs(accounts: accounts, existingLoan: loan, cubit: cubit),
     );
   }
 
@@ -350,7 +340,7 @@ class _LoanHeroHeader extends StatelessWidget {
             children: <Widget>[
               Expanded(
                 child: Text(
-                  'Outstanding Principal',
+                  'Remaining Payable (w/ Interest)',
                   style: textTheme.labelMedium?.copyWith(
                     color: AppColors.onHeroMuted,
                   ),
@@ -378,12 +368,18 @@ class _LoanHeroHeader extends StatelessWidget {
           const SizedBox(height: AppSpacing.xs),
           Text(
             CurrencyFormatter.format(
-              summary.outstandingPrincipalMinor,
+              summary.remainingPayableMinor,
               currencyCode: currency,
             ),
             style: AppTextStyles.amountHero(
               context,
             ).copyWith(color: AppColors.onHero),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            'Principal: ${CurrencyFormatter.format(summary.outstandingPrincipalMinor, currencyCode: currency)} · '
+            'Interest: ${CurrencyFormatter.format(summary.remainingInterestMinor, currencyCode: currency)}',
+            style: textTheme.bodySmall?.copyWith(color: AppColors.onHeroMuted),
           ),
           const SizedBox(height: AppSpacing.md),
           Row(
@@ -400,6 +396,11 @@ class _LoanHeroHeader extends StatelessWidget {
                   loan.emiMinor,
                   currencyCode: currency,
                 ),
+              ),
+              _HeroStat(
+                label: 'Paid',
+                value:
+                    '${summary.paidInstallments}/${summary.totalInstallments}',
               ),
             ],
           ),
@@ -505,6 +506,21 @@ class _PrincipalInterestDonutCard extends StatelessWidget {
                   amountMinor: totalInterest,
                   currency: currency,
                 ),
+                const Divider(height: AppSpacing.md),
+                _LegendRow(
+                  color: scheme.onSurface,
+                  label: 'Total Payable',
+                  amountMinor: summary.totalPayableMinor,
+                  currency: currency,
+                  bold: true,
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                _LegendRow(
+                  color: appColors.income,
+                  label: 'Paid So Far',
+                  amountMinor: summary.totalAmountRepaidMinor,
+                  currency: currency,
+                ),
               ],
             ),
           ),
@@ -520,15 +536,18 @@ class _LegendRow extends StatelessWidget {
     required this.label,
     required this.amountMinor,
     required this.currency,
+    this.bold = false,
   });
 
   final Color color;
   final String label;
   final int amountMinor;
   final String currency;
+  final bool bold;
 
   @override
   Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
     return Row(
       children: <Widget>[
         Container(
@@ -538,9 +557,20 @@ class _LegendRow extends StatelessWidget {
         ),
         const SizedBox(width: AppSpacing.sm),
         Expanded(
-          child: Text(label, style: Theme.of(context).textTheme.bodySmall),
+          child: Text(
+            label,
+            style: bold
+                ? textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w700)
+                : textTheme.bodySmall,
+          ),
         ),
-        AmountText(amountMinor: amountMinor, currencyCode: currency),
+        AmountText(
+          amountMinor: amountMinor,
+          currencyCode: currency,
+          style: bold
+              ? textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w700)
+              : null,
+        ),
       ],
     );
   }
@@ -567,7 +597,12 @@ class _ScheduleTab extends StatelessWidget {
     var runningBalance = summary.loan.principalMinor;
 
     return ListView.separated(
-      padding: const EdgeInsets.all(AppSpacing.md),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.md,
+        AppSpacing.md,
+        AppSpacing.md,
+        AppSpacing.lg,
+      ),
       itemCount: summary.payments.length,
       separatorBuilder: (BuildContext ctx, int idx) =>
           const SizedBox(height: AppSpacing.sm),
@@ -596,17 +631,8 @@ class _ScheduleTab extends StatelessWidget {
             vertical: AppSpacing.ms,
           ),
           onTap: p.isPaid
-              ? null
-              : () async {
-                  final cubit = context.read<LoansCubit>();
-                  final ok = await cubit.markEmiPaid(
-                    loan: summary.loan,
-                    payment: p,
-                  );
-                  if (ok) {
-                    await HapticFeedback.lightImpact();
-                  }
-                },
+              ? () => _confirmUndoPaid(context, loan: summary.loan, payment: p)
+              : () => _markEmiWithUndo(context, loan: summary.loan, payment: p),
           child: Row(
             children: <Widget>[
               CircleAvatar(
@@ -649,9 +675,11 @@ class _ScheduleTab extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      'Principal: ${CurrencyFormatter.formatCompact(p.principalMinor, currencyCode: currency)} · '
-                      'Interest: ${CurrencyFormatter.formatCompact(p.interestMinor, currencyCode: currency)} · '
+                      'P: ${CurrencyFormatter.formatCompact(p.principalMinor, currencyCode: currency)} · '
+                      'I: ${CurrencyFormatter.formatCompact(p.interestMinor, currencyCode: currency)} · '
                       'Bal: ${CurrencyFormatter.formatCompact(runningBalance, currencyCode: currency)}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: textTheme.bodySmall?.copyWith(
                         color: scheme.onSurfaceVariant,
                         fontSize: 11,
@@ -660,6 +688,7 @@ class _ScheduleTab extends StatelessWidget {
                   ],
                 ),
               ),
+              const SizedBox(width: AppSpacing.sm),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: <Widget>[
@@ -706,13 +735,19 @@ class _PaymentsTab extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
 
     return ListView.separated(
-      padding: const EdgeInsets.all(AppSpacing.md),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.md,
+        AppSpacing.md,
+        AppSpacing.md,
+        AppSpacing.lg,
+      ),
       itemCount: paid.length,
       separatorBuilder: (BuildContext ctx, int idx) =>
           const SizedBox(height: AppSpacing.sm),
       itemBuilder: (BuildContext ctx, int idx) {
         final p = paid[idx];
         return AppCard(
+          onTap: () => _confirmUndoPaid(ctx, loan: summary.loan, payment: p),
           padding: const EdgeInsets.symmetric(
             horizontal: AppSpacing.md,
             vertical: AppSpacing.ms,
@@ -790,10 +825,47 @@ class _DetailsTab extends StatelessWidget {
                     ? 'Borrowed'
                     : 'Lent',
               ),
+              if (loan.lenderName.isNotEmpty)
+                _DetailRow(
+                  label: loan.direction == LoanDirection.borrowed
+                      ? 'Bank / Lender'
+                      : 'Borrower',
+                  value: loan.lenderName,
+                ),
+              if (loan.description.isNotEmpty)
+                _DetailRow(label: 'Description', value: loan.description),
               _DetailRow(
                 label: 'Principal',
                 value: CurrencyFormatter.format(
                   loan.principalMinor,
+                  currencyCode: currency,
+                ),
+              ),
+              _DetailRow(
+                label: 'Total Interest',
+                value: CurrencyFormatter.format(
+                  summary.totalInterestMinor,
+                  currencyCode: currency,
+                ),
+              ),
+              _DetailRow(
+                label: 'Total Payable (w/ Interest)',
+                value: CurrencyFormatter.format(
+                  summary.totalPayableMinor,
+                  currencyCode: currency,
+                ),
+              ),
+              _DetailRow(
+                label: 'Paid So Far',
+                value: CurrencyFormatter.format(
+                  summary.totalAmountRepaidMinor,
+                  currencyCode: currency,
+                ),
+              ),
+              _DetailRow(
+                label: 'Remaining (w/ Interest)',
+                value: CurrencyFormatter.format(
+                  summary.remainingPayableMinor,
                   currencyCode: currency,
                 ),
               ),
@@ -885,4 +957,89 @@ class _StickyTabHeaderDelegate extends SliverPersistentHeaderDelegate {
   @override
   bool shouldRebuild(covariant _StickyTabHeaderDelegate oldDelegate) =>
       child != oldDelegate.child;
+}
+
+Future<void> _markEmiWithUndo(
+  BuildContext context, {
+  required Loan loan,
+  required LoanPayment payment,
+}) async {
+  final cubit = context.read<LoansCubit>();
+  final messenger = ScaffoldMessenger.maybeOf(context);
+  final ok = await cubit.markEmiPaid(loan: loan, payment: payment);
+  if (!ok) {
+    return;
+  }
+  await HapticFeedback.lightImpact();
+  messenger?.hideCurrentSnackBar();
+  messenger?.showSnackBar(
+    SnackBar(
+      content: Text('EMI #${payment.installmentNumber} marked paid'),
+      action: SnackBarAction(
+        label: 'Undo',
+        onPressed: () {
+          Loan latestLoan = loan;
+          LoanPayment latestPayment = payment.copyWith(isPaid: true);
+          final currentState = cubit.state;
+          if (currentState is LoansSuccess) {
+            for (final item in currentState.loans) {
+              if (item.loan.uid == loan.uid) {
+                latestLoan = item.loan;
+                for (final p in item.payments) {
+                  if (p.uid == payment.uid) {
+                    latestPayment = p;
+                    break;
+                  }
+                }
+                break;
+              }
+            }
+          }
+          cubit.unmarkEmiPaid(loan: latestLoan, payment: latestPayment);
+        },
+      ),
+    ),
+  );
+}
+
+Future<void> _confirmUndoPaid(
+  BuildContext context, {
+  required Loan loan,
+  required LoanPayment payment,
+}) async {
+  final cubit = context.read<LoansCubit>();
+  final messenger = ScaffoldMessenger.maybeOf(context);
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder: (BuildContext dialogCtx) {
+      return AlertDialog(
+        title: Text('Undo EMI #${payment.installmentNumber}?'),
+        content: const Text(
+          'This will mark the installment as unpaid and remove its linked transaction.',
+        ),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.of(dialogCtx).pop(false),
+            child: const Text(AppStrings.cancelLabel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogCtx).pop(true),
+            child: const Text('Undo payment'),
+          ),
+        ],
+      );
+    },
+  );
+  if (confirmed == true) {
+    final ok = await cubit.unmarkEmiPaid(loan: loan, payment: payment);
+    if (ok) {
+      await HapticFeedback.lightImpact();
+      messenger?.hideCurrentSnackBar();
+      messenger?.showSnackBar(
+        SnackBar(
+          content: Text('EMI #${payment.installmentNumber} reverted to unpaid'),
+        ),
+      );
+    }
+  }
 }

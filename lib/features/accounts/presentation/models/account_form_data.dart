@@ -4,7 +4,7 @@ part 'account_form_data.freezed.dart';
 
 /// Form state data model for creating or editing an account.
 @freezed
-class AccountFormData with _$AccountFormData {
+abstract class AccountFormData with _$AccountFormData {
   /// Creates an [AccountFormData].
   const factory AccountFormData({
     @Default('') String name,

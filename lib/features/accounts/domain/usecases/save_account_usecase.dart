@@ -9,9 +9,11 @@ import 'package:expens_manage/features/accounts/domain/repositories/account_repo
 /// Creates or updates an [Account] after validating required fields.
 class SaveAccountUseCase {
   /// Creates a [SaveAccountUseCase].
-  const SaveAccountUseCase({required AccountRepository accountRepository, required DeviceIdProvider deviceIdProvider})
-    : _accountRepository = accountRepository,
-      _deviceIdProvider = deviceIdProvider;
+  const SaveAccountUseCase({
+    required AccountRepository accountRepository,
+    required DeviceIdProvider deviceIdProvider,
+  }) : _accountRepository = accountRepository,
+       _deviceIdProvider = deviceIdProvider;
 
   final AccountRepository _accountRepository;
   final DeviceIdProvider _deviceIdProvider;

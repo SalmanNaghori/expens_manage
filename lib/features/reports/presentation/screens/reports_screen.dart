@@ -47,7 +47,14 @@ class ReportsScreen extends StatefulWidget {
 }
 
 class _ReportsScreenState extends State<ReportsScreen> {
-  ReportPeriodPreset _preset = ReportPeriodPreset.m6;
+  final ValueNotifier<ReportPeriodPreset> _presetNotifier =
+      ValueNotifier<ReportPeriodPreset>(ReportPeriodPreset.m6);
+
+  @override
+  void dispose() {
+    _presetNotifier.dispose();
+    super.dispose();
+  }
 
   Future<void> _onPresetSelected(
     BuildContext context,
@@ -65,7 +72,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
         ),
       );
       if (range != null && context.mounted) {
-        setState(() => _preset = ReportPeriodPreset.custom);
+        _presetNotifier.value = ReportPeriodPreset.custom;
         await context.read<ReportsCubit>().load(
           startDateUtc: range.start.toUtc(),
           endDateUtc: range.end.toUtc(),
@@ -83,7 +90,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
       ReportPeriodPreset.custom => 5,
     };
     final start = DateTime.utc(now.year, now.month - monthsBack, 1);
-    setState(() => _preset = preset);
+    _presetNotifier.value = preset;
     await context.read<ReportsCubit>().load(
       startDateUtc: start,
       endDateUtc: now,
@@ -140,12 +147,17 @@ class _ReportsScreenState extends State<ReportsScreen> {
                 actionLabel: AppStrings.retryLabel,
                 onAction: () => context.read<ReportsCubit>().load(),
               ),
-              ReportsSuccess() => _ReportsBody(
-                state: state,
-                preset: _preset,
-                onPresetSelected: (ReportPeriodPreset p) =>
-                    _onPresetSelected(context, p, state),
-                onExport: (String format) => _export(context, format),
+              ReportsSuccess() => ValueListenableBuilder<ReportPeriodPreset>(
+                valueListenable: _presetNotifier,
+                builder: (BuildContext context, ReportPeriodPreset preset, _) {
+                  return _ReportsBody(
+                    state: state,
+                    preset: preset,
+                    onPresetSelected: (ReportPeriodPreset p) =>
+                        _onPresetSelected(context, p, state),
+                    onExport: (String format) => _export(context, format),
+                  );
+                },
               ),
             },
           );
@@ -800,7 +812,13 @@ class _CategoryBreakdownCard extends StatefulWidget {
 }
 
 class _CategoryBreakdownCardState extends State<_CategoryBreakdownCard> {
-  int? _touchedIndex;
+  final ValueNotifier<int?> _touchedIndexNotifier = ValueNotifier<int?>(null);
+
+  @override
+  void dispose() {
+    _touchedIndexNotifier.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -809,142 +827,154 @@ class _CategoryBreakdownCardState extends State<_CategoryBreakdownCard> {
     final textTheme = Theme.of(context).textTheme;
     final slices = widget.snapshot.categoryBreakdown;
 
-    final selectedSlice =
-        _touchedIndex != null && _touchedIndex! < slices.length
-        ? slices[_touchedIndex!]
-        : null;
+    return ValueListenableBuilder<int?>(
+      valueListenable: _touchedIndexNotifier,
+      builder: (BuildContext context, int? touchedIndex, _) {
+        final selectedSlice =
+            touchedIndex != null && touchedIndex < slices.length
+            ? slices[touchedIndex]
+            : null;
 
-    return ChartCard(
-      title: 'Category Breakdown',
-      subtitle: widget.subtitle,
-      isEmpty: slices.isEmpty,
-      emptyIcon: Icons.pie_chart_outline_rounded,
-      onExportPdf: widget.onExportPdf,
-      onExportXlsx: widget.onExportXlsx,
-      footer: Column(
-        children: List<Widget>.generate(slices.length, (int i) {
-          final slice = slices[i];
-          final color = palette[i % palette.length];
-          Category? category;
-          for (final c in widget.categories) {
-            if (c.uid == slice.categoryUid) {
-              category = c;
-              break;
-            }
-          }
-          return InkWell(
-            onTap: () => context.go(AppRoutes.transactions),
-            borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-              child: Column(
-                children: <Widget>[
-                  Row(
+        return ChartCard(
+          title: 'Category Breakdown',
+          subtitle: widget.subtitle,
+          isEmpty: slices.isEmpty,
+          emptyIcon: Icons.pie_chart_outline_rounded,
+          onExportPdf: widget.onExportPdf,
+          onExportXlsx: widget.onExportXlsx,
+          footer: Column(
+            children: List<Widget>.generate(slices.length, (int i) {
+              final slice = slices[i];
+              final color = AppColors.resolveColor(
+                slice.colorValue,
+                fallback: palette[i % palette.length],
+              );
+              Category? category;
+              for (final c in widget.categories) {
+                if (c.uid == slice.categoryUid) {
+                  category = c;
+                  break;
+                }
+              }
+              return InkWell(
+                onTap: () => context.go(AppRoutes.transactions),
+                borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+                  child: Column(
                     children: <Widget>[
-                      CategoryAvatar(
-                        iconName: category?.iconName ?? 'category',
-                        colorValue: color.toARGB32(),
-                        size: AppDimens.avatarMd,
-                      ),
-                      const SizedBox(width: AppSpacing.sm),
-                      Expanded(
-                        child: Text(
-                          slice.categoryName,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: textTheme.bodyMedium?.copyWith(
-                            fontWeight: FontWeight.w600,
+                      Row(
+                        children: <Widget>[
+                          CategoryAvatar(
+                            iconName: category?.iconName ?? 'category',
+                            colorValue: color.toARGB32(),
+                            size: AppDimens.avatarMd,
                           ),
-                        ),
+                          const SizedBox(width: AppSpacing.sm),
+                          Expanded(
+                            child: Text(
+                              slice.categoryName,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: textTheme.bodyMedium?.copyWith(
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                          Text(
+                            '${(slice.percent * 100).toStringAsFixed(0)}%',
+                            style: textTheme.labelMedium?.copyWith(
+                              color: scheme.onSurfaceVariant,
+                            ),
+                          ),
+                          const SizedBox(width: AppSpacing.sm),
+                          AmountText(
+                            amountMinor: slice.amountMinor,
+                            currencyCode: widget.currency,
+                          ),
+                        ],
                       ),
-                      Text(
-                        '${(slice.percent * 100).toStringAsFixed(0)}%',
-                        style: textTheme.labelMedium?.copyWith(
-                          color: scheme.onSurfaceVariant,
+                      const SizedBox(height: AppSpacing.xs),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(AppDimens.r6),
+                        child: LinearProgressIndicator(
+                          value: slice.percent.clamp(0.0, 1.0),
+                          minHeight: AppDimens.s4,
+                          color: color,
+                          backgroundColor: scheme.surfaceContainerHighest,
                         ),
-                      ),
-                      const SizedBox(width: AppSpacing.sm),
-                      AmountText(
-                        amountMinor: slice.amountMinor,
-                        currencyCode: widget.currency,
                       ),
                     ],
                   ),
-                  const SizedBox(height: AppSpacing.xs),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(AppDimens.r6),
-                    child: LinearProgressIndicator(
-                      value: slice.percent.clamp(0.0, 1.0),
-                      minHeight: AppDimens.s4,
-                      color: color,
-                      backgroundColor: scheme.surfaceContainerHighest,
+                ),
+              );
+            }),
+          ),
+          child: SizedBox(
+            height: AppDimens.chartHeight,
+            child: Stack(
+              alignment: Alignment.center,
+              children: <Widget>[
+                PieChart(
+                  PieChartData(
+                    centerSpaceRadius: 70,
+                    sectionsSpace: 3,
+                    pieTouchData: PieTouchData(
+                      touchCallback:
+                          (FlTouchEvent event, PieTouchResponse? response) {
+                            if (event is FlTapDownEvent) {
+                              HapticFeedback.selectionClick();
+                            }
+                            final idx =
+                                response?.touchedSection?.touchedSectionIndex;
+                            _touchedIndexNotifier.value =
+                                idx != null && idx >= 0 ? idx : null;
+                          },
+                    ),
+                    sections: List<PieChartSectionData>.generate(
+                      slices.length,
+                      (int i) {
+                        final slice = slices[i];
+                        final isTouched = i == touchedIndex;
+                        final color = AppColors.resolveColor(
+                          slice.colorValue,
+                          fallback: palette[i % palette.length],
+                        );
+                        return PieChartSectionData(
+                          value: slice.amountMinor.toDouble(),
+                          color: color,
+                          radius: isTouched ? 36 : 28,
+                          showTitle: false,
+                        );
+                      },
                     ),
                   ),
-                ],
-              ),
-            ),
-          );
-        }),
-      ),
-      child: SizedBox(
-        height: AppDimens.chartHeight,
-        child: Stack(
-          alignment: Alignment.center,
-          children: <Widget>[
-            PieChart(
-              PieChartData(
-                centerSpaceRadius: 70,
-                sectionsSpace: 3,
-                pieTouchData: PieTouchData(
-                  touchCallback:
-                      (FlTouchEvent event, PieTouchResponse? response) {
-                        if (event is FlTapDownEvent) {
-                          HapticFeedback.selectionClick();
-                        }
-                        final idx =
-                            response?.touchedSection?.touchedSectionIndex;
-                        setState(() {
-                          _touchedIndex = idx != null && idx >= 0 ? idx : null;
-                        });
-                      },
                 ),
-                sections: List<PieChartSectionData>.generate(slices.length, (
-                  int i,
-                ) {
-                  final slice = slices[i];
-                  final isTouched = i == _touchedIndex;
-                  return PieChartSectionData(
-                    value: slice.amountMinor.toDouble(),
-                    color: palette[i % palette.length],
-                    radius: isTouched ? 36 : 28,
-                    showTitle: false,
-                  );
-                }),
-              ),
-            ),
-            Column(
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                Text(
-                  selectedSlice?.categoryName ?? 'Total',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: textTheme.labelSmall?.copyWith(
-                    color: scheme.onSurfaceVariant,
-                  ),
-                ),
-                AnimatedCounter(
-                  amountMinor:
-                      selectedSlice?.amountMinor ??
-                      widget.snapshot.totalExpenseMinor,
-                  currencyCode: widget.currency,
-                  style: AppTextStyles.amountSmall(context),
+                Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    Text(
+                      selectedSlice?.categoryName ?? 'Total',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: textTheme.labelSmall?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ),
+                    AnimatedCounter(
+                      amountMinor:
+                          selectedSlice?.amountMinor ??
+                          widget.snapshot.totalExpenseMinor,
+                      currencyCode: widget.currency,
+                      style: AppTextStyles.amountSmall(context),
+                    ),
+                  ],
                 ),
               ],
             ),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 }

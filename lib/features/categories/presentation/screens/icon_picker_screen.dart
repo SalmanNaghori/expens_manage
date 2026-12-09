@@ -1,3 +1,4 @@
+import 'package:expens_manage/core/l10n/l10n_extension.dart';
 import 'package:expens_manage/core/theme/app_spacing.dart';
 import 'package:expens_manage/core/theme/app_typography.dart';
 import 'package:expens_manage/core/theme/font_awesome_icon_resolver.dart';
@@ -21,91 +22,106 @@ class IconPickerScreen extends StatefulWidget {
 }
 
 class _IconPickerScreenState extends State<IconPickerScreen> {
-  late String _selectedIconId;
+  late final ValueNotifier<String> _selectedIconNotifier;
 
   @override
   void initState() {
     super.initState();
-    _selectedIconId = widget.initialIconId;
+    _selectedIconNotifier = ValueNotifier<String>(widget.initialIconId);
+  }
+
+  @override
+  void dispose() {
+    _selectedIconNotifier.dispose();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final l10n = context.l10n;
 
-    return AppScaffold(
-      appBar: AppBar(
-        title: const Text('Select Icon'),
-        actions: <Widget>[
-          TextButton(
-            onPressed: () {
-              HapticFeedback.selectionClick();
-              context.pop(_selectedIconId);
-            },
-            child: const Text('Done'),
-          ),
-        ],
-      ),
-      body: Column(
-        children: <Widget>[
-          // Selected Icon Preview Bar
-          Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.md,
-              vertical: AppSpacing.xs,
-            ),
-            child: AppCard(
-              padding: const EdgeInsets.all(AppSpacing.md),
-              child: Row(
-                children: <Widget>[
-                  Container(
-                    width: 48,
-                    height: 48,
-                    decoration: BoxDecoration(
-                      color: scheme.primaryContainer,
-                      shape: BoxShape.circle,
-                    ),
-                    alignment: Alignment.center,
-                    child: FontAwesomeIconResolver.buildFaIcon(
-                      _selectedIconId,
-                      size: 22,
-                      color: scheme.onPrimaryContainer,
-                    ),
-                  ),
-                  const SizedBox(width: AppSpacing.md),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        Text('Selected Icon', style: context.fontRegular12),
-                        const SizedBox(height: 2),
-                        Text(_selectedIconId, style: context.fontSemiBold14),
-                      ],
-                    ),
-                  ),
-                  FilledButton(
-                    onPressed: () {
-                      HapticFeedback.selectionClick();
-                      context.pop(_selectedIconId);
-                    },
-                    child: const Text('Select'),
-                  ),
-                ],
+    return ValueListenableBuilder<String>(
+      valueListenable: _selectedIconNotifier,
+      builder: (BuildContext context, String selectedIconId, _) {
+        return AppScaffold(
+          appBar: AppBar(
+            title: Text(l10n.selectIconTitle),
+            actions: <Widget>[
+              TextButton(
+                onPressed: () {
+                  HapticFeedback.selectionClick();
+                  context.pop(selectedIconId);
+                },
+                child: Text(l10n.doneLabel),
               ),
-            ),
+            ],
           ),
+          body: Column(
+            children: <Widget>[
+              // Selected Icon Preview Bar
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.md,
+                  vertical: AppSpacing.xs,
+                ),
+                child: AppCard(
+                  padding: const EdgeInsets.all(AppSpacing.md),
+                  child: Row(
+                    children: <Widget>[
+                      Container(
+                        width: 48,
+                        height: 48,
+                        decoration: BoxDecoration(
+                          color: scheme.primaryContainer,
+                          shape: BoxShape.circle,
+                        ),
+                        alignment: Alignment.center,
+                        child: FontAwesomeIconResolver.buildFaIcon(
+                          selectedIconId,
+                          size: 22,
+                          color: scheme.onPrimaryContainer,
+                        ),
+                      ),
+                      const SizedBox(width: AppSpacing.md),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Text(
+                              l10n.selectedIconLabel,
+                              style: context.fontRegular12,
+                            ),
+                            const SizedBox(height: 2),
+                            Text(selectedIconId, style: context.fontSemiBold14),
+                          ],
+                        ),
+                      ),
+                      FilledButton(
+                        onPressed: () {
+                          HapticFeedback.selectionClick();
+                          context.pop(selectedIconId);
+                        },
+                        child: Text(l10n.selectLabel),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
 
-          // Reusable FontAwesomeIconPicker
-          Expanded(
-            child: FontAwesomeIconPicker(
-              selectedIconId: _selectedIconId,
-              onIconSelected: (String iconId) {
-                setState(() => _selectedIconId = iconId);
-              },
-            ),
+              // Reusable FontAwesomeIconPicker
+              Expanded(
+                child: FontAwesomeIconPicker(
+                  selectedIconId: selectedIconId,
+                  onIconSelected: (String iconId) {
+                    _selectedIconNotifier.value = iconId;
+                  },
+                ),
+              ),
+            ],
           ),
-        ],
-      ),
+        );
+      },
     );
   }
 }

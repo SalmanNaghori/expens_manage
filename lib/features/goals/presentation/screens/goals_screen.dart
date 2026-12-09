@@ -258,75 +258,78 @@ class _GoalCard extends StatelessWidget {
         );
       },
       closedBuilder: (BuildContext ctx, VoidCallback openContainer) {
-        return InkWell(
-          onTap: openContainer,
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.md),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Row(
-                  children: <Widget>[
-                    AnimatedProgressRing(
-                      progress: item.progress,
-                      color: goal.isAchieved ? appColors.income : accentColor,
-                      size: AppDimens.quickActionSize,
-                      center: Text(
-                        '${item.percent}%',
-                        style: textTheme.labelSmall?.copyWith(
-                          fontWeight: FontWeight.w700,
+        return Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            onTap: openContainer,
+            child: Padding(
+              padding: const EdgeInsets.all(AppSpacing.md),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Row(
+                    children: <Widget>[
+                      AnimatedProgressRing(
+                        progress: item.progress,
+                        color: goal.isAchieved ? appColors.income : accentColor,
+                        size: AppDimens.quickActionSize,
+                        center: Text(
+                          '${item.percent}%',
+                          style: textTheme.labelSmall?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                       ),
-                    ),
-                    const SizedBox(width: AppSpacing.ms),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: <Widget>[
-                          Text(
-                            goal.name,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: textTheme.titleMedium,
-                          ),
-                          Row(
-                            children: <Widget>[
-                              AmountText(
-                                amountMinor: item.savedMinor,
-                                currencyCode: currency,
-                                style: textTheme.bodySmall,
-                                color: scheme.onSurfaceVariant,
-                              ),
-                              Text(
-                                ' / ',
-                                style: textTheme.bodySmall?.copyWith(
+                      const SizedBox(width: AppSpacing.ms),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Text(
+                              goal.name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: textTheme.titleMedium,
+                            ),
+                            Row(
+                              children: <Widget>[
+                                AmountText(
+                                  amountMinor: item.savedMinor,
+                                  currencyCode: currency,
+                                  style: textTheme.bodySmall,
                                   color: scheme.onSurfaceVariant,
                                 ),
-                              ),
-                              AmountText(
-                                amountMinor: goal.targetAmountMinor,
-                                currencyCode: currency,
-                                style: textTheme.bodySmall,
-                                color: scheme.onSurfaceVariant,
-                              ),
-                            ],
-                          ),
-                        ],
+                                Text(
+                                  ' / ',
+                                  style: textTheme.bodySmall?.copyWith(
+                                    color: scheme.onSurfaceVariant,
+                                  ),
+                                ),
+                                AmountText(
+                                  amountMinor: goal.targetAmountMinor,
+                                  currencyCode: currency,
+                                  style: textTheme.bodySmall,
+                                  color: scheme.onSurfaceVariant,
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                    StatusChip(
-                      label: goal.isAchieved
-                          ? 'Achieved'
-                          : (goal.deadlineUtc == null
-                                ? 'Active'
-                                : AppDateUtils.formatShortDate(
-                                    goal.deadlineUtc!,
-                                  )),
-                      color: goal.isAchieved ? appColors.income : accentColor,
-                    ),
-                  ],
-                ),
-              ],
+                      StatusChip(
+                        label: goal.isAchieved
+                            ? 'Achieved'
+                            : (goal.deadlineUtc == null
+                                  ? 'Active'
+                                  : AppDateUtils.formatShortDate(
+                                      goal.deadlineUtc!,
+                                    )),
+                        color: goal.isAchieved ? appColors.income : accentColor,
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
           ),
         );
@@ -345,15 +348,48 @@ class _GoalFormSheet extends StatefulWidget {
   State<_GoalFormSheet> createState() => _GoalFormSheetState();
 }
 
+class _GoalFormStateData {
+  const _GoalFormStateData({
+    required this.iconName,
+    required this.colorValue,
+    this.deadlineUtc,
+    this.defaultAccountUid,
+    this.errorText,
+    this.submitting = false,
+  });
+
+  final String iconName;
+  final int colorValue;
+  final DateTime? deadlineUtc;
+  final String? defaultAccountUid;
+  final String? errorText;
+  final bool submitting;
+
+  _GoalFormStateData copyWith({
+    String? iconName,
+    int? colorValue,
+    DateTime? deadlineUtc,
+    bool clearDeadline = false,
+    String? defaultAccountUid,
+    String? errorText,
+    bool clearError = false,
+    bool? submitting,
+  }) {
+    return _GoalFormStateData(
+      iconName: iconName ?? this.iconName,
+      colorValue: colorValue ?? this.colorValue,
+      deadlineUtc: clearDeadline ? null : (deadlineUtc ?? this.deadlineUtc),
+      defaultAccountUid: defaultAccountUid ?? this.defaultAccountUid,
+      errorText: clearError ? null : (errorText ?? this.errorText),
+      submitting: submitting ?? this.submitting,
+    );
+  }
+}
+
 class _GoalFormSheetState extends State<_GoalFormSheet> {
   late final TextEditingController _nameController;
   late final TextEditingController _targetController;
-  late String _iconName;
-  late int _colorValue;
-  DateTime? _deadlineUtc;
-  String? _defaultAccountUid;
-  String? _errorText;
-  bool _submitting = false;
+  late final ValueNotifier<_GoalFormStateData> _formNotifier;
 
   static const List<String> _icons = <String>[
     'savings',
@@ -374,48 +410,51 @@ class _GoalFormSheetState extends State<_GoalFormSheet> {
           ? ''
           : MoneyUtils.toDecimalString(existing.targetAmountMinor),
     );
-    _iconName = existing?.iconName ?? 'savings';
-    _colorValue =
-        existing?.colorValue ?? AppChartPalette.light.first.toARGB32();
-    _deadlineUtc = existing?.deadlineUtc;
-    _defaultAccountUid =
-        existing?.defaultAccountUid ??
-        (widget.accounts.isNotEmpty ? widget.accounts.first.uid : null);
+    _formNotifier = ValueNotifier<_GoalFormStateData>(
+      _GoalFormStateData(
+        iconName: existing?.iconName ?? 'savings',
+        colorValue:
+            existing?.colorValue ?? AppChartPalette.light.first.toARGB32(),
+        deadlineUtc: existing?.deadlineUtc,
+        defaultAccountUid:
+            existing?.defaultAccountUid ??
+            (widget.accounts.isNotEmpty ? widget.accounts.first.uid : null),
+      ),
+    );
   }
 
   @override
   void dispose() {
     _nameController.dispose();
     _targetController.dispose();
+    _formNotifier.dispose();
     super.dispose();
   }
 
   Future<void> _submit() async {
-    setState(() {
-      _errorText = null;
-      _submitting = true;
-    });
+    final form = _formNotifier.value;
+    _formNotifier.value = form.copyWith(clearError: true, submitting: true);
 
     final int targetMinor;
     try {
       targetMinor = MoneyUtils.parseToMinorUnits(_targetController.text);
     } catch (_) {
-      setState(() {
-        _errorText = 'Enter a valid target amount.';
-        _submitting = false;
-      });
+      _formNotifier.value = _formNotifier.value.copyWith(
+        errorText: 'Enter a valid target amount.',
+        submitting: false,
+      );
       return;
     }
 
     final ok = await context.read<GoalsCubit>().saveGoal(
       existing: widget.existing,
       name: _nameController.text,
-      iconName: _iconName,
+      iconName: form.iconName,
       targetAmountMinor: targetMinor,
-      deadlineUtc: _deadlineUtc,
-      clearDeadline: _deadlineUtc == null,
-      defaultAccountUid: _defaultAccountUid,
-      colorValue: _colorValue,
+      deadlineUtc: form.deadlineUtc,
+      clearDeadline: form.deadlineUtc == null,
+      defaultAccountUid: form.defaultAccountUid,
+      colorValue: form.colorValue,
     );
 
     if (!mounted) {
@@ -427,7 +466,7 @@ class _GoalFormSheetState extends State<_GoalFormSheet> {
         Navigator.of(context).pop(true);
       }
     } else {
-      setState(() => _submitting = false);
+      _formNotifier.value = _formNotifier.value.copyWith(submitting: false);
     }
   }
 
@@ -436,128 +475,140 @@ class _GoalFormSheetState extends State<_GoalFormSheet> {
     final currency = context.watch<CurrencyCubit>().state.defaultCurrency;
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
 
-    return Padding(
-      padding: EdgeInsets.only(bottom: bottomInset),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          Flexible(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(AppSpacing.md),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: <Widget>[
-                  Text(
-                    widget.existing == null
-                        ? 'Create Savings Goal'
-                        : 'Edit Goal',
-                    style: Theme.of(context).textTheme.titleLarge,
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  TextField(
-                    controller: _nameController,
-                    decoration: const InputDecoration(
-                      labelText: 'Goal Name (e.g. Emergency Fund)',
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  TextField(
-                    controller: _targetController,
-                    keyboardType: const TextInputType.numberWithOptions(
-                      decimal: true,
-                    ),
-                    style: AppTextStyles.amountMedium(context),
-                    decoration: InputDecoration(
-                      labelText: 'Target Amount',
-                      prefixText: '${CurrencyFormatter.symbolFor(currency)} ',
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  Wrap(
-                    spacing: AppSpacing.sm,
-                    runSpacing: AppSpacing.sm,
-                    children: _icons.map((String icon) {
-                      final selected = _iconName == icon;
-                      return ChoiceChip(
-                        label: CategoryAvatar(
-                          iconName: icon,
-                          colorValue: _colorValue,
-                          size: AppDimens.avatarSm,
-                        ),
-                        selected: selected,
-                        onSelected: (_) => setState(() => _iconName = icon),
-                      );
-                    }).toList(),
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  ColorPickerWidget(
-                    selectedColorValue: _colorValue,
-                    onColorSelected: (int val) =>
-                        setState(() => _colorValue = val),
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    leading: const Icon(Icons.calendar_today_rounded),
-                    title: Text(
-                      _deadlineUtc == null
-                          ? 'Target date (optional)'
-                          : 'Target: ${AppDateUtils.formatShortDate(_deadlineUtc!)}',
-                    ),
-                    trailing: _deadlineUtc != null
-                        ? IconButton(
-                            icon: const Icon(Icons.close_rounded),
-                            onPressed: () =>
-                                setState(() => _deadlineUtc = null),
-                          )
-                        : null,
-                    onTap: () async {
-                      final picked = await showDatePicker(
-                        context: context,
-                        initialDate:
-                            (_deadlineUtc ??
-                                    AppDateUtils.nowUtc().add(
-                                      const Duration(days: 90),
-                                    ))
-                                .toLocal(),
-                        firstDate: DateTime.now(),
-                        lastDate: DateTime(2100),
-                      );
-                      if (picked != null) {
-                        setState(() => _deadlineUtc = picked.toUtc());
-                      }
-                    },
-                  ),
-                  if (_errorText != null) ...<Widget>[
-                    const SizedBox(height: AppSpacing.xs),
-                    Text(
-                      _errorText!,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: Theme.of(context).colorScheme.error,
+    return ValueListenableBuilder<_GoalFormStateData>(
+      valueListenable: _formNotifier,
+      builder: (BuildContext context, _GoalFormStateData form, _) {
+        return Padding(
+          padding: EdgeInsets.only(bottom: bottomInset),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Flexible(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.all(AppSpacing.md),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: <Widget>[
+                      Text(
+                        widget.existing == null
+                            ? 'Create Savings Goal'
+                            : 'Edit Goal',
+                        style: Theme.of(context).textTheme.titleLarge,
                       ),
+                      const SizedBox(height: AppSpacing.md),
+                      TextField(
+                        controller: _nameController,
+                        decoration: const InputDecoration(
+                          labelText: 'Goal Name (e.g. Emergency Fund)',
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.sm),
+                      TextField(
+                        controller: _targetController,
+                        keyboardType: const TextInputType.numberWithOptions(
+                          decimal: true,
+                        ),
+                        style: AppTextStyles.amountMedium(context),
+                        decoration: InputDecoration(
+                          labelText: 'Target Amount',
+                          prefixText:
+                              '${CurrencyFormatter.symbolFor(currency)} ',
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      Wrap(
+                        spacing: AppSpacing.sm,
+                        runSpacing: AppSpacing.sm,
+                        children: _icons.map((String icon) {
+                          final selected = form.iconName == icon;
+                          return ChoiceChip(
+                            label: CategoryAvatar(
+                              iconName: icon,
+                              colorValue: form.colorValue,
+                              size: AppDimens.avatarSm,
+                            ),
+                            selected: selected,
+                            onSelected: (_) => _formNotifier.value = form
+                                .copyWith(iconName: icon),
+                          );
+                        }).toList(),
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      ColorPickerWidget(
+                        selectedColorValue: form.colorValue,
+                        onColorSelected: (int val) => _formNotifier.value = form
+                            .copyWith(colorValue: val),
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        leading: const Icon(Icons.calendar_today_rounded),
+                        title: Text(
+                          form.deadlineUtc == null
+                              ? 'Target date (optional)'
+                              : 'Target: ${AppDateUtils.formatShortDate(form.deadlineUtc!)}',
+                        ),
+                        trailing: form.deadlineUtc != null
+                            ? IconButton(
+                                icon: const Icon(Icons.close_rounded),
+                                onPressed: () => _formNotifier.value = form
+                                    .copyWith(clearDeadline: true),
+                              )
+                            : null,
+                        onTap: () async {
+                          final picked = await showDatePicker(
+                            context: context,
+                            initialDate:
+                                (form.deadlineUtc ??
+                                        AppDateUtils.nowUtc().add(
+                                          const Duration(days: 90),
+                                        ))
+                                    .toLocal(),
+                            firstDate: DateTime.now(),
+                            lastDate: DateTime(2100),
+                          );
+                          if (picked != null) {
+                            _formNotifier.value = form.copyWith(
+                              deadlineUtc: picked.toUtc(),
+                            );
+                          }
+                        },
+                      ),
+                      if (form.errorText != null) ...<Widget>[
+                        const SizedBox(height: AppSpacing.xs),
+                        Text(
+                          form.errorText!,
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(
+                                color: Theme.of(context).colorScheme.error,
+                              ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+              SafeArea(
+                top: false,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.md,
+                    AppSpacing.sm,
+                    AppSpacing.md,
+                    AppSpacing.md,
+                  ),
+                  child: FilledButton(
+                    onPressed: form.submitting ? null : _submit,
+                    child: Text(
+                      form.submitting ? 'Saving...' : AppStrings.saveLabel,
                     ),
-                  ],
-                ],
+                  ),
+                ),
               ),
-            ),
+            ],
           ),
-          SafeArea(
-            top: false,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.md,
-                AppSpacing.sm,
-                AppSpacing.md,
-                AppSpacing.md,
-              ),
-              child: FilledButton(
-                onPressed: _submitting ? null : _submit,
-                child: Text(_submitting ? 'Saving...' : AppStrings.saveLabel),
-              ),
-            ),
-          ),
-        ],
-      ),
+        );
+      },
     );
   }
 }

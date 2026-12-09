@@ -4,7 +4,6 @@ import 'package:expens_manage/core/theme/app_colors.dart';
 import 'package:expens_manage/core/theme/app_dimens.dart';
 import 'package:expens_manage/core/theme/app_durations.dart';
 import 'package:expens_manage/core/theme/app_spacing.dart';
-import 'package:expens_manage/core/utils/currency_formatter.dart';
 import 'package:expens_manage/features/dashboard/presentation/controller/dashboard_state.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
@@ -23,7 +22,13 @@ class DashboardFeatureGrid extends StatefulWidget {
 }
 
 class _DashboardFeatureGridState extends State<DashboardFeatureGrid> {
-  bool _expanded = false;
+  final ValueNotifier<bool> _expandedNotifier = ValueNotifier<bool>(false);
+
+  @override
+  void dispose() {
+    _expandedNotifier.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -34,9 +39,9 @@ class _DashboardFeatureGridState extends State<DashboardFeatureGrid> {
 
     final loanSubtitle = state.activeLoansCount == 0
         ? 'No active loans'
-        : state.hideBalances
-        ? '${state.activeLoansCount} active'
-        : '${state.activeLoansCount} active • ${CurrencyFormatter.format(state.totalLoansRemainingMinor, currencyCode: state.displayCurrency)}';
+        : state.activeLoansCount == 1
+        ? '1 running loan'
+        : '${state.activeLoansCount} running loans';
 
     final items = <_FeatureTileData>[
       _FeatureTileData(
@@ -94,76 +99,81 @@ class _DashboardFeatureGridState extends State<DashboardFeatureGrid> {
       ),
     ];
 
-    final visibleItems = _expanded ? items : items.take(4).toList();
+    return ValueListenableBuilder<bool>(
+      valueListenable: _expandedNotifier,
+      builder: (BuildContext context, bool expanded, _) {
+        final visibleItems = expanded ? items : items.take(4).toList();
 
-    final rows = <Widget>[];
-    for (var i = 0; i < visibleItems.length; i += 2) {
-      final item1 = visibleItems[i];
-      final item2 = (i + 1 < visibleItems.length) ? visibleItems[i + 1] : null;
+        final rows = <Widget>[];
+        for (var i = 0; i < visibleItems.length; i += 2) {
+          final item1 = visibleItems[i];
+          final item2 = (i + 1 < visibleItems.length)
+              ? visibleItems[i + 1]
+              : null;
 
-      rows.add(
-        Row(
-          children: <Widget>[
-            Expanded(child: _FeatureGridTile(data: item1)),
-            const SizedBox(width: AppSpacing.sm),
-            Expanded(
-              child: item2 != null
-                  ? _FeatureGridTile(data: item2)
-                  : const SizedBox.shrink(),
+          rows.add(
+            Row(
+              children: <Widget>[
+                Expanded(child: _FeatureGridTile(data: item1)),
+                const SizedBox(width: AppSpacing.ms),
+                Expanded(
+                  child: item2 != null
+                      ? _FeatureGridTile(data: item2)
+                      : const SizedBox.shrink(),
+                ),
+              ],
             ),
-          ],
-        ),
-      );
-      if (i + 2 < visibleItems.length) {
-        rows.add(const SizedBox(height: AppSpacing.sm));
-      }
-    }
+          );
+          if (i + 2 < visibleItems.length) {
+            rows.add(const SizedBox(height: AppSpacing.ms));
+          }
+        }
 
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.md,
-        AppSpacing.md,
-        AppSpacing.md,
-        AppSpacing.xs,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Row(
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.md,
+            AppSpacing.md,
+            AppSpacing.md,
+            AppSpacing.xs,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              Expanded(
-                child: Text(
-                  'Finance Tools',
-                  style: textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
+              Row(
+                children: <Widget>[
+                  Expanded(
+                    child: Text(
+                      'Finance Tools',
+                      style: textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
                   ),
-                ),
+                  TextButton.icon(
+                    onPressed: () {
+                      HapticFeedback.selectionClick();
+                      _expandedNotifier.value = !_expandedNotifier.value;
+                    },
+                    icon: Icon(
+                      expanded
+                          ? Icons.expand_less_rounded
+                          : Icons.expand_more_rounded,
+                      size: AppDimens.iconSm,
+                    ),
+                    label: Text(expanded ? 'Less' : 'All (${items.length})'),
+                  ),
+                ],
               ),
-              TextButton.icon(
-                onPressed: () {
-                  HapticFeedback.selectionClick();
-                  setState(() => _expanded = !_expanded);
-                },
-                icon: Icon(
-                  _expanded
-                      ? Icons.expand_less_rounded
-                      : Icons.expand_more_rounded,
-                  size: AppDimens.iconSm,
-                ),
-                label: Text(_expanded ? 'Less' : 'All (${items.length})'),
+              const SizedBox(height: AppSpacing.xs),
+              AnimatedSize(
+                duration: AppDurations.normal,
+                curve: AppCurves.emphasized,
+                child: Column(children: rows),
               ),
             ],
           ),
-          const SizedBox(height: AppSpacing.xs),
-          AnimatedSize(
-            duration: AppDurations.normal,
-            curve: AppCurves.emphasized,
-            child: Column(
-              children: rows,
-            ),
-          ),
-        ],
-      ),
+        );
+      },
     );
   }
 }
@@ -197,20 +207,17 @@ class _FeatureGridTile extends StatelessWidget {
     return Material(
       color: scheme.surfaceContainerLow,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-        side: BorderSide(color: scheme.outlineVariant),
+        borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+        side: BorderSide(color: scheme.outlineVariant.withValues(alpha: 0.45)),
       ),
       child: InkWell(
-        borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+        borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
         onTap: () {
           HapticFeedback.selectionClick();
           data.onTap();
         },
         child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.sm,
-            vertical: AppSpacing.xs,
-          ),
+          padding: const EdgeInsets.all(AppSpacing.ms),
           child: Row(
             children: <Widget>[
               Container(
@@ -218,7 +225,7 @@ class _FeatureGridTile extends StatelessWidget {
                 height: AppDimens.avatarMd + AppDimens.s4,
                 decoration: BoxDecoration(
                   color: data.accent.withValues(alpha: 0.14),
-                  borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+                  borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
                 ),
                 child: Icon(
                   data.icon,
@@ -226,7 +233,7 @@ class _FeatureGridTile extends StatelessWidget {
                   color: data.accent,
                 ),
               ),
-              const SizedBox(width: AppSpacing.sm),
+              const SizedBox(width: AppSpacing.ms),
               Expanded(
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -240,6 +247,7 @@ class _FeatureGridTile extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
+                    const SizedBox(height: 2),
                     Text(
                       data.subtitle,
                       style: textTheme.bodySmall?.copyWith(

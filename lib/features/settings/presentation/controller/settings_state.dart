@@ -7,6 +7,7 @@ class SettingsState extends Equatable {
   const SettingsState({
     required this.themeMode,
     required this.defaultCurrency,
+    this.localeCode = 'system',
     this.debugLogsUnlocked = false,
   });
 
@@ -16,17 +17,22 @@ class SettingsState extends Equatable {
   /// Default ISO-4217 currency code.
   final String defaultCurrency;
 
+  /// Active locale code ('system', 'en', 'hi', 'gu').
+  final String localeCode;
+
   /// Whether the hidden Debug Logs entry has been unlocked.
   final bool debugLogsUnlocked;
 
   SettingsState copyWith({
     ThemeMode? themeMode,
     String? defaultCurrency,
+    String? localeCode,
     bool? debugLogsUnlocked,
   }) {
     return SettingsState(
       themeMode: themeMode ?? this.themeMode,
       defaultCurrency: defaultCurrency ?? this.defaultCurrency,
+      localeCode: localeCode ?? this.localeCode,
       debugLogsUnlocked: debugLogsUnlocked ?? this.debugLogsUnlocked,
     );
   }
@@ -35,6 +41,7 @@ class SettingsState extends Equatable {
   List<Object?> get props => <Object?>[
     themeMode,
     defaultCurrency,
+    localeCode,
     debugLogsUnlocked,
   ];
 }

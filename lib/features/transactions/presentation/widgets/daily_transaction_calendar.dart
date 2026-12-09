@@ -1,3 +1,5 @@
+import 'package:expens_manage/core/theme/app_colors.dart';
+import 'package:expens_manage/core/theme/app_dimens.dart';
 import 'package:expens_manage/core/theme/app_spacing.dart';
 import 'package:expens_manage/core/utils/currency_formatter.dart';
 import 'package:expens_manage/features/transactions/domain/entities/transaction_entry.dart';
@@ -101,14 +103,21 @@ class _DailyTransactionCalendarState extends State<DailyTransactionCalendar> {
 
   @override
   Widget build(BuildContext context) {
+    final appColors = context.appColors;
     final scheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
     final monthTitle = DateFormat.yMMMM().format(_focusedMonth);
-    final daysInMonth =
-        DateTime(_focusedMonth.year, _focusedMonth.month + 1, 0).day;
-    final firstWeekday =
-        DateTime(_focusedMonth.year, _focusedMonth.month, 1).weekday; // 1 = Mon ... 7 = Sun
+    final daysInMonth = DateTime(
+      _focusedMonth.year,
+      _focusedMonth.month + 1,
+      0,
+    ).day;
+    final firstWeekday = DateTime(
+      _focusedMonth.year,
+      _focusedMonth.month,
+      1,
+    ).weekday; // 1 = Mon ... 7 = Sun
 
     final leadingEmptyCells = firstWeekday - 1;
     final totalCells = leadingEmptyCells + daysInMonth;
@@ -117,11 +126,37 @@ class _DailyTransactionCalendarState extends State<DailyTransactionCalendar> {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
 
+    // Calculate month totals (Income, Expense, Net)
+    var periodIncome = 0;
+    var periodExpense = 0;
+    for (final tx in widget.transactions) {
+      if (tx.isDeleted || tx.deletedAt != null) {
+        continue;
+      }
+      if (tx.type == TransactionType.transfer) {
+        continue;
+      }
+      final localDate = tx.dateUtc.toLocal();
+      final isSameMonth =
+          localDate.year == _focusedMonth.year &&
+          localDate.month == _focusedMonth.month;
+      if (isSameMonth) {
+        if (tx.type == TransactionType.income) {
+          periodIncome += tx.amountMinor;
+        } else if (tx.type == TransactionType.expense) {
+          periodExpense += tx.amountMinor.abs();
+        }
+      }
+    }
+    final periodNet = periodIncome - periodExpense;
+
     return Container(
       decoration: BoxDecoration(
         color: scheme.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-        border: Border.all(color: scheme.outlineVariant.withValues(alpha: 0.4)),
+        borderRadius: BorderRadius.circular(AppDimens.categoryTileRadius),
+        border: Border.all(
+          color: scheme.outlineVariant.withValues(alpha: 0.35),
+        ),
       ),
       padding: const EdgeInsets.all(AppSpacing.md),
       child: Column(
@@ -132,50 +167,65 @@ class _DailyTransactionCalendarState extends State<DailyTransactionCalendar> {
             children: <Widget>[
               Text(
                 monthTitle,
-                style: textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
+                style: textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.4,
                 ),
               ),
               const Spacer(),
-              IconButton(
-                visualDensity: VisualDensity.compact,
-                icon: const Icon(Icons.chevron_left_rounded),
-                tooltip: 'Previous month',
-                onPressed: _previousMonth,
+              Container(
+                decoration: BoxDecoration(
+                  color: scheme.surfaceContainerHigh,
+                  shape: BoxShape.circle,
+                ),
+                child: IconButton(
+                  visualDensity: VisualDensity.compact,
+                  icon: const Icon(Icons.chevron_left_rounded, size: 20),
+                  tooltip: 'Previous month',
+                  onPressed: _previousMonth,
+                ),
               ),
-              IconButton(
-                visualDensity: VisualDensity.compact,
-                icon: const Icon(Icons.chevron_right_rounded),
-                tooltip: 'Next month',
-                onPressed: _nextMonth,
+              const SizedBox(width: AppSpacing.xs),
+              Container(
+                decoration: BoxDecoration(
+                  color: scheme.surfaceContainerHigh,
+                  shape: BoxShape.circle,
+                ),
+                child: IconButton(
+                  visualDensity: VisualDensity.compact,
+                  icon: const Icon(Icons.chevron_right_rounded, size: 20),
+                  tooltip: 'Next month',
+                  onPressed: _nextMonth,
+                ),
               ),
             ],
           ),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.md),
 
           // Weekday header row (Mon Tue Wed Thu Fri Sat Sun)
           Row(
-            children: const <String>[
-              'Mon',
-              'Tue',
-              'Wed',
-              'Thu',
-              'Fri',
-              'Sat',
-              'Sun',
-            ].map((String dayName) {
-              return Expanded(
-                child: Center(
-                  child: Text(
-                    dayName,
-                    style: textTheme.labelSmall?.copyWith(
-                      color: scheme.onSurfaceVariant,
-                      fontWeight: FontWeight.w600,
+            children:
+                const <String>[
+                  'Mon',
+                  'Tue',
+                  'Wed',
+                  'Thu',
+                  'Fri',
+                  'Sat',
+                  'Sun',
+                ].map((String dayName) {
+                  return Expanded(
+                    child: Center(
+                      child: Text(
+                        dayName,
+                        style: textTheme.labelSmall?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
                     ),
-                  ),
-                ),
-              );
-            }).toList(),
+                  );
+                }).toList(),
           ),
           const SizedBox(height: AppSpacing.xs),
 
@@ -200,7 +250,8 @@ class _DailyTransactionCalendarState extends State<DailyTransactionCalendar> {
                       dayNumber,
                     );
                     final isToday = cellDate == today;
-                    final isSelected = widget.selectedDate != null &&
+                    final isSelected =
+                        widget.selectedDate != null &&
                         widget.selectedDate!.year == cellDate.year &&
                         widget.selectedDate!.month == cellDate.month &&
                         widget.selectedDate!.day == cellDate.day;
@@ -219,24 +270,25 @@ class _DailyTransactionCalendarState extends State<DailyTransactionCalendar> {
                         behavior: HitTestBehavior.opaque,
                         child: Container(
                           height: 52,
-                          margin: const EdgeInsets.all(1),
+                          margin: const EdgeInsets.all(1.5),
                           decoration: BoxDecoration(
                             color: isSelected
-                                ? scheme.primaryContainer
-                                : (isToday
-                                      ? scheme.surfaceContainerHigh
-                                      : null),
+                                ? (scheme.brightness == Brightness.dark
+                                      ? scheme.primary
+                                      : AppColors.seed)
+                                : (activityMinor > 0
+                                      ? (scheme.brightness == Brightness.dark
+                                            ? scheme.surfaceContainerHigh
+                                            : AppColors.warmBgLight)
+                                      : (isToday
+                                            ? scheme.surfaceContainerHigh
+                                            : null)),
                             borderRadius: BorderRadius.circular(
-                              AppSpacing.radiusSm,
+                              AppDimens.categoryTileRadius,
                             ),
-                            border: Border.all(
-                              color: isSelected
-                                  ? scheme.primary
-                                  : (isToday
-                                        ? scheme.outline
-                                        : Colors.transparent),
-                              width: isSelected ? 1.5 : 1,
-                            ),
+                            border: isToday && !isSelected
+                                ? Border.all(color: scheme.outline, width: 1)
+                                : null,
                           ),
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
@@ -246,10 +298,10 @@ class _DailyTransactionCalendarState extends State<DailyTransactionCalendar> {
                                 '$dayNumber',
                                 style: textTheme.bodyMedium?.copyWith(
                                   fontWeight: isSelected || isToday
-                                      ? FontWeight.w700
-                                      : FontWeight.w500,
+                                      ? FontWeight.w800
+                                      : FontWeight.w600,
                                   color: isSelected
-                                      ? scheme.onPrimaryContainer
+                                      ? Colors.white
                                       : scheme.onSurface,
                                 ),
                               ),
@@ -271,10 +323,12 @@ class _DailyTransactionCalendarState extends State<DailyTransactionCalendar> {
                                       textAlign: TextAlign.center,
                                       style: textTheme.labelSmall?.copyWith(
                                         fontSize: 10,
-                                        fontWeight: FontWeight.w600,
+                                        fontWeight: FontWeight.w700,
                                         color: isSelected
-                                            ? scheme.onPrimaryContainer
-                                            : scheme.onSurfaceVariant,
+                                            ? Colors.white.withValues(
+                                                alpha: 0.9,
+                                              )
+                                            : appColors.expense,
                                       ),
                                     ),
                                   ),
@@ -289,6 +343,92 @@ class _DailyTransactionCalendarState extends State<DailyTransactionCalendar> {
                 ),
               );
             }),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          Divider(
+            height: 1,
+            color: scheme.outlineVariant.withValues(alpha: 0.35),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+
+          // Summary Row (Income, Expense, Net)
+          Row(
+            children: <Widget>[
+              Expanded(
+                child: Column(
+                  children: <Widget>[
+                    Text(
+                      'Income',
+                      style: textTheme.labelSmall?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      CurrencyFormatter.format(
+                        periodIncome,
+                        currencyCode: widget.currencyCode,
+                      ),
+                      style: textTheme.labelLarge?.copyWith(
+                        color: appColors.income,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: Column(
+                  children: <Widget>[
+                    Text(
+                      'Expense',
+                      style: textTheme.labelSmall?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      CurrencyFormatter.format(
+                        periodExpense,
+                        currencyCode: widget.currencyCode,
+                      ),
+                      style: textTheme.labelLarge?.copyWith(
+                        color: appColors.expense,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: Column(
+                  children: <Widget>[
+                    Text(
+                      'Net',
+                      style: textTheme.labelSmall?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      CurrencyFormatter.format(
+                        periodNet,
+                        currencyCode: widget.currencyCode,
+                      ),
+                      style: textTheme.labelLarge?.copyWith(
+                        color: periodNet >= 0
+                            ? appColors.income
+                            : appColors.expense,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
         ],
       ),

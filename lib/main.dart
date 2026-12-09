@@ -1,6 +1,6 @@
 import 'package:expens_manage/core/bootstrap/app_initializer.dart';
 import 'package:expens_manage/core/di/injection.dart';
-import 'package:expens_manage/core/l10n/app_strings.dart';
+import 'package:expens_manage/core/l10n/l10n_extension.dart';
 import 'package:expens_manage/core/logging/talker_setup.dart';
 import 'package:expens_manage/core/router/app_router.dart';
 import 'package:expens_manage/core/theme/app_spacing.dart';
@@ -11,9 +11,9 @@ import 'package:expens_manage/features/profiles/presentation/controller/active_p
 import 'package:expens_manage/features/settings/presentation/controller/currency_cubit.dart';
 import 'package:expens_manage/features/settings/presentation/controller/settings_cubit.dart';
 import 'package:expens_manage/features/settings/presentation/controller/settings_state.dart';
+import 'package:expens_manage/l10n/app_localizations.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_localizations/flutter_localizations.dart' hide GlobalMaterialLocalizations;
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:talker_flutter/talker_flutter.dart';
@@ -62,7 +62,13 @@ class _StartupErrorApp extends StatefulWidget {
 }
 
 class _StartupErrorAppState extends State<_StartupErrorApp> {
-  bool _retrying = false;
+  final ValueNotifier<bool> _retryingNotifier = ValueNotifier<bool>(false);
+
+  @override
+  void dispose() {
+    _retryingNotifier.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -90,23 +96,28 @@ class _StartupErrorAppState extends State<_StartupErrorApp> {
                   overflow: TextOverflow.ellipsis,
                 ),
                 const SizedBox(height: AppSpacing.md),
-                FilledButton.icon(
-                  onPressed: _retrying
-                      ? null
-                      : () async {
-                          setState(() => _retrying = true);
-                          try {
-                            await widget.onRetry();
-                          } finally {
-                            if (mounted) {
-                              setState(() => _retrying = false);
-                            }
-                          }
-                        },
-                  icon: const Icon(Icons.refresh_rounded),
-                  label: Text(
-                    _retrying ? 'Retrying...' : AppStrings.retryLabel,
-                  ),
+                ValueListenableBuilder<bool>(
+                  valueListenable: _retryingNotifier,
+                  builder: (BuildContext context, bool isRetrying, _) {
+                    return FilledButton.icon(
+                      onPressed: isRetrying
+                          ? null
+                          : () async {
+                              _retryingNotifier.value = true;
+                              try {
+                                await widget.onRetry();
+                              } finally {
+                                if (mounted) {
+                                  _retryingNotifier.value = false;
+                                }
+                              }
+                            },
+                      icon: const Icon(Icons.refresh_rounded),
+                      label: Text(
+                        isRetrying ? 'Retrying...' : context.l10n.retryLabel,
+                      ),
+                    );
+                  },
                 ),
               ],
             ),
@@ -172,23 +183,22 @@ class _ExpenseManagerAppState extends State<ExpenseManagerApp>
       ],
       child: BlocBuilder<SettingsCubit, SettingsState>(
         builder: (BuildContext context, SettingsState state) {
+          final locale = state.localeCode == 'system'
+              ? null
+              : Locale(state.localeCode);
+
           return MaterialApp.router(
-            title: AppStrings.appTitle,
+            onGenerateTitle: (BuildContext ctx) => ctx.l10n.appTitle,
+            locale: locale,
             theme: AppTheme.light(),
             darkTheme: AppTheme.dark(),
             themeMode: state.themeMode,
             routerConfig: _router,
             localizationsDelegates: const <LocalizationsDelegate<dynamic>>[
-              GlobalMaterialLocalizations.delegate,
-              GlobalWidgetsLocalizations.delegate,
-              // ignore: deprecated_member_use
-              GlobalCupertinoLocalizations.delegate,
+              AppLocalizations.delegate,
+              ...GlobalMaterialLocalizations.delegates,
             ],
-            supportedLocales: const <Locale>[
-              Locale('en', 'US'),
-              Locale('en', 'IN'),
-              Locale('en', 'GB'),
-            ],
+            supportedLocales: AppLocalizations.supportedLocales,
             builder: (BuildContext context, Widget? child) {
               final isDark = Theme.of(context).brightness == Brightness.dark;
               final overlayStyle = SystemUiOverlayStyle(

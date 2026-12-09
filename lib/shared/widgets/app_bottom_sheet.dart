@@ -66,12 +66,11 @@ class AppBottomSheet extends StatelessWidget {
     final paddingBottom = MediaQuery.paddingOf(context).bottom;
     final screenHeight = MediaQuery.sizeOf(context).height;
 
-    final bottomPadding = math.max(viewInsetsBottom, paddingBottom) + AppSpacing.md;
+    final bottomPadding =
+        math.max(viewInsetsBottom, paddingBottom) + AppSpacing.md;
 
     return Container(
-      constraints: BoxConstraints(
-        maxHeight: screenHeight * maxHeightFraction,
-      ),
+      constraints: BoxConstraints(maxHeight: screenHeight * maxHeightFraction),
       decoration: BoxDecoration(
         color: scheme.surfaceContainerLow,
         borderRadius: const BorderRadius.vertical(
@@ -90,7 +89,9 @@ class AppBottomSheet extends StatelessWidget {
         child: AnimatedPadding(
           duration: const Duration(milliseconds: 150),
           curve: Curves.easeOut,
-          padding: EdgeInsets.only(bottom: viewInsetsBottom > 0 ? viewInsetsBottom : 0),
+          padding: EdgeInsets.only(
+            bottom: viewInsetsBottom > 0 ? viewInsetsBottom : 0,
+          ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,

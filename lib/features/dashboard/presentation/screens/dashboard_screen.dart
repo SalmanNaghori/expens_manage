@@ -165,18 +165,22 @@ class DashboardScreen extends StatelessWidget {
                         children: <Widget>[
                           Text(
                             '${AppDateUtils.greeting()}, ${_profileName(context)}',
-                            style: Theme.of(context).textTheme.headlineLarge?.copyWith(
-                              fontSize: 26,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: -0.5,
-                            ),
+                            style: Theme.of(context).textTheme.headlineLarge
+                                ?.copyWith(
+                                  fontSize: 26,
+                                  fontWeight: FontWeight.w800,
+                                  letterSpacing: -0.5,
+                                ),
                           ),
                           const SizedBox(height: 2),
                           Text(
                             "Here's your financial overview",
-                            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                              color: Theme.of(context).colorScheme.onSurfaceVariant,
-                            ),
+                            style: Theme.of(context).textTheme.bodyMedium
+                                ?.copyWith(
+                                  color: Theme.of(
+                                    context,
+                                  ).colorScheme.onSurfaceVariant,
+                                ),
                           ),
                         ],
                       ),
@@ -196,7 +200,7 @@ class DashboardScreen extends StatelessWidget {
                           ? 'See all'
                           : null,
                       onAction: state.recentTransactions.isNotEmpty
-                          ? () => context.go(AppRoutes.transactions)
+                          ? () => context.push(AppRoutes.calendar)
                           : null,
                     ),
                     if (state.recentTransactions.isEmpty)

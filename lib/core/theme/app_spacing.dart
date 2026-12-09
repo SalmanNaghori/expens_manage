@@ -49,3 +49,28 @@ abstract final class AppSpacing {
       ) +
       lg;
 }
+
+/// Centralized [BuildContext] spacing, radius, and icon dimensions extension.
+extension AppContextDimensions on BuildContext {
+  double get spacing4 => AppSpacing.xs;
+  double get spacing8 => AppSpacing.sm;
+  double get spacing12 => AppSpacing.ms;
+  double get spacing16 => AppSpacing.md;
+  double get spacing20 => AppSpacing.ml;
+  double get spacing24 => AppSpacing.lg;
+  double get spacing32 => AppSpacing.xl;
+
+  double get radius8 => AppDimens.s8;
+  double get radius12 => AppSpacing.radiusSm;
+  double get radius16 => AppSpacing.radiusMd;
+  double get radius20 => AppSpacing.radiusLg;
+  double get radius24 => AppSpacing.radiusXl;
+
+  double get iconSize16 => AppDimens.iconSm;
+  double get iconSize20 => AppDimens.iconMd;
+  double get iconSize24 => AppDimens.iconLg;
+
+  EdgeInsets get pagePadding => const EdgeInsets.all(AppSpacing.md);
+  EdgeInsets get cardPadding => const EdgeInsets.all(AppSpacing.md);
+  double get sectionSpacing => AppSpacing.lg;
+}
