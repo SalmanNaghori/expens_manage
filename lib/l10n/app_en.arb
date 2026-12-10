@@ -90,5 +90,279 @@
         "type": "int"
       }
     }
-  }
+  },
+  "addLoanTitle": "Add loan",
+  "editLoanTitle": "Edit loan",
+  "saveChangesLabel": "Save changes",
+  "saveLoanLabel": "Save loan",
+  "newLoanLabel": "New loan",
+  "alreadyPayingLabel": "Already paying",
+  "alreadyPayingHelper": "Started earlier. Instalments paid before today are counted, and no transactions are created for them.",
+  "newLoanBorrowedHelper": "Starts now. You can add the money you received to an account.",
+  "newLoanLentHelper": "Starts now. You can deduct the money you lent from an account.",
+  "summaryLabel": "Summary",
+  "monthlyInstalmentLabel": "Monthly instalment",
+  "totalInterestLabel": "Total interest",
+  "totalToRepayLabel": "Total to repay",
+  "endsLabel": "Ends",
+  "loanSectionLabel": "Loan",
+  "loanNameLabel": "Loan name, e.g. Home loan",
+  "bankOrLenderLabel": "Bank or lender (optional)",
+  "borrowerNameLabel": "Borrower name (optional)",
+  "descriptionOptionalLabel": "Description (optional)",
+  "termsSectionLabel": "Terms from your lender",
+  "amountBorrowedLabel": "Amount borrowed",
+  "amountLentLabel": "Amount lent",
+  "ratePerYearLabel": "Rate (% a year)",
+  "termMonthsLabel": "Term (months)",
+  "monthlyInstalmentOptionalLabel": "Monthly instalment (optional)",
+  "autoCalculatedHint": "Auto-calculated if left blank",
+  "firstInstalmentLabel": "First instalment",
+  "changeLabel": "Change",
+  "instalmentsPaidLabel": "Instalments paid",
+  "stillOwedWithInterestLabel": "Still owed (w/ int.)",
+  "typeAndPaymentLabel": "Type and payment",
+  "borrowedLabel": "Borrowed",
+  "lentLabel": "Lent",
+  "interestTypeLabel": "Interest type",
+  "reducingBalanceLabel": "Reducing balance",
+  "reducingBalanceSubtitle": "Interest calculated on remaining principal each month",
+  "flatRateLabel": "Flat rate",
+  "flatRateSubtitle": "Interest calculated on original principal for the full term",
+  "payFromLabel": "Pay from",
+  "receiveIntoLabel": "Receive into",
+  "addLabel": "Add",
+  "interestCategoryLabel": "Interest category",
+  "reminderLabel": "Reminder",
+  "reminderDaysBeforeLabel": "{days} day(s) before",
+  "@reminderDaysBeforeLabel": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "recordAutomaticallyLabel": "Record automatically",
+  "recordAutomaticallySubtitle": "Each instalment on its due date, from the account it is paid from, when app opens",
+  "addAmountToAccountLabel": "Add the amount to this account",
+  "deductAmountFromAccountLabel": "Deduct the amount from this account",
+  "addAmountToAccountSubtitle": "Records the money you received into the selected account.",
+  "deductAmountFromAccountSubtitle": "Records the money you lent from the selected account.",
+  "loanNameRequiredError": "Loan name is required.",
+  "validLoanAmountError": "Enter a valid loan amount.",
+  "validInterestRateError": "Enter a valid annual interest rate (%).",
+  "validTenureMonthsError": "Enter a valid tenure in months.",
+  "createAccountFirstError": "Please create an account first.",
+  "couldNotSaveLoanError": "Could not save loan. Please check your entries.",
+  "selectDateLabel": "Date",
+  "applyLabel": "Apply",
+  "loansTitle": "Loans",
+  "addLoanLabel": "Add Loan",
+  "noLoansTitle": "No loans yet",
+  "noLoansSubtitle": "Track borrowed EMIs and money lent with full amortization.",
+  "addFirstLoanLabel": "Add your first loan",
+  "couldNotLoadLoansError": "Could not load loans",
+  "noFilteredLoansTitle": "No {filter} loans",
+  "@noFilteredLoansTitle": {
+    "placeholders": {
+      "filter": {
+        "type": "String"
+      }
+    }
+  },
+  "noFilteredLoansSubtitle": "Switch filter or add a new loan.",
+  "loanNotFoundTitle": "Loan not found",
+  "loanNotFoundSubtitle": "This loan may have been deleted.",
+  "editLoanTooltip": "Edit Loan",
+  "deleteLoanTitle": "Delete Loan?",
+  "deleteLoanMessage": "Are you sure you want to delete \"{name}\"? This will remove its schedule.",
+  "@deleteLoanMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteLabel": "Delete",
+  "deleteLoanMenu": "Delete Loan",
+  "prepayLabel": "Prepay",
+  "markEmiPaidLabel": "Mark EMI #{number} paid",
+  "@markEmiPaidLabel": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "confirmPrepaymentLabel": "Confirm Prepayment",
+  "principalVsInterestTitle": "Principal vs Interest",
+  "principalLabel": "Principal",
+  "totalPayableLabel": "Total Payable",
+  "noPaymentsRecordedTitle": "No payments recorded yet",
+  "noPaymentsRecordedSubtitle": "Paid EMIs will appear in this timeline.",
+  "emiMarkedPaidMessage": "EMI #{number} marked paid",
+  "@emiMarkedPaidMessage": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "undoLabel": "Undo",
+  "undoEmiTitle": "Undo EMI #{number}?",
+  "@undoEmiTitle": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "undoEmiMessage": "This will mark the installment as unpaid and remove its linked transaction.",
+  "undoPaymentLabel": "Undo payment",
+  "emiRevertedMessage": "EMI #{number} reverted to unpaid",
+  "@emiRevertedMessage": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "remainingPrincipalLabel": "Remaining Principal",
+  "withInterestAmount": "With interest: {amount}",
+  "@withInterestAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "originalPrincipalLabel": "Original Principal",
+  "totalRepaidLabel": "Total Repaid",
+  "monthlyEmiLabel": "Monthly EMI",
+  "nextDueLabel": "Next: {date}",
+  "@nextDueLabel": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "overdueSummaryLabel": "{count} Overdue ({amount})",
+  "@overdueSummaryLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "emiPrefixLabel": "EMI ",
+  "installmentsPaidFraction": " · {paid}/{total} paid",
+  "@installmentsPaidFraction": {
+    "placeholders": {
+      "paid": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "totalWithInterestLabel": "Total (w/ int): {amount}",
+  "@totalWithInterestLabel": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "remainingAmountLabel": "Remaining: {amount}",
+  "@remainingAmountLabel": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "prepayInstallmentsTitle": "Prepay Installments",
+  "prepayInstallmentsSubtitle": "Choose how many upcoming EMIs to settle early:",
+  "remainingPayableWithInterestLabel": "Remaining Payable (w/ Interest)",
+  "principalAndInterestLine": "Principal: {principal} · Interest: {interest}",
+  "@principalAndInterestLine": {
+    "placeholders": {
+      "principal": {
+        "type": "String"
+      },
+      "interest": {
+        "type": "String"
+      }
+    }
+  },
+  "emiNumberLabel": "EMI #{number}",
+  "@emiNumberLabel": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "dueDateLabel": "Due {date}",
+  "@dueDateLabel": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "dueAndPaidDateLabel": "Due {due} · Paid {paid}",
+  "@dueAndPaidDateLabel": {
+    "placeholders": {
+      "due": {
+        "type": "String"
+      },
+      "paid": {
+        "type": "String"
+      }
+    }
+  },
+  "allAccountsLabel": "All accounts",
+  "filterByAccountTooltip": "Filter by account",
+  "customPeriodLabel": "Custom",
+  "saveOptionsTitle": "Save options",
+  "saveAndAddAnotherLabel": "Save and add another",
+  "selectAccountSubtitle": "Select account",
+  "selectCategorySubtitle": "Select category",
+  "accountSectionLabel": "Account",
+  "categorySectionLabel": "Category",
+  "addTransactionTitle": "Add Transaction",
+  "editTransactionTitle": "Edit Transaction",
+  "expenseLabel": "Expense",
+  "incomeLabel": "Income",
+  "transferLabel": "Transfer",
+  "descriptionTitleLabel": "Description / Title",
+  "descriptionTitleHint": "e.g. Grocery, Salary, Rent",
+  "noteOptionalLabel": "Note (Optional)",
+  "addAccountLabel": "Add Account",
+  "fromAccountLabel": "From Account",
+  "toAccountLabel": "To Account",
+  "swapAccountsTooltip": "Swap accounts",
+  "selectDifferentAccountError": "Please select a different destination account.",
+  "openCalculatorTooltip": "Open calculator",
+  "closeCalculatorTooltip": "Close calculator",
+  "transactionTitle": "Transaction",
+  "saveAsTemplateLabel": "Save as Template",
+  "expenseNameHint": "Expense name",
+  "incomeNameHint": "Income name",
+  "transferNameHint": "Transfer name",
+  "descriptionHint": "Description",
+  "templateSavedSuccess": "Template saved successfully",
+  "templateSaveFailed": "Failed to save template",
+  "lendOrBorrowLabel": "Lend or borrow",
+  "selectLendOrBorrowSubtitle": "Select lend or borrow",
+  "dateLabel": "Date",
+  "timeLabel": "Time",
+  "keypadCalculatorTooltip": "Keypad calculator",
+  "keyboardTooltip": "Keyboard"
 }

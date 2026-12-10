@@ -1,21 +1,15 @@
-import 'package:expens_manage/core/theme/app_dimens.dart';
-import 'package:expens_manage/core/theme/app_spacing.dart';
-import 'package:expens_manage/core/utils/date_utils.dart';
+import 'package:expens_manage/core/basic_import.dart';
+import 'package:expens_manage/shared/presentation/widgets/date_picker/calendar_days_grid.dart';
+import 'package:expens_manage/shared/presentation/widgets/date_picker/calendar_months_grid.dart';
+import 'package:expens_manage/shared/presentation/widgets/date_picker/calendar_years_grid.dart';
 import 'package:expens_manage/shared/widgets/app_bottom_sheet.dart';
 import 'package:flutter/services.dart';
-import 'package:intl/intl.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide DatePickerMode;
 
-/// Selection mode for [AppDatePickerSheet].
-enum DatePickerMode {
-  /// Single calendar date selection.
-  single,
+enum _CalendarViewMode { days, months, years }
 
-  /// Start and end date range selection.
-  range,
-}
-
-/// Custom, theme-aware 7-column calendar modal bottom sheet for single date and date-range selection.
+/// Custom, theme-aware 7-column calendar modal bottom sheet for single date and
+/// date-range selection, with quick Month and Year pickers.
 class AppDatePickerSheet extends StatefulWidget {
   /// Creates an [AppDatePickerSheet].
   const AppDatePickerSheet({
@@ -41,8 +35,9 @@ class AppDatePickerSheet extends StatefulWidget {
     DateTime? initialDate,
     DateTime? firstDate,
     DateTime? lastDate,
-    String title = 'Select Date',
+    String? title,
   }) {
+    final resolvedTitle = title ?? context.l10n.selectDateLabel;
     return showModalBottomSheet<DateTime?>(
       context: context,
       isScrollControlled: true,
@@ -54,7 +49,7 @@ class AppDatePickerSheet extends StatefulWidget {
           initialDate: initialDate,
           firstDate: firstDate,
           lastDate: lastDate,
-          title: title,
+          title: resolvedTitle,
         );
       },
     );
@@ -66,8 +61,9 @@ class AppDatePickerSheet extends StatefulWidget {
     DateTimeRange? initialRange,
     DateTime? firstDate,
     DateTime? lastDate,
-    String title = 'Select Date Range',
+    String? title,
   }) {
+    final resolvedTitle = title ?? context.l10n.selectDateLabel;
     return showModalBottomSheet<DateTimeRange?>(
       context: context,
       isScrollControlled: true,
@@ -79,7 +75,7 @@ class AppDatePickerSheet extends StatefulWidget {
           initialRange: initialRange,
           firstDate: firstDate,
           lastDate: lastDate,
-          title: title,
+          title: resolvedTitle,
         );
       },
     );
@@ -90,10 +86,10 @@ class AppDatePickerSheet extends StatefulWidget {
 }
 
 class _AppDatePickerSheetState extends State<AppDatePickerSheet> {
-  late DateTime _focusedMonth;
-  late DateTime? _selectedSingleDate;
-  DateTime? _rangeStart;
-  DateTime? _rangeEnd;
+  late final ValueNotifier<_DatePickerViewState> _stateNotifier;
+
+  int get _minYear => widget.firstDate?.year ?? 1970;
+  int get _maxYear => widget.lastDate?.year ?? 2100;
 
   @override
   void initState() {
@@ -101,305 +97,375 @@ class _AppDatePickerSheetState extends State<AppDatePickerSheet> {
     final now = DateTime.now();
     if (widget.mode == DatePickerMode.single) {
       final initial = widget.initialDate ?? now;
-      _selectedSingleDate = DateTime(initial.year, initial.month, initial.day);
-      _focusedMonth = DateTime(initial.year, initial.month);
+      _stateNotifier = ValueNotifier<_DatePickerViewState>(
+        _DatePickerViewState(
+          focusedMonth: DateTime(initial.year, initial.month),
+          selectedSingleDate: DateTime(
+            initial.year,
+            initial.month,
+            initial.day,
+          ),
+        ),
+      );
     } else {
       final initialRange = widget.initialRange;
       if (initialRange != null) {
-        _rangeStart = DateTime(
+        final start = DateTime(
           initialRange.start.year,
           initialRange.start.month,
           initialRange.start.day,
         );
-        _rangeEnd = DateTime(
+        final end = DateTime(
           initialRange.end.year,
           initialRange.end.month,
           initialRange.end.day,
         );
-        _focusedMonth = DateTime(_rangeStart!.year, _rangeStart!.month);
+        _stateNotifier = ValueNotifier<_DatePickerViewState>(
+          _DatePickerViewState(
+            focusedMonth: DateTime(start.year, start.month),
+            rangeStart: start,
+            rangeEnd: end,
+          ),
+        );
       } else {
-        _focusedMonth = DateTime(now.year, now.month);
+        _stateNotifier = ValueNotifier<_DatePickerViewState>(
+          _DatePickerViewState(focusedMonth: DateTime(now.year, now.month)),
+        );
       }
     }
   }
 
-  void _onPrevMonth() {
-    HapticFeedback.selectionClick();
-    setState(() {
-      _focusedMonth = DateTime(_focusedMonth.year, _focusedMonth.month - 1);
-    });
+  @override
+  void dispose() {
+    _stateNotifier.dispose();
+    super.dispose();
   }
 
-  void _onNextMonth() {
+  bool _canGoPrev(_DatePickerViewState state) {
+    if (state.viewMode == _CalendarViewMode.years) {
+      return false;
+    }
+    if (state.viewMode == _CalendarViewMode.months) {
+      return state.focusedMonth.year > _minYear;
+    }
+    final prev = DateTime(
+      state.focusedMonth.year,
+      state.focusedMonth.month - 1,
+    );
+    if (widget.firstDate == null) {
+      return true;
+    }
+    return !prev.isBefore(
+      DateTime(widget.firstDate!.year, widget.firstDate!.month),
+    );
+  }
+
+  bool _canGoNext(_DatePickerViewState state) {
+    if (state.viewMode == _CalendarViewMode.years) {
+      return false;
+    }
+    if (state.viewMode == _CalendarViewMode.months) {
+      return state.focusedMonth.year < _maxYear;
+    }
+    final next = DateTime(
+      state.focusedMonth.year,
+      state.focusedMonth.month + 1,
+    );
+    if (widget.lastDate == null) {
+      return true;
+    }
+    return !next.isAfter(
+      DateTime(widget.lastDate!.year, widget.lastDate!.month),
+    );
+  }
+
+  void _onPrevPressed() {
+    final state = _stateNotifier.value;
+    if (!_canGoPrev(state)) {
+      return;
+    }
     HapticFeedback.selectionClick();
-    setState(() {
-      _focusedMonth = DateTime(_focusedMonth.year, _focusedMonth.month + 1);
-    });
+    final nextMonth = state.viewMode == _CalendarViewMode.months
+        ? DateTime(state.focusedMonth.year - 1, state.focusedMonth.month)
+        : DateTime(state.focusedMonth.year, state.focusedMonth.month - 1);
+    _stateNotifier.value = state.copyWith(focusedMonth: nextMonth);
+  }
+
+  void _onNextPressed() {
+    final state = _stateNotifier.value;
+    if (!_canGoNext(state)) {
+      return;
+    }
+    HapticFeedback.selectionClick();
+    final nextMonth = state.viewMode == _CalendarViewMode.months
+        ? DateTime(state.focusedMonth.year + 1, state.focusedMonth.month)
+        : DateTime(state.focusedMonth.year, state.focusedMonth.month + 1);
+    _stateNotifier.value = state.copyWith(focusedMonth: nextMonth);
+  }
+
+  void _onHeaderTapped() {
+    HapticFeedback.selectionClick();
+    final state = _stateNotifier.value;
+    final nextMode = switch (state.viewMode) {
+      _CalendarViewMode.days => _CalendarViewMode.months,
+      _CalendarViewMode.months => _CalendarViewMode.years,
+      _CalendarViewMode.years => _CalendarViewMode.days,
+    };
+    _stateNotifier.value = state.copyWith(viewMode: nextMode);
+  }
+
+  void _onMonthSelected(int month) {
+    HapticFeedback.selectionClick();
+    final state = _stateNotifier.value;
+    _stateNotifier.value = state.copyWith(
+      focusedMonth: DateTime(state.focusedMonth.year, month),
+      viewMode: _CalendarViewMode.days,
+    );
+  }
+
+  void _onYearSelected(int year) {
+    HapticFeedback.selectionClick();
+    final state = _stateNotifier.value;
+    var month = state.focusedMonth.month;
+    if (widget.firstDate != null &&
+        year == widget.firstDate!.year &&
+        month < widget.firstDate!.month) {
+      month = widget.firstDate!.month;
+    }
+    if (widget.lastDate != null &&
+        year == widget.lastDate!.year &&
+        month > widget.lastDate!.month) {
+      month = widget.lastDate!.month;
+    }
+    _stateNotifier.value = state.copyWith(
+      focusedMonth: DateTime(year, month),
+      viewMode: _CalendarViewMode.months,
+    );
   }
 
   void _onDayTapped(DateTime day) {
     HapticFeedback.selectionClick();
+    final state = _stateNotifier.value;
     if (widget.mode == DatePickerMode.single) {
-      setState(() {
-        _selectedSingleDate = day;
-      });
+      _stateNotifier.value = state.copyWith(selectedSingleDate: day);
+      return;
+    }
+    if (state.rangeStart == null ||
+        (state.rangeStart != null && state.rangeEnd != null)) {
+      _stateNotifier.value = state.copyWith(
+        rangeStart: day,
+        clearRangeEnd: true,
+      );
+    } else if (day.isBefore(state.rangeStart!)) {
+      _stateNotifier.value = state.copyWith(
+        rangeStart: day,
+        clearRangeEnd: true,
+      );
     } else {
-      setState(() {
-        if (_rangeStart == null || (_rangeStart != null && _rangeEnd != null)) {
-          _rangeStart = day;
-          _rangeEnd = null;
-        } else if (_rangeStart != null && _rangeEnd == null) {
-          if (day.isBefore(_rangeStart!)) {
-            _rangeStart = day;
-            _rangeEnd = null;
-          } else {
-            _rangeEnd = day;
-          }
-        }
-      });
+      _stateNotifier.value = state.copyWith(rangeEnd: day);
     }
   }
 
   void _onApply() {
+    final state = _stateNotifier.value;
     if (widget.mode == DatePickerMode.single) {
-      Navigator.of(context).pop(_selectedSingleDate);
-    } else {
-      if (_rangeStart != null && _rangeEnd != null) {
-        Navigator.of(
-          context,
-        ).pop(DateTimeRange(start: _rangeStart!, end: _rangeEnd!));
-      } else if (_rangeStart != null) {
-        Navigator.of(
-          context,
-        ).pop(DateTimeRange(start: _rangeStart!, end: _rangeStart!));
-      }
+      Navigator.of(context).pop(state.selectedSingleDate);
+    } else if (state.rangeStart != null && state.rangeEnd != null) {
+      Navigator.of(
+        context,
+      ).pop(DateTimeRange(start: state.rangeStart!, end: state.rangeEnd!));
+    } else if (state.rangeStart != null) {
+      Navigator.of(
+        context,
+      ).pop(DateTimeRange(start: state.rangeStart!, end: state.rangeStart!));
     }
   }
 
   void _onClear() {
     HapticFeedback.selectionClick();
-    setState(() {
-      _selectedSingleDate = null;
-      _rangeStart = null;
-      _rangeEnd = null;
-    });
+    _stateNotifier.value = _stateNotifier.value.copyWith(
+      clearSelectedSingleDate: true,
+      clearRangeStart: true,
+      clearRangeEnd: true,
+    );
+  }
+
+  String? _buildRangeSummary(_DatePickerViewState state, String locale) {
+    if (widget.mode != DatePickerMode.range) {
+      return null;
+    }
+    if (state.rangeStart != null && state.rangeEnd != null) {
+      return '${AppDateUtils.formatShortDate(state.rangeStart!, locale: locale)} - '
+          '${AppDateUtils.formatShortDate(state.rangeEnd!, locale: locale)}';
+    }
+    if (state.rangeStart != null) {
+      return AppDateUtils.formatShortDate(state.rangeStart!, locale: locale);
+    }
+    return null;
   }
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final l10n = context.l10n;
     final textTheme = Theme.of(context).textTheme;
+    final locale = Localizations.localeOf(context).languageCode;
 
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
-    final daysInMonth = DateTime(
-      _focusedMonth.year,
-      _focusedMonth.month + 1,
-      0,
-    ).day;
-    final firstWeekday = DateTime(
-      _focusedMonth.year,
-      _focusedMonth.month,
-      1,
-    ).weekday;
-    final leadingEmptyCells = firstWeekday - 1;
-    final totalCells = leadingEmptyCells + daysInMonth;
-    final totalRows = (totalCells / 7).ceil();
-
-    final monthTitle = DateFormat('MMMM yyyy').format(_focusedMonth);
-
-    String? rangeSummaryText;
-    if (widget.mode == DatePickerMode.range) {
-      if (_rangeStart != null && _rangeEnd != null) {
-        rangeSummaryText =
-            '${AppDateUtils.formatShortDate(_rangeStart!)} - ${AppDateUtils.formatShortDate(_rangeEnd!)}';
-      } else if (_rangeStart != null) {
-        rangeSummaryText =
-            'Start: ${AppDateUtils.formatShortDate(_rangeStart!)}';
-      }
-    }
-
-    return AppBottomSheet(
-      title: widget.title,
-      subtitle: rangeSummaryText,
-      bottomActions: Row(
-        children: <Widget>[
-          if (widget.mode == DatePickerMode.range)
-            Expanded(
-              child: OutlinedButton(
-                onPressed: _onClear,
-                child: const Text('Clear'),
-              ),
-            ),
-          if (widget.mode == DatePickerMode.range)
-            const SizedBox(width: AppSpacing.sm),
-          Expanded(
-            flex: 2,
-            child: FilledButton(
-              onPressed:
-                  (widget.mode == DatePickerMode.single &&
-                          _selectedSingleDate != null) ||
-                      (widget.mode == DatePickerMode.range &&
-                          _rangeStart != null)
-                  ? _onApply
-                  : null,
-              child: const Text('Apply'),
-            ),
+    return ValueListenableBuilder<_DatePickerViewState>(
+      valueListenable: _stateNotifier,
+      builder: (BuildContext context, _DatePickerViewState state, _) {
+        final headerTitle = switch (state.viewMode) {
+          _CalendarViewMode.days => AppDateUtils.formatMonthYear(
+            state.focusedMonth,
+            locale: locale,
           ),
-        ],
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          // Month navigation header
-          Row(
+          _CalendarViewMode.months => '${state.focusedMonth.year}',
+          _CalendarViewMode.years => '$_minYear – $_maxYear',
+        };
+        final canApply =
+            (widget.mode == DatePickerMode.single &&
+                state.selectedSingleDate != null) ||
+            (widget.mode == DatePickerMode.range && state.rangeStart != null);
+
+        return AppBottomSheet(
+          title: widget.title,
+          subtitle: _buildRangeSummary(state, locale),
+          bottomActions: Row(
             children: <Widget>[
-              IconButton(
-                icon: const Icon(Icons.chevron_left_rounded),
-                onPressed: _onPrevMonth,
-              ),
-              Expanded(
-                child: Center(
-                  child: Text(
-                    monthTitle,
-                    style: textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
+              if (widget.mode == DatePickerMode.range)
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: _onClear,
+                    child: Text(l10n.clearLabel),
                   ),
                 ),
-              ),
-              IconButton(
-                icon: const Icon(Icons.chevron_right_rounded),
-                onPressed: _onNextMonth,
+              if (widget.mode == DatePickerMode.range)
+                const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                flex: 2,
+                child: FilledButton(
+                  onPressed: canApply ? _onApply : null,
+                  child: Text(l10n.applyLabel),
+                ),
               ),
             ],
           ),
-          const SizedBox(height: AppSpacing.xs),
-
-          // Weekday column headers
-          Row(
-            children: <String>['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((
-              String dayName,
-            ) {
-              return Expanded(
-                child: Center(
-                  child: Text(
-                    dayName,
-                    style: textTheme.labelSmall?.copyWith(
-                      color: scheme.onSurfaceVariant,
-                      fontWeight: FontWeight.bold,
-                    ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Row(
+                children: <Widget>[
+                  IconButton(
+                    icon: const Icon(Icons.chevron_left_rounded),
+                    onPressed: _canGoPrev(state) ? _onPrevPressed : null,
                   ),
-                ),
-              );
-            }).toList(),
-          ),
-          const SizedBox(height: AppSpacing.xs),
-
-          // Grid of day cells
-          Column(
-            children: List<Widget>.generate(totalRows, (int rowIndex) {
-              return Row(
-                children: List<Widget>.generate(7, (int colIndex) {
-                  final cellIndex = rowIndex * 7 + colIndex;
-                  final dayNumber = cellIndex - leadingEmptyCells + 1;
-
-                  if (cellIndex < leadingEmptyCells ||
-                      dayNumber > daysInMonth) {
-                    return const Expanded(child: SizedBox(height: 40));
-                  }
-
-                  final cellDate = DateTime(
-                    _focusedMonth.year,
-                    _focusedMonth.month,
-                    dayNumber,
-                  );
-                  final isToday = cellDate == today;
-
-                  bool isSelected = false;
-                  bool inRange = false;
-
-                  if (widget.mode == DatePickerMode.single) {
-                    isSelected =
-                        _selectedSingleDate != null &&
-                        _selectedSingleDate!.year == cellDate.year &&
-                        _selectedSingleDate!.month == cellDate.month &&
-                        _selectedSingleDate!.day == cellDate.day;
-                  } else {
-                    final startMatch =
-                        _rangeStart != null &&
-                        _rangeStart!.year == cellDate.year &&
-                        _rangeStart!.month == cellDate.month &&
-                        _rangeStart!.day == cellDate.day;
-                    final endMatch =
-                        _rangeEnd != null &&
-                        _rangeEnd!.year == cellDate.year &&
-                        _rangeEnd!.month == cellDate.month &&
-                        _rangeEnd!.day == cellDate.day;
-                    isSelected = startMatch || endMatch;
-
-                    if (_rangeStart != null && _rangeEnd != null) {
-                      inRange =
-                          cellDate.isAfter(_rangeStart!) &&
-                          cellDate.isBefore(_rangeEnd!);
-                    }
-                  }
-
-                  final isBeforeFirst =
-                      widget.firstDate != null &&
-                      cellDate.isBefore(widget.firstDate!);
-                  final isAfterLast =
-                      widget.lastDate != null &&
-                      cellDate.isAfter(widget.lastDate!);
-                  final isDisabled = isBeforeFirst || isAfterLast;
-
-                  return Expanded(
-                    child: GestureDetector(
-                      onTap: isDisabled ? null : () => _onDayTapped(cellDate),
-                      behavior: HitTestBehavior.opaque,
-                      child: Container(
-                        height: 40,
-                        margin: const EdgeInsets.all(2),
-                        decoration: BoxDecoration(
-                          color: isSelected
-                              ? scheme.primary
-                              : (inRange
-                                    ? scheme.primaryContainer
-                                    : (isToday
-                                          ? scheme.surfaceContainerHigh
-                                          : null)),
-                          borderRadius: BorderRadius.circular(
-                            AppDimens.categoryTileRadius,
-                          ),
-                          border: isToday && !isSelected
-                              ? Border.all(color: scheme.primary, width: 1.5)
-                              : null,
+                  Expanded(
+                    child: Center(
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(
+                          AppDimens.categoryTileRadius,
                         ),
-                        alignment: Alignment.center,
-                        child: Text(
-                          '$dayNumber',
-                          style: textTheme.bodyMedium?.copyWith(
-                            fontWeight: isSelected || isToday
-                                ? FontWeight.bold
-                                : FontWeight.normal,
-                            color: isDisabled
-                                ? scheme.onSurface.withValues(alpha: 0.38)
-                                : (isSelected
-                                      ? scheme.onPrimary
-                                      : (inRange
-                                            ? scheme.onPrimaryContainer
-                                            : scheme.onSurface)),
+                        onTap: _onHeaderTapped,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.sm,
+                            vertical: AppSpacing.xs,
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: <Widget>[
+                              Text(
+                                headerTitle,
+                                style: textTheme.titleMedium?.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              const SizedBox(width: 4),
+                              Icon(
+                                state.viewMode == _CalendarViewMode.years
+                                    ? Icons.arrow_drop_up_rounded
+                                    : Icons.arrow_drop_down_rounded,
+                                size: 20,
+                              ),
+                            ],
                           ),
                         ),
                       ),
                     ),
-                  );
-                }).toList(),
-              );
-            }),
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.chevron_right_rounded),
+                    onPressed: _canGoNext(state) ? _onNextPressed : null,
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.xs),
+              switch (state.viewMode) {
+                _CalendarViewMode.days => CalendarDaysGrid(
+                  focusedMonth: state.focusedMonth,
+                  mode: widget.mode,
+                  selectedSingleDate: state.selectedSingleDate,
+                  rangeStart: state.rangeStart,
+                  rangeEnd: state.rangeEnd,
+                  firstDate: widget.firstDate,
+                  lastDate: widget.lastDate,
+                  onDayTapped: _onDayTapped,
+                ),
+                _CalendarViewMode.months => CalendarMonthsGrid(
+                  focusedYear: state.focusedMonth.year,
+                  selectedMonth: state.focusedMonth.month,
+                  firstDate: widget.firstDate,
+                  lastDate: widget.lastDate,
+                  locale: locale,
+                  onMonthSelected: _onMonthSelected,
+                ),
+                _CalendarViewMode.years => CalendarYearsGrid(
+                  minYear: _minYear,
+                  maxYear: _maxYear,
+                  selectedYear: state.focusedMonth.year,
+                  onYearSelected: _onYearSelected,
+                ),
+              },
+            ],
           ),
-        ],
-      ),
+        );
+      },
+    );
+  }
+}
+
+class _DatePickerViewState {
+  const _DatePickerViewState({
+    required this.focusedMonth,
+    this.selectedSingleDate,
+    this.rangeStart,
+    this.rangeEnd,
+    this.viewMode = _CalendarViewMode.days,
+  });
+
+  final DateTime focusedMonth;
+  final DateTime? selectedSingleDate;
+  final DateTime? rangeStart;
+  final DateTime? rangeEnd;
+  final _CalendarViewMode viewMode;
+
+  _DatePickerViewState copyWith({
+    DateTime? focusedMonth,
+    DateTime? selectedSingleDate,
+    bool clearSelectedSingleDate = false,
+    DateTime? rangeStart,
+    bool clearRangeStart = false,
+    DateTime? rangeEnd,
+    bool clearRangeEnd = false,
+    _CalendarViewMode? viewMode,
+  }) {
+    return _DatePickerViewState(
+      focusedMonth: focusedMonth ?? this.focusedMonth,
+      selectedSingleDate: clearSelectedSingleDate
+          ? null
+          : (selectedSingleDate ?? this.selectedSingleDate),
+      rangeStart: clearRangeStart ? null : (rangeStart ?? this.rangeStart),
+      rangeEnd: clearRangeEnd ? null : (rangeEnd ?? this.rangeEnd),
+      viewMode: viewMode ?? this.viewMode,
     );
   }
 }

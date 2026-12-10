@@ -29,6 +29,8 @@ import 'package:expens_manage/features/import_export/presentation/screens/import
 import 'package:expens_manage/features/import_export/presentation/screens/restore_backup_screen.dart';
 import 'package:expens_manage/features/import_export/presentation/screens/transaction_export_screen.dart';
 import 'package:expens_manage/features/import_export/presentation/screens/transaction_import_screen.dart';
+import 'package:expens_manage/features/loans/domain/entities/loan.dart';
+import 'package:expens_manage/features/loans/domain/repositories/loan_repository.dart';
 import 'package:expens_manage/features/loans/presentation/controller/loans_cubit.dart';
 import 'package:expens_manage/features/loans/presentation/screens/add_loan_screen.dart';
 import 'package:expens_manage/features/loans/presentation/screens/loan_detail_screen.dart';
@@ -642,40 +644,45 @@ class _AddTransactionRouteLoader extends StatefulWidget {
 
 class _AddTransactionRouteLoaderState
     extends State<_AddTransactionRouteLoader> {
-  late Future<(List<Account>, List<Category>)> _dataFuture;
+  late Future<(List<Account>, List<Category>, List<Loan>)> _dataFuture;
 
   @override
   void initState() {
     super.initState();
     final provided = widget.args;
     if (provided != null) {
-      _dataFuture = Future.value((provided.accounts, provided.categories));
+      _dataFuture = Future.value(
+        (provided.accounts, provided.categories, provided.loans ?? <Loan>[]),
+      );
     } else {
       _dataFuture = _fetchDefaults();
     }
   }
 
-  Future<(List<Account>, List<Category>)> _fetchDefaults() async {
+  Future<(List<Account>, List<Category>, List<Loan>)> _fetchDefaults() async {
     final accs = await sl<AccountRepository>().getAll();
     final cats = await sl<CategoryRepository>().getAll();
-    return (accs, cats);
+    final loans = sl.isRegistered<LoanRepository>()
+        ? await sl<LoanRepository>().getAll()
+        : <Loan>[];
+    return (accs, cats, loans);
   }
 
   @override
   Widget build(BuildContext context) {
-    return FutureBuilder<(List<Account>, List<Category>)>(
+    return FutureBuilder<(List<Account>, List<Category>, List<Loan>)>(
       future: _dataFuture,
       builder:
           (
             BuildContext context,
-            AsyncSnapshot<(List<Account>, List<Category>)> snapshot,
+            AsyncSnapshot<(List<Account>, List<Category>, List<Loan>)> snapshot,
           ) {
             if (!snapshot.hasData) {
               return const Scaffold(
                 body: Center(child: CircularProgressIndicator()),
               );
             }
-            final (accounts, categories) = snapshot.data!;
+            final (accounts, categories, loans) = snapshot.data!;
             final existing = widget.args?.existing;
             final initialType = widget.args?.initialType;
 
@@ -687,10 +694,15 @@ class _AddTransactionRouteLoaderState
                 BlocProvider<CategoriesCubit>(
                   create: (_) => sl<CategoriesCubit>()..load(),
                 ),
+                if (sl.isRegistered<LoansCubit>())
+                  BlocProvider<LoansCubit>(
+                    create: (_) => sl<LoansCubit>()..load(),
+                  ),
               ],
               child: AddTransactionScreen(
                 accounts: accounts,
                 categories: categories,
+                loans: loans,
                 existing: existing,
                 initialType: initialType,
               ),

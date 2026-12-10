@@ -1,3 +1,4 @@
+import 'package:expens_manage/core/l10n/l10n_extension.dart';
 import 'package:expens_manage/core/theme/app_spacing.dart';
 import 'package:expens_manage/core/utils/date_utils.dart';
 import 'package:expens_manage/core/utils/money_utils.dart';
@@ -324,7 +325,7 @@ class _SearchResultTile extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  '${account?.name ?? 'Account'} · ${AppDateUtils.formatRelativeDateWithTime(transaction.dateUtc)}',
+                  '${account?.name ?? context.l10n.accountSectionLabel} · ${AppDateUtils.formatRelativeDateWithTime(transaction.dateUtc, locale: Localizations.localeOf(context).languageCode, todayLabel: context.l10n.todayLabel, yesterdayLabel: context.l10n.yesterdayLabel)}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: textTheme.bodyMedium?.copyWith(

@@ -14,19 +14,19 @@ class AppColors extends ThemeExtension<AppColors> {
   });
 
   /// Primary brand seed color (terracotta accent).
-  static const Color seed = Color(0xFFC77C69);
+  static const Color seed = Color(0xFF8F4C32);
 
-  /// Warm off-white primary surface (light).
-  static const Color warmSurfaceLight = Color(0xFFF6F1ED);
+  /// Warm peach-sand primary surface (light).
+  static const Color warmSurfaceLight = Color(0xFFFFF7F5);
 
-  /// Warm greige background (light).
-  static const Color warmBgLight = Color(0xFFE8DFDA);
+  /// Warm peach-cream background (light).
+  static const Color warmBgLight = Color(0xFFFCEBE4);
 
-  /// Warm charcoal background (dark).
-  static const Color warmBgDark = Color(0xFF161311);
+  /// Warm espresso background (dark).
+  static const Color warmBgDark = Color(0xFF1A120F);
 
   /// Warm elevated dark surface.
-  static const Color warmSurfaceDark = Color(0xFF211C19);
+  static const Color warmSurfaceDark = Color(0xFF231915);
 
   /// Color used for text/icons on dark hero cards.
   static const Color onHero = Color(0xFFFFFFFF);
@@ -109,20 +109,20 @@ class AppColors extends ThemeExtension<AppColors> {
 
   /// Warm neutral light theme semantic colors.
   static const AppColors light = AppColors(
-    income: Color(0xFF4A9B74),
-    expense: Color(0xFFC77C69),
-    transfer: Color(0xFF65819A),
-    warning: Color(0xFFB99A70),
+    income: Color(0xFF15803D),
+    expense: Color(0xFFBE123C),
+    transfer: Color(0xFF2563EB),
+    warning: Color(0xFFB45309),
     heroStart: Color(0xFF2B2420),
     heroEnd: Color(0xFF1C1715),
   );
 
   /// Warm charcoal dark theme semantic colors.
   static const AppColors dark = AppColors(
-    income: Color(0xFF65B78F),
-    expense: Color(0xFFD98C7A),
-    transfer: Color(0xFF87A8C4),
-    warning: Color(0xFFCCA97B),
+    income: Color(0xFF4ADE80),
+    expense: Color(0xFFFB7185),
+    transfer: Color(0xFF7DB4FF),
+    warning: Color(0xFFFBBF24),
     heroStart: Color(0xFF2A2420),
     heroEnd: Color(0xFF1D1816),
   );
@@ -171,6 +171,112 @@ extension AppColorsX on BuildContext {
       (Theme.of(this).brightness == Brightness.dark
           ? AppColors.dark
           : AppColors.light);
+
+  /// Returns the active [AppSurfaces] extension.
+  AppSurfaces get surfaces =>
+      Theme.of(this).extension<AppSurfaces>() ??
+      (Theme.of(this).brightness == Brightness.dark
+          ? AppSurfaces.dark
+          : AppSurfaces.light);
+}
+
+/// ThemeExtension exposing surface tones from the Terracotta Sand design system.
+@immutable
+class AppSurfaces extends ThemeExtension<AppSurfaces> {
+  /// Creates an [AppSurfaces].
+  const AppSurfaces({
+    required this.container,
+    required this.containerHigh,
+    required this.fieldInner,
+    required this.card,
+    required this.primaryTint,
+    required this.iconCircle,
+    required this.primaryDeep,
+    required this.textMuted,
+    required this.divider,
+    required this.cardBorder,
+  });
+
+  final Color container;
+  final Color containerHigh;
+  final Color fieldInner;
+  final Color card;
+  final Color primaryTint;
+  final Color iconCircle;
+  final Color primaryDeep;
+  final Color textMuted;
+  final Color divider;
+  final Color cardBorder;
+
+  static const AppSurfaces light = AppSurfaces(
+    container: Color(0xFFF1E0D9),
+    containerHigh: Color(0xFFEFDED7),
+    fieldInner: Color(0xFFF1E0D9),
+    card: Color(0xFFFFF7F5),
+    primaryTint: Color(0xFFF3DCD2),
+    iconCircle: Color(0xFFECD4CA),
+    primaryDeep: Color(0xFF733922),
+    textMuted: Color(0xFF6F5A51),
+    divider: Color(0xFFE4CFC7),
+    cardBorder: Color(0xFFF2E4DE),
+  );
+
+  static const AppSurfaces dark = AppSurfaces(
+    container: Color(0xFF2A1E1A),
+    containerHigh: Color(0xFF332520),
+    fieldInner: Color(0xFF2A1E1A),
+    card: Color(0xFF231915),
+    primaryTint: Color(0xFF3E261E),
+    iconCircle: Color(0xFF462C23),
+    primaryDeep: Color(0xFFF0B3A2),
+    textMuted: Color(0xFFB9A59D),
+    divider: Color(0xFF3F302A),
+    cardBorder: Color(0xFF352822),
+  );
+
+  @override
+  AppSurfaces copyWith({
+    Color? container,
+    Color? containerHigh,
+    Color? fieldInner,
+    Color? card,
+    Color? primaryTint,
+    Color? iconCircle,
+    Color? primaryDeep,
+    Color? textMuted,
+    Color? divider,
+    Color? cardBorder,
+  }) {
+    return AppSurfaces(
+      container: container ?? this.container,
+      containerHigh: containerHigh ?? this.containerHigh,
+      fieldInner: fieldInner ?? this.fieldInner,
+      card: card ?? this.card,
+      primaryTint: primaryTint ?? this.primaryTint,
+      iconCircle: iconCircle ?? this.iconCircle,
+      primaryDeep: primaryDeep ?? this.primaryDeep,
+      textMuted: textMuted ?? this.textMuted,
+      divider: divider ?? this.divider,
+      cardBorder: cardBorder ?? this.cardBorder,
+    );
+  }
+
+  @override
+  AppSurfaces lerp(ThemeExtension<AppSurfaces>? other, double t) {
+    if (other is! AppSurfaces) return this;
+    return AppSurfaces(
+      container: Color.lerp(container, other.container, t)!,
+      containerHigh: Color.lerp(containerHigh, other.containerHigh, t)!,
+      fieldInner: Color.lerp(fieldInner, other.fieldInner, t)!,
+      card: Color.lerp(card, other.card, t)!,
+      primaryTint: Color.lerp(primaryTint, other.primaryTint, t)!,
+      iconCircle: Color.lerp(iconCircle, other.iconCircle, t)!,
+      primaryDeep: Color.lerp(primaryDeep, other.primaryDeep, t)!,
+      textMuted: Color.lerp(textMuted, other.textMuted, t)!,
+      divider: Color.lerp(divider, other.divider, t)!,
+      cardBorder: Color.lerp(cardBorder, other.cardBorder, t)!,
+    );
+  }
 }
 
 /// 10-color warm category & chart palette for light and dark themes.

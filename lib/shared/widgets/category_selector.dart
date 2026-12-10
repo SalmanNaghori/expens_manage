@@ -1,3 +1,5 @@
+import 'package:expens_manage/core/l10n/l10n_extension.dart';
+import 'package:expens_manage/core/theme/app_colors.dart';
 import 'package:expens_manage/core/theme/app_dimens.dart';
 import 'package:expens_manage/core/theme/app_spacing.dart';
 import 'package:expens_manage/features/categories/domain/entities/category.dart';
@@ -67,7 +69,7 @@ class CategorySelector extends StatelessWidget {
               ),
               const SizedBox(height: AppSpacing.xs),
               Text(
-                'Add',
+                context.l10n.addLabel,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
@@ -83,37 +85,29 @@ class CategorySelector extends StatelessWidget {
     }
 
     Widget buildAddChip() {
+      final addBg = context.surfaces.container;
       return Material(
-        color: scheme.surfaceContainerLow,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppDimens.categoryTileRadius),
-          side: BorderSide(color: scheme.outlineVariant),
-        ),
+        color: addBg,
+        shape: const StadiumBorder(),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
-          borderRadius: BorderRadius.circular(AppDimens.categoryTileRadius),
+          borderRadius: BorderRadius.circular(999),
           onTap: () {
             HapticFeedback.selectionClick();
             onAddCategory?.call();
           },
           child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.md,
-              vertical: AppDimens.categoryTilePadding,
-            ),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
-                Icon(
-                  Icons.add_rounded,
-                  size: AppDimens.categoryIconSize,
-                  color: scheme.primary,
-                ),
-                const SizedBox(width: AppSpacing.xxs),
+                Icon(Icons.add_rounded, size: 15, color: scheme.primary),
+                const SizedBox(width: 6),
                 Text(
-                  'Add',
+                  context.l10n.addLabel,
                   style: textTheme.labelMedium?.copyWith(
                     color: scheme.primary,
+                    fontSize: 13,
                     fontWeight: FontWeight.w600,
                   ),
                 ),

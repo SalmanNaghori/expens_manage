@@ -41,10 +41,11 @@ class CategorySelectionChip extends StatelessWidget {
   }
 
   /// Calculates an effective selected background color that guarantees
-  /// high-contrast readability for white foreground content on very light category colors.
+  /// high-contrast readability for white foreground content on light category colors.
   static Color getEffectiveSelectedBackground(Color catColor) {
-    if (catColor.computeLuminance() > 0.70) {
-      return Color.alphaBlend(Colors.black.withValues(alpha: 0.38), catColor);
+    if (catColor.computeLuminance() > 0.35) {
+      final hsl = HSLColor.fromColor(catColor);
+      return hsl.withLightness(0.36).toColor();
     }
     return catColor;
   }
@@ -57,78 +58,61 @@ class CategorySelectionChip extends StatelessWidget {
 
     final catColor = resolveColor(category, scheme.primary);
     final selectedBg = getEffectiveSelectedBackground(catColor);
-    final unselectedBg = scheme.surfaceContainerLow;
+    final unselectedBg = context.surfaces.container;
 
     final bg = isSelected ? selectedBg : unselectedBg;
-    final fg = isSelected ? Colors.white : catColor;
-    final border = isSelected ? selectedBg : catColor.withValues(alpha: 0.35);
+    final fg = isSelected ? AppColors.onHero : scheme.onSurface;
+    final iconColor = isSelected ? AppColors.onHero : catColor;
 
     final iconData = FontAwesomeIconResolver.resolveIcon(category.iconName);
-    final borderRadius = BorderRadius.circular(AppDimens.categoryTileRadius);
+    final borderRadius = BorderRadius.circular(999);
 
-    return AnimatedScale(
-      scale: isSelected ? 1.04 : 1.0,
+    return AnimatedContainer(
       duration: duration,
       curve: AppCurves.emphasized,
-      child: AnimatedContainer(
-        duration: duration,
-        curve: AppCurves.emphasized,
-        decoration: BoxDecoration(
-          color: bg,
+      decoration: BoxDecoration(color: bg, borderRadius: borderRadius),
+      clipBehavior: Clip.antiAlias,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
           borderRadius: borderRadius,
-          border: Border.all(color: border, width: isSelected ? 1.5 : 1.0),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
-            borderRadius: borderRadius,
-            onTap: () {
-              HapticFeedback.selectionClick();
-              onTap();
-            },
-            child: Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: compact ? AppSpacing.xs : AppSpacing.md,
-                vertical: compact
-                    ? AppSpacing.xs
-                    : AppDimens.categoryTilePadding,
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  IconTheme(
-                    data: IconThemeData(
-                      color: fg,
-                      size: AppDimens.categoryIconSize,
-                    ),
-                    child: FaIcon(
-                      iconData,
-                      size: AppDimens.categoryIconSize,
-                      color: fg,
-                    ),
+          onTap: () {
+            HapticFeedback.selectionClick();
+            onTap();
+          },
+          child: Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: compact ? 10 : 12,
+              vertical: compact ? 6 : 8,
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                IconTheme(
+                  data: IconThemeData(color: iconColor, size: 15),
+                  child: FaIcon(iconData, size: 15, color: iconColor),
+                ),
+                const SizedBox(width: 6),
+                AnimatedDefaultTextStyle(
+                  duration: duration,
+                  curve: AppCurves.emphasized,
+                  style:
+                      (Theme.of(context).textTheme.labelMedium ??
+                              const TextStyle())
+                          .copyWith(
+                            color: fg,
+                            fontSize: 13,
+                            fontWeight: isSelected
+                                ? FontWeight.w700
+                                : FontWeight.w500,
+                          ),
+                  child: Text(
+                    category.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
-                  const SizedBox(width: AppSpacing.xs),
-                  AnimatedDefaultTextStyle(
-                    duration: duration,
-                    curve: AppCurves.emphasized,
-                    style:
-                        (Theme.of(context).textTheme.labelMedium ??
-                                const TextStyle())
-                            .copyWith(
-                              color: fg,
-                              fontWeight: isSelected
-                                  ? FontWeight.w700
-                                  : FontWeight.w600,
-                            ),
-                    child: Text(
-                      category.name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         ),

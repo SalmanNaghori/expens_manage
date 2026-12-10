@@ -1,4 +1,5 @@
 import 'package:expens_manage/core/di/injection.dart';
+import 'package:expens_manage/core/l10n/l10n_extension.dart';
 import 'package:expens_manage/core/router/app_router.dart';
 import 'package:expens_manage/core/theme/app_colors.dart';
 import 'package:expens_manage/core/theme/app_dimens.dart';
@@ -57,12 +58,22 @@ class DashboardRecentTransactions extends StatelessWidget {
               }
             }
 
+            final l10n = context.l10n;
+            final locale = Localizations.localeOf(context).languageCode;
             final title = tx.payee.isNotEmpty
                 ? tx.payee
-                : (tx.note.isNotEmpty ? tx.note : (cat?.name ?? 'Transaction'));
+                : (tx.note.isNotEmpty
+                      ? tx.note
+                      : (cat?.name ?? l10n.transactionTitle));
             final accountName = account?.name ?? '';
+            final formattedDate = AppDateUtils.formatRelativeDateWithTime(
+              tx.dateUtc,
+              locale: locale,
+              todayLabel: l10n.todayLabel,
+              yesterdayLabel: l10n.yesterdayLabel,
+            );
             final subtitleStr =
-                '${accountName.isNotEmpty ? '$accountName · ' : ''}${AppDateUtils.formatRelativeDateWithTime(tx.dateUtc)}';
+                '${accountName.isNotEmpty ? '$accountName · ' : ''}$formattedDate';
             final accountColor = account == null
                 ? scheme.primary
                 : AppColors.resolveColor(

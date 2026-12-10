@@ -1,21 +1,14 @@
 import 'package:expens_manage/core/theme/app_dimens.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Global typography scale built on Manrope with tabular figures for monetary values.
+/// Global typography scale built on bundled Manrope with tabular figures for monetary values.
 abstract final class AppTextStyles {
   static const List<FontFeature> _tabularFigures = <FontFeature>[
     FontFeature.tabularFigures(),
   ];
 
-  /// Font family name from `google_fonts` (Manrope).
-  static String? get fontFamily {
-    try {
-      return GoogleFonts.manrope().fontFamily;
-    } catch (_) {
-      return null;
-    }
-  }
+  /// Bundled offline font family name.
+  static const String fontFamily = 'Manrope';
 
   /// Builds the Material 3 [TextTheme] for [colorScheme].
   static TextTheme buildTextTheme(ColorScheme colorScheme) {
@@ -23,7 +16,6 @@ abstract final class AppTextStyles {
       brightness: colorScheme.brightness,
       colorScheme: colorScheme,
     ).textTheme;
-    final family = fontFamily;
 
     return base
         .copyWith(
@@ -51,36 +43,39 @@ abstract final class AppTextStyles {
             letterSpacing: -0.6,
           ),
           headlineMedium: base.headlineMedium?.copyWith(
-            fontSize: 24,
-            fontWeight: FontWeight.w700,
+            fontSize: 28,
+            fontWeight: FontWeight.w800,
             letterSpacing: -0.4,
           ),
           headlineSmall: base.headlineSmall?.copyWith(
-            fontSize: 20,
+            fontSize: 22,
             fontWeight: FontWeight.w700,
             letterSpacing: -0.3,
           ),
           titleLarge: base.titleLarge?.copyWith(
-            fontSize: 20,
-            fontWeight: FontWeight.w700,
-            letterSpacing: -0.3,
+            fontSize: 19,
+            fontWeight: FontWeight.w600,
+            letterSpacing: 0,
           ),
           titleMedium: base.titleMedium?.copyWith(
-            fontSize: 16,
+            fontSize: 14,
             fontWeight: FontWeight.w600,
-            letterSpacing: -0.1,
+            letterSpacing: 0,
           ),
           titleSmall: base.titleSmall?.copyWith(
             fontSize: 14,
             fontWeight: FontWeight.w600,
+            letterSpacing: 0,
           ),
           bodyLarge: base.bodyLarge?.copyWith(
             fontSize: 15,
             fontWeight: FontWeight.w400,
+            letterSpacing: 0.3,
           ),
           bodyMedium: base.bodyMedium?.copyWith(
-            fontSize: 15,
+            fontSize: 13,
             fontWeight: FontWeight.w400,
+            letterSpacing: 0,
           ),
           bodySmall: base.bodySmall?.copyWith(
             fontSize: 12,
@@ -89,23 +84,59 @@ abstract final class AppTextStyles {
           ),
           labelLarge: base.labelLarge?.copyWith(
             fontSize: 14,
-            fontWeight: FontWeight.w700,
+            fontWeight: FontWeight.w500,
+            letterSpacing: 0,
           ),
           labelMedium: base.labelMedium?.copyWith(
-            fontSize: 13,
+            fontSize: 12,
             fontWeight: FontWeight.w500,
+            letterSpacing: 0,
           ),
           labelSmall: base.labelSmall?.copyWith(
-            fontSize: 12,
-            fontWeight: FontWeight.w400,
+            fontSize: 11,
+            fontWeight: FontWeight.w500,
             color: colorScheme.onSurfaceVariant,
           ),
         )
         .apply(
-          fontFamily: family,
+          fontFamily: fontFamily,
           bodyColor: colorScheme.onSurface,
           displayColor: colorScheme.onSurface,
         );
+  }
+
+  /// Amount input value & hint style (20 / w600 / tabular figures).
+  static TextStyle amountInput(BuildContext context, {Color? color}) {
+    return TextStyle(
+      fontFamily: fontFamily,
+      fontSize: 20,
+      fontWeight: FontWeight.w600,
+      letterSpacing: 0,
+      fontFeatures: _tabularFigures,
+      color: color ?? Theme.of(context).colorScheme.onSurface,
+    );
+  }
+
+  /// Primary button label style (15 / w700).
+  static TextStyle button(BuildContext context, {Color? color}) {
+    return TextStyle(
+      fontFamily: fontFamily,
+      fontSize: 15,
+      fontWeight: FontWeight.w700,
+      letterSpacing: 0,
+      color: color ?? Theme.of(context).colorScheme.onPrimary,
+    );
+  }
+
+  /// Caption style (12 / w500 / muted).
+  static TextStyle caption(BuildContext context, {Color? color}) {
+    return TextStyle(
+      fontFamily: fontFamily,
+      fontSize: 12,
+      fontWeight: FontWeight.w500,
+      letterSpacing: 0,
+      color: color ?? Theme.of(context).colorScheme.onSurfaceVariant,
+    );
   }
 
   /// Display amount style (30 / w800 / tabular figures).

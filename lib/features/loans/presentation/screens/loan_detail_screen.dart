@@ -1,11 +1,4 @@
-import 'package:expens_manage/core/l10n/app_strings.dart';
-import 'package:expens_manage/core/router/app_router.dart';
-import 'package:expens_manage/core/theme/app_colors.dart';
-import 'package:expens_manage/core/theme/app_dimens.dart';
-import 'package:expens_manage/core/theme/app_spacing.dart';
-import 'package:expens_manage/core/theme/app_text_styles.dart';
-import 'package:expens_manage/core/utils/currency_formatter.dart';
-import 'package:expens_manage/core/utils/date_utils.dart';
+import 'package:expens_manage/core/basic_import.dart';
 import 'package:expens_manage/features/accounts/domain/entities/account.dart';
 import 'package:expens_manage/features/loans/domain/entities/loan.dart';
 import 'package:expens_manage/features/loans/domain/entities/loan_payment.dart';
@@ -36,13 +29,14 @@ class LoanDetailScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final currency = context.watch<CurrencyCubit>().state.defaultCurrency;
 
     return BlocBuilder<LoansCubit, LoansState>(
       builder: (BuildContext context, LoansState state) {
         if (state is! LoansSuccess) {
           return Scaffold(
-            appBar: AppBar(title: const Text(AppStrings.loansTitle)),
+            appBar: AppBar(title: Text(l10n.loansTitle)),
             body: const ShimmerLoader(itemCount: 3),
           );
         }
@@ -57,11 +51,11 @@ class LoanDetailScreen extends StatelessWidget {
 
         if (summary == null) {
           return Scaffold(
-            appBar: AppBar(title: const Text(AppStrings.loansTitle)),
-            body: const EmptyState(
+            appBar: AppBar(title: Text(l10n.loansTitle)),
+            body: EmptyState(
               icon: Icons.handshake_outlined,
-              title: 'Loan not found',
-              subtitle: 'This loan may have been deleted.',
+              title: l10n.loanNotFoundTitle,
+              subtitle: l10n.loanNotFoundSubtitle,
             ),
           );
         }
@@ -80,7 +74,7 @@ class LoanDetailScreen extends StatelessWidget {
               title: Text(loan.name),
               actions: <Widget>[
                 IconButton(
-                  tooltip: 'Edit Loan',
+                  tooltip: l10n.editLoanTooltip,
                   icon: const Icon(Icons.edit_outlined),
                   onPressed: () =>
                       _openEditLoanPage(context, loan, state.accounts),
@@ -91,18 +85,16 @@ class LoanDetailScreen extends StatelessWidget {
                       final confirm = await showDialog<bool>(
                         context: context,
                         builder: (BuildContext ctx) => AlertDialog(
-                          title: const Text('Delete Loan?'),
-                          content: Text(
-                            'Are you sure you want to delete "${loan.name}"? This will remove its schedule.',
-                          ),
+                          title: Text(l10n.deleteLoanTitle),
+                          content: Text(l10n.deleteLoanMessage(loan.name)),
                           actions: <Widget>[
                             TextButton(
                               onPressed: () => Navigator.of(ctx).pop(false),
-                              child: const Text(AppStrings.cancelLabel),
+                              child: Text(l10n.cancelLabel),
                             ),
                             FilledButton(
                               onPressed: () => Navigator.of(ctx).pop(true),
-                              child: const Text('Delete'),
+                              child: Text(l10n.deleteLabel),
                             ),
                           ],
                         ),
@@ -115,9 +107,9 @@ class LoanDetailScreen extends StatelessWidget {
                     }
                   },
                   itemBuilder: (BuildContext ctx) => <PopupMenuEntry<String>>[
-                    const PopupMenuItem<String>(
+                    PopupMenuItem<String>(
                       value: 'delete',
-                      child: Text('Delete Loan'),
+                      child: Text(l10n.deleteLoanMenu),
                     ),
                   ],
                 ),
@@ -140,7 +132,7 @@ class LoanDetailScreen extends StatelessWidget {
                             child: OutlinedButton(
                               onPressed: () =>
                                   _openPrepaySheet(context, item, nextUnpaid),
-                              child: const Text('Prepay'),
+                              child: Text(l10n.prepayLabel),
                             ),
                           ),
                           const SizedBox(width: AppSpacing.sm),
@@ -153,7 +145,9 @@ class LoanDetailScreen extends StatelessWidget {
                                 payment: nextInstallment,
                               ),
                               child: Text(
-                                'Mark EMI #${nextInstallment.installmentNumber} paid',
+                                l10n.markEmiPaidLabel(
+                                  nextInstallment.installmentNumber,
+                                ),
                               ),
                             ),
                           ),
@@ -265,12 +259,12 @@ class LoanDetailScreen extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
                   Text(
-                    'Prepay Installments',
+                    ctx.l10n.prepayInstallmentsTitle,
                     style: Theme.of(ctx).textTheme.titleLarge,
                   ),
                   const SizedBox(height: AppSpacing.sm),
                   Text(
-                    'Choose how many upcoming EMIs to settle early:',
+                    ctx.l10n.prepayInstallmentsSubtitle,
                     style: Theme.of(ctx).textTheme.bodyMedium,
                   ),
                   const SizedBox(height: AppSpacing.md),
@@ -309,7 +303,7 @@ class LoanDetailScreen extends StatelessWidget {
                         Navigator.of(ctx).pop();
                       }
                     },
-                    child: const Text('Confirm Prepayment'),
+                    child: Text(ctx.l10n.confirmPrepaymentLabel),
                   ),
                 ],
               ),
@@ -340,7 +334,7 @@ class _LoanHeroHeader extends StatelessWidget {
             children: <Widget>[
               Expanded(
                 child: Text(
-                  'Remaining Payable (w/ Interest)',
+                  context.l10n.remainingPayableWithInterestLabel,
                   style: textTheme.labelMedium?.copyWith(
                     color: AppColors.onHeroMuted,
                   ),
@@ -377,8 +371,16 @@ class _LoanHeroHeader extends StatelessWidget {
           ),
           const SizedBox(height: 2),
           Text(
-            'Principal: ${CurrencyFormatter.format(summary.outstandingPrincipalMinor, currencyCode: currency)} · '
-            'Interest: ${CurrencyFormatter.format(summary.remainingInterestMinor, currencyCode: currency)}',
+            context.l10n.principalAndInterestLine(
+              CurrencyFormatter.format(
+                summary.outstandingPrincipalMinor,
+                currencyCode: currency,
+              ),
+              CurrencyFormatter.format(
+                summary.remainingInterestMinor,
+                currencyCode: currency,
+              ),
+            ),
             style: textTheme.bodySmall?.copyWith(color: AppColors.onHeroMuted),
           ),
           const SizedBox(height: AppSpacing.md),
@@ -491,25 +493,28 @@ class _PrincipalInterestDonutCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                Text('Principal vs Interest', style: textTheme.titleSmall),
+                Text(
+                  context.l10n.principalVsInterestTitle,
+                  style: textTheme.titleSmall,
+                ),
                 const SizedBox(height: AppSpacing.sm),
                 _LegendRow(
                   color: scheme.primary,
-                  label: 'Principal',
+                  label: context.l10n.principalLabel,
                   amountMinor: totalPrincipal,
                   currency: currency,
                 ),
                 const SizedBox(height: AppSpacing.xs),
                 _LegendRow(
                   color: appColors.warning,
-                  label: 'Total Interest',
+                  label: context.l10n.totalInterestLabel,
                   amountMinor: totalInterest,
                   currency: currency,
                 ),
                 const Divider(height: AppSpacing.md),
                 _LegendRow(
                   color: scheme.onSurface,
-                  label: 'Total Payable',
+                  label: context.l10n.totalPayableLabel,
                   amountMinor: summary.totalPayableMinor,
                   currency: currency,
                   bold: true,
@@ -723,10 +728,10 @@ class _PaymentsTab extends StatelessWidget {
   Widget build(BuildContext context) {
     final paid = summary.payments.where((LoanPayment p) => p.isPaid).toList();
     if (paid.isEmpty) {
-      return const EmptyState(
+      return EmptyState(
         icon: Icons.payments_outlined,
-        title: 'No payments recorded yet',
-        subtitle: 'Paid EMIs will appear in this timeline.',
+        title: context.l10n.noPaymentsRecordedTitle,
+        subtitle: context.l10n.noPaymentsRecordedSubtitle,
       );
     }
 
@@ -761,19 +766,35 @@ class _PaymentsTab extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     Text(
-                      'EMI #${p.installmentNumber}',
+                      context.l10n.emiNumberLabel(p.installmentNumber),
                       style: textTheme.titleSmall?.copyWith(
                         fontWeight: FontWeight.w700,
                       ),
                     ),
                     Text(
-                      'Due ${AppDateUtils.formatShortDate(p.dueDateUtc)}${p.paidDateUtc != null ? " · Paid ${AppDateUtils.formatShortDate(p.paidDateUtc!)}" : ""}',
+                      p.paidDateUtc != null
+                          ? context.l10n.dueAndPaidDateLabel(
+                              AppDateUtils.formatShortDate(p.dueDateUtc),
+                              AppDateUtils.formatShortDate(p.paidDateUtc!),
+                            )
+                          : context.l10n.dueDateLabel(
+                              AppDateUtils.formatShortDate(p.dueDateUtc),
+                            ),
                       style: textTheme.bodySmall?.copyWith(
                         color: scheme.onSurfaceVariant,
                       ),
                     ),
                     Text(
-                      'Principal: ${CurrencyFormatter.formatCompact(p.principalMinor, currencyCode: currency)} · Interest: ${CurrencyFormatter.formatCompact(p.interestMinor, currencyCode: currency)}',
+                      context.l10n.principalAndInterestLine(
+                        CurrencyFormatter.formatCompact(
+                          p.principalMinor,
+                          currencyCode: currency,
+                        ),
+                        CurrencyFormatter.formatCompact(
+                          p.interestMinor,
+                          currencyCode: currency,
+                        ),
+                      ),
                       style: textTheme.bodySmall?.copyWith(
                         color: scheme.onSurfaceVariant,
                         fontSize: 11,
@@ -964,6 +985,7 @@ Future<void> _markEmiWithUndo(
   required Loan loan,
   required LoanPayment payment,
 }) async {
+  final l10n = context.l10n;
   final cubit = context.read<LoansCubit>();
   final messenger = ScaffoldMessenger.maybeOf(context);
   final ok = await cubit.markEmiPaid(loan: loan, payment: payment);
@@ -974,9 +996,9 @@ Future<void> _markEmiWithUndo(
   messenger?.hideCurrentSnackBar();
   messenger?.showSnackBar(
     SnackBar(
-      content: Text('EMI #${payment.installmentNumber} marked paid'),
+      content: Text(l10n.emiMarkedPaidMessage(payment.installmentNumber)),
       action: SnackBarAction(
-        label: 'Undo',
+        label: l10n.undoLabel,
         onPressed: () {
           Loan latestLoan = loan;
           LoanPayment latestPayment = payment.copyWith(isPaid: true);
@@ -1007,24 +1029,23 @@ Future<void> _confirmUndoPaid(
   required Loan loan,
   required LoanPayment payment,
 }) async {
+  final l10n = context.l10n;
   final cubit = context.read<LoansCubit>();
   final messenger = ScaffoldMessenger.maybeOf(context);
   final confirmed = await showDialog<bool>(
     context: context,
     builder: (BuildContext dialogCtx) {
       return AlertDialog(
-        title: Text('Undo EMI #${payment.installmentNumber}?'),
-        content: const Text(
-          'This will mark the installment as unpaid and remove its linked transaction.',
-        ),
+        title: Text(l10n.undoEmiTitle(payment.installmentNumber)),
+        content: Text(l10n.undoEmiMessage),
         actions: <Widget>[
           TextButton(
             onPressed: () => Navigator.of(dialogCtx).pop(false),
-            child: const Text(AppStrings.cancelLabel),
+            child: Text(l10n.cancelLabel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(dialogCtx).pop(true),
-            child: const Text('Undo payment'),
+            child: Text(l10n.undoPaymentLabel),
           ),
         ],
       );
@@ -1037,7 +1058,7 @@ Future<void> _confirmUndoPaid(
       messenger?.hideCurrentSnackBar();
       messenger?.showSnackBar(
         SnackBar(
-          content: Text('EMI #${payment.installmentNumber} reverted to unpaid'),
+          content: Text(l10n.emiRevertedMessage(payment.installmentNumber)),
         ),
       );
     }

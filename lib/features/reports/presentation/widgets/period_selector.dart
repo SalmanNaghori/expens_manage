@@ -1,21 +1,6 @@
-import 'package:expens_manage/core/theme/app_dimens.dart';
-import 'package:expens_manage/core/theme/app_spacing.dart';
+import 'package:expens_manage/core/basic_import.dart';
 import 'package:expens_manage/features/accounts/domain/entities/account.dart';
 import 'package:material_ui/material_ui.dart';
-
-/// Supported period presets on the Reports screen.
-enum ReportPeriodPreset {
-  m1('1M'),
-  m3('3M'),
-  m6('6M'),
-  y1('1Y'),
-  custom('Custom');
-
-  const ReportPeriodPreset(this.label);
-
-  /// Short chip label.
-  final String label;
-}
 
 /// Horizontal period & account filter bar at the top of Reports.
 class PeriodSelector extends StatelessWidget {
@@ -46,8 +31,9 @@ class PeriodSelector extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final scheme = Theme.of(context).colorScheme;
-    String selectedAccountLabel = 'All accounts';
+    String selectedAccountLabel = l10n.allAccountsLabel;
     if (selectedAccountUid != null) {
       for (final a in accounts) {
         if (a.uid == selectedAccountUid) {
@@ -64,10 +50,13 @@ class PeriodSelector extends StatelessWidget {
         children: <Widget>[
           ...ReportPeriodPreset.values.map((ReportPeriodPreset preset) {
             final selected = preset == selectedPreset;
+            final label = preset == ReportPeriodPreset.custom
+                ? l10n.customPeriodLabel
+                : preset.label;
             return Padding(
               padding: const EdgeInsets.only(right: AppSpacing.xs),
               child: ChoiceChip(
-                label: Text(preset.label),
+                label: Text(label),
                 selected: selected,
                 onSelected: (_) => onPresetSelected(preset),
               ),
@@ -75,12 +64,12 @@ class PeriodSelector extends StatelessWidget {
           }),
           const SizedBox(width: AppSpacing.xs),
           PopupMenuButton<String?>(
-            tooltip: 'Filter by account',
+            tooltip: l10n.filterByAccountTooltip,
             onSelected: onAccountSelected,
             itemBuilder: (BuildContext ctx) => <PopupMenuEntry<String?>>[
-              const PopupMenuItem<String?>(
+              PopupMenuItem<String?>(
                 value: null,
-                child: Text('All accounts'),
+                child: Text(l10n.allAccountsLabel),
               ),
               ...accounts.map(
                 (Account a) =>

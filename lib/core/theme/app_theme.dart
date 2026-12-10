@@ -23,38 +23,28 @@ abstract final class AppTheme {
     ColorScheme? dynamicColorScheme,
   ) {
     final isLight = brightness == Brightness.light;
-    final scheme =
-        dynamicColorScheme ??
-        ColorScheme.fromSeed(seedColor: seed, brightness: brightness);
+    final surfaces = isLight ? AppSurfaces.light : AppSurfaces.dark;
 
-    final bg = isLight ? const Color(0xFFE8DFDA) : const Color(0xFF161311);
-    final surface = isLight ? const Color(0xFFF6F1ED) : const Color(0xFF211C19);
-    final field = isLight ? const Color(0xFFEFE7E2) : const Color(0xFF2A2420);
-    final surfaceHigh = isLight
-        ? const Color(0xFFE1D6CF)
-        : const Color(0xFF332C27);
+    final bg = isLight ? const Color(0xFFFCEBE4) : const Color(0xFF1A120F);
+    final surface = surfaces.card;
+    final field = surfaces.fieldInner;
+    final surfaceHigh = surfaces.containerHigh;
     final onSurface = isLight
-        ? const Color(0xFF171412)
-        : const Color(0xFFF4EFEA);
-    final onSurfaceVariant = isLight
-        ? const Color(0xFF6B625D)
-        : const Color(0xFFB0A59E);
-    final outlineVariant = isLight
-        ? const Color(0xFFDCD3CD)
-        : const Color(0xFF3A322D);
+        ? const Color(0xFF22110A)
+        : const Color(0xFFF5EAE4);
+    final onSurfaceVariant = surfaces.textMuted;
+    final outlineVariant = surfaces.divider;
 
     final primaryColor = isLight
-        ? const Color(0xFFC77C69)
-        : const Color(0xFFD98C7A);
+        ? const Color(0xFF8F4C32)
+        : const Color(0xFFE39A87);
     final onPrimaryColor = isLight
         ? const Color(0xFFFFFFFF)
-        : const Color(0xFF171412);
-    final primaryContainer = isLight
-        ? const Color(0xFFF7E8E4)
-        : const Color(0xFF4A2A22);
+        : const Color(0xFF3A1409);
+    final primaryContainer = surfaces.primaryTint;
     final onPrimaryContainer = isLight
-        ? const Color(0xFF3E1D15)
-        : const Color(0xFFFADAD3);
+        ? const Color(0xFF4A1F14)
+        : const Color(0xFFFFDBCF);
 
     final overlayStyle = SystemUiOverlayStyle(
       statusBarColor: const Color(0x00000000),
@@ -68,7 +58,8 @@ abstract final class AppTheme {
       systemNavigationBarContrastEnforced: false,
     );
 
-    final effectiveScheme = scheme.copyWith(
+    final explicitScheme = ColorScheme(
+      brightness: brightness,
       primary: primaryColor,
       onPrimary: onPrimaryColor,
       primaryContainer: primaryContainer,
@@ -89,26 +80,38 @@ abstract final class AppTheme {
       onTertiaryContainer: isLight
           ? const Color(0xFF143825)
           : const Color(0xFFC2E8D5),
-      error: colors.expense,
-      onError: const Color(0xFFFFFFFF),
+      error: isLight ? const Color(0xFFBA1A1A) : const Color(0xFFFFB4AB),
+      onError: isLight ? const Color(0xFFFFFFFF) : const Color(0xFF410002),
       errorContainer: isLight
           ? const Color(0xFFFCEBE8)
           : const Color(0xFF5A251B),
       onErrorContainer: isLight
           ? const Color(0xFF4A1910)
           : const Color(0xFFFADAD3),
-      surface: bg,
-      surfaceContainerLow: surface,
-      surfaceContainer: field,
+      surface: surface,
+      surfaceContainerLowest: isLight
+          ? const Color(0xFFFFFFFF)
+          : const Color(0xFF17100D),
+      surfaceContainerLow: field,
+      surfaceContainer: surfaces.container,
       surfaceContainerHigh: surfaceHigh,
       surfaceContainerHighest: isLight
           ? const Color(0xFFD8CCC5)
           : const Color(0xFF3D342E),
       onSurface: onSurface,
       onSurfaceVariant: onSurfaceVariant,
-      outline: isLight ? const Color(0xFFBDB3AC) : const Color(0xFF756A63),
+      outline: isLight ? const Color(0xFFB8ABA4) : const Color(0xFF8A746A),
       outlineVariant: outlineVariant,
     );
+
+    final effectiveScheme = dynamicColorScheme == null
+        ? explicitScheme
+        : explicitScheme.copyWith(
+            primary: dynamicColorScheme.primary,
+            onPrimary: dynamicColorScheme.onPrimary,
+            primaryContainer: dynamicColorScheme.primaryContainer,
+            onPrimaryContainer: dynamicColorScheme.onPrimaryContainer,
+          );
 
     final textTheme = AppTextStyles.buildTextTheme(effectiveScheme);
 
@@ -126,7 +129,10 @@ abstract final class AppTheme {
         selectionColor: primaryColor.withValues(alpha: 0.28),
         selectionHandleColor: primaryColor,
       ),
-      extensions: <ThemeExtension<dynamic>>[colors],
+      extensions: <ThemeExtension<dynamic>>[
+        colors,
+        isLight ? AppSurfaces.light : AppSurfaces.dark,
+      ],
       appBarTheme: AppBarTheme(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -136,12 +142,7 @@ abstract final class AppTheme {
         foregroundColor: onSurface,
         iconTheme: IconThemeData(color: onSurface),
         actionsIconTheme: IconThemeData(color: onSurface),
-        titleTextStyle: textTheme.headlineLarge?.copyWith(
-          fontSize: 26,
-          fontWeight: FontWeight.w800,
-          letterSpacing: -0.5,
-          color: onSurface,
-        ),
+        titleTextStyle: textTheme.titleLarge?.copyWith(color: onSurface),
       ),
       cardTheme: CardThemeData(
         color: surface,
@@ -149,7 +150,7 @@ abstract final class AppTheme {
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-          side: BorderSide(color: outlineVariant),
+          side: BorderSide(color: surfaces.cardBorder),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
@@ -184,10 +185,9 @@ abstract final class AppTheme {
           minimumSize: const Size(0, AppSpacing.buttonHeight),
           backgroundColor: primaryColor,
           foregroundColor: onPrimaryColor,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-          ),
+          shape: const StadiumBorder(),
           textStyle: textTheme.titleSmall?.copyWith(
+            fontSize: 15,
             fontWeight: FontWeight.w700,
           ),
         ),
@@ -198,10 +198,9 @@ abstract final class AppTheme {
           backgroundColor: surface,
           foregroundColor: primaryColor,
           elevation: 1,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-          ),
+          shape: const StadiumBorder(),
           textStyle: textTheme.titleSmall?.copyWith(
+            fontSize: 15,
             fontWeight: FontWeight.w700,
           ),
         ),
@@ -209,12 +208,11 @@ abstract final class AppTheme {
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           minimumSize: const Size(0, AppSpacing.buttonHeight),
-          foregroundColor: onSurface,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-          ),
+          foregroundColor: surfaces.primaryDeep,
+          shape: const StadiumBorder(),
           side: BorderSide(color: outlineVariant),
-          textStyle: textTheme.titleSmall?.copyWith(
+          textStyle: textTheme.labelLarge?.copyWith(
+            fontSize: 15,
             fontWeight: FontWeight.w600,
           ),
         ),

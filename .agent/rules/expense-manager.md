@@ -68,6 +68,20 @@ BankProfile mapper. Text PDFs only; scanned PDFs show "unsupported".
 - Design tokens only: core/theme (AppColors ThemeExtension, AppTheme light and
   dark, AppTextStyles, AppDurations, AppSpacing). No hardcoded Colors.* or raw
   TextStyle in screens.
+- Localization only: never hardcode static user-facing strings in screens or
+  widgets (`Text('...')`, `labelText: '...'`, `hintText: '...'`, `tooltip: '...'`,
+  etc.). Define all visible strings in `lib/l10n/app_en.arb` (and `app_gu.arb` /
+  `app_hi.arb`) and access them via `context.l10n`. Verify with
+  `python3 tool/check_static_strings.py`.
+- Keep widget trees clean: do not write inline multi-line functions or
+  `Widget _build...()` helper methods inside screens. Extract UI sections into
+  dedicated `StatelessWidget` classes under the feature's `presentation/widgets/`
+  directory, and keep event callbacks as named private methods.
+- Put shared/common helper functions (used across screens) in
+  `lib/core/const/constant.dart` (re-exported via `lib/core/basic_import.dart`),
+  not inside individual screen files.
+- Put shared/common UI and presentation enums in `lib/core/utils/app_enum.dart`
+  (re-exported via `lib/core/basic_import.dart`), not inside screen or widget files.
 - Material 3, seed 0xFF0F766E, Plus Jakarta Sans, rounded 20 cards, dynamic
   color on Android, accent picker, AMOLED black option, predictive back.
 - Floating pill bottom bar (custom AppBottomBar): Home, Activity, [center Add],

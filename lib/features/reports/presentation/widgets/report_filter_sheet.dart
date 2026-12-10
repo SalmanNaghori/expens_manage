@@ -1,5 +1,4 @@
-import 'package:expens_manage/core/theme/app_spacing.dart';
-import 'package:expens_manage/core/utils/date_utils.dart';
+import 'package:expens_manage/core/basic_import.dart';
 import 'package:expens_manage/features/accounts/domain/entities/account.dart';
 import 'package:expens_manage/features/categories/domain/entities/category.dart';
 import 'package:expens_manage/features/reports/presentation/controller/reports_cubit.dart';
@@ -10,17 +9,6 @@ import 'package:expens_manage/shared/widgets/category_avatar.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
-
-enum ReportDateRangePreset {
-  thisMonth,
-  lastMonth,
-  last3Months,
-  last6Months,
-  thisYear,
-  lastYear,
-  allTime,
-  custom,
-}
 
 /// Modal bottom sheet for configuring Reports filters (date range, account, and categories).
 class ReportFilterSheet extends StatefulWidget {

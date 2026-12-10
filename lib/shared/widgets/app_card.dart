@@ -65,7 +65,7 @@ class AppCard extends StatelessWidget {
     return Container(
       margin: margin,
       decoration: BoxDecoration(
-        color: gradient == null ? (color ?? scheme.surfaceContainerLow) : null,
+        color: gradient == null ? (color ?? scheme.surface) : null,
         gradient: gradient,
         borderRadius: BorderRadius.circular(radius),
       ),

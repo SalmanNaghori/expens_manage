@@ -1,15 +1,16 @@
 import 'dart:math' as math;
 
+import 'package:expens_manage/core/l10n/l10n_extension.dart';
 import 'package:expens_manage/core/theme/app_colors.dart';
 import 'package:expens_manage/core/theme/app_spacing.dart';
 import 'package:expens_manage/core/utils/currency_formatter.dart';
 import 'package:expens_manage/features/accounts/domain/entities/account.dart';
 import 'package:expens_manage/features/accounts/presentation/widgets/account_card.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Shared, theme-aware account selector component highlighting selected accounts
-/// using their saved custom ARGB color, displaying Account Name, Bank/Institution,
-/// Account Type, and Balance, without a checkmark icon.
+/// Shared, theme-aware account selector component supporting both compact wrap
+/// pill chips and horizontal detail tiles.
 class AccountSelector extends StatelessWidget {
   /// Creates an [AccountSelector].
   const AccountSelector({
@@ -19,6 +20,8 @@ class AccountSelector extends StatelessWidget {
     required this.selectedUid,
     required this.onSelected,
     this.disabledUid,
+    this.isWrap = false,
+    this.onAddAccount,
   });
 
   /// Section label (e.g. `'Account'`, `'From Account'`, or `'To Account'`).
@@ -36,11 +39,138 @@ class AccountSelector extends StatelessWidget {
   /// Optional account UID to disable (e.g. source account in transfers).
   final String? disabledUid;
 
+  /// When `true`, lays out accounts as compact borderless stadium pills in a Wrap.
+  final bool isWrap;
+
+  /// Optional callback to add a new account inline.
+  final VoidCallback? onAddAccount;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final textTheme = theme.textTheme;
+    final tonalBg = context.surfaces.container;
+
+    if (isWrap) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          if (label.isNotEmpty) ...<Widget>[
+            Text(
+              label,
+              style: textTheme.labelMedium?.copyWith(
+                color: scheme.onSurfaceVariant,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.xs),
+          ],
+          Wrap(
+            spacing: AppSpacing.sm,
+            runSpacing: AppSpacing.sm,
+            children: <Widget>[
+              ...accounts.map((Account account) {
+                final isSelected = account.uid == selectedUid;
+                final isDisabled = account.uid == disabledUid;
+                final accentColor = AppColors.resolveColor(
+                  account.colorValue,
+                  fallback: scheme.primary,
+                );
+                final bg = isSelected ? accentColor : tonalBg;
+                final selectedFg = AppColors.onColor(accentColor);
+                final fg = isSelected ? selectedFg : scheme.onSurface;
+                final iconColor = isSelected ? selectedFg : accentColor;
+                final iconData = switch (account.type) {
+                  AccountType.savings ||
+                  AccountType.current => Icons.account_balance_rounded,
+                  AccountType.cash => Icons.payments_rounded,
+                  AccountType.wallet => Icons.account_balance_wallet_rounded,
+                  AccountType.credit => Icons.credit_card_rounded,
+                };
+
+                return Opacity(
+                  opacity: isDisabled ? 0.38 : 1.0,
+                  child: Material(
+                    color: bg,
+                    shape: const StadiumBorder(),
+                    clipBehavior: Clip.antiAlias,
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(999),
+                      onTap: isDisabled
+                          ? null
+                          : () {
+                              HapticFeedback.selectionClick();
+                              onSelected(account.uid);
+                            },
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 9,
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: <Widget>[
+                            Icon(iconData, size: 16, color: iconColor),
+                            const SizedBox(width: 6),
+                            Text(
+                              account.name,
+                              style: textTheme.labelMedium?.copyWith(
+                                color: fg,
+                                fontWeight: isSelected
+                                    ? FontWeight.w700
+                                    : FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              }),
+              if (onAddAccount != null)
+                Material(
+                  color: tonalBg,
+                  shape: const StadiumBorder(),
+                  clipBehavior: Clip.antiAlias,
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(999),
+                    onTap: () {
+                      HapticFeedback.selectionClick();
+                      onAddAccount!();
+                    },
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 9,
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          Icon(
+                            Icons.add_rounded,
+                            size: 16,
+                            color: scheme.primary,
+                          ),
+                          const SizedBox(width: 6),
+                          Text(
+                            context.l10n.addLabel,
+                            style: textTheme.labelMedium?.copyWith(
+                              color: scheme.primary,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ],
+      );
+    }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

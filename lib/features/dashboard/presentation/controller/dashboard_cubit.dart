@@ -230,6 +230,11 @@ class DashboardCubit extends Cubit<DashboardState> {
             a.payment.dueDateUtc.compareTo(b.payment.dueDateUtc),
       );
 
+      filteredTx.sort(
+        (TransactionEntry a, TransactionEntry b) =>
+            b.dateUtc.compareTo(a.dateUtc),
+      );
+
       final hideBalances = _preferences.getBool(_hideBalancesKey) ?? false;
 
       _talker.info(

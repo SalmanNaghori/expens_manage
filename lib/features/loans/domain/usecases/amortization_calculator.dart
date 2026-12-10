@@ -52,9 +52,18 @@ abstract final class AmortizationCalculator {
             principalMinor: loan.principalMinor,
             interestRateBps: loan.interestRateBps,
             tenureMonths: loan.tenureMonths,
+            method: loan.interestMethod,
           );
 
     if (loan.interestRateBps <= 0) {
+      if (emi * loan.tenureMonths > loan.principalMinor) {
+        return _generateCustomEmiSchedule(
+          loan: loan,
+          emiMinor: emi,
+          deviceId: deviceId,
+          now: now,
+        );
+      }
       return _generateZeroInterestSchedule(
         loan: loan,
         deviceId: deviceId,
@@ -63,6 +72,8 @@ abstract final class AmortizationCalculator {
     }
 
     final monthlyRate = loan.interestRateBps / 10000.0 / 12.0;
+    final isFlat = loan.interestMethod == LoanInterestMethod.flat;
+    final flatInterest = (loan.principalMinor * monthlyRate).round();
     var remainingPrincipal = loan.principalMinor;
     final payments = <LoanPayment>[];
 
@@ -71,7 +82,9 @@ abstract final class AmortizationCalculator {
         break;
       }
       final dueDate = _addMonthsUtc(loan.startDateUtc, i);
-      final interest = (remainingPrincipal * monthlyRate).round();
+      final interest = isFlat
+          ? flatInterest
+          : (remainingPrincipal * monthlyRate).round();
       final isLast = i == loan.tenureMonths;
 
       var principal = isLast ? remainingPrincipal : (emi - interest);
@@ -288,6 +301,42 @@ abstract final class AmortizationCalculator {
     }
 
     return result;
+  }
+
+  static List<LoanPayment> _generateCustomEmiSchedule({
+    required Loan loan,
+    required int emiMinor,
+    required String deviceId,
+    required DateTime now,
+  }) {
+    final basePrincipal = loan.principalMinor ~/ loan.tenureMonths;
+    var remainingPrincipal = loan.principalMinor;
+    final payments = <LoanPayment>[];
+
+    for (var i = 1; i <= loan.tenureMonths; i++) {
+      final isLast = i == loan.tenureMonths;
+      final principal = isLast ? remainingPrincipal : basePrincipal;
+      remainingPrincipal -= principal;
+      final interest = (emiMinor - principal).clamp(0, emiMinor);
+
+      payments.add(
+        LoanPayment(
+          uid: UuidUtils.generateV4(),
+          createdAt: now,
+          updatedAt: now,
+          syncStatus: SyncStatus.pending,
+          version: 1,
+          deviceId: deviceId,
+          loanUid: loan.uid,
+          installmentNumber: i,
+          dueDateUtc: _addMonthsUtc(loan.startDateUtc, i),
+          totalMinor: principal + interest,
+          principalMinor: principal,
+          interestMinor: interest,
+        ),
+      );
+    }
+    return payments;
   }
 
   static List<LoanPayment> _generateZeroInterestSchedule({

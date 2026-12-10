@@ -1,15 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:expens_manage/core/l10n/app_strings.dart';
-import 'package:expens_manage/core/router/app_router.dart';
-import 'package:expens_manage/core/theme/app_colors.dart';
-import 'package:expens_manage/core/theme/app_dimens.dart';
-import 'package:expens_manage/core/theme/app_durations.dart';
-import 'package:expens_manage/core/theme/app_spacing.dart';
-import 'package:expens_manage/core/theme/app_text_styles.dart';
-import 'package:expens_manage/core/utils/currency_formatter.dart';
-import 'package:expens_manage/core/utils/date_utils.dart';
+import 'package:expens_manage/core/basic_import.dart';
 import 'package:expens_manage/features/budgets/domain/usecases/budget_calculator.dart';
 import 'package:expens_manage/features/categories/domain/entities/category.dart';
 import 'package:expens_manage/features/reports/domain/usecases/reports_calculator.dart';

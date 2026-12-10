@@ -1,4 +1,4 @@
-import 'package:expens_manage/core/l10n/app_strings.dart';
+import 'package:expens_manage/core/l10n/l10n_extension.dart';
 import 'package:expens_manage/core/theme/app_colors.dart';
 import 'package:expens_manage/core/theme/app_dimens.dart';
 import 'package:expens_manage/core/theme/app_durations.dart';
@@ -180,24 +180,29 @@ class _TransactionRow extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
+    final l10n = context.l10n;
+    final locale = Localizations.localeOf(context).languageCode;
     final title = transaction.payee.isNotEmpty
         ? transaction.payee
         : (category?.name ??
               (transaction.type == TransactionType.transfer
-                  ? AppStrings.transferLabel
-                  : 'Transaction'));
+                  ? l10n.transferLabel
+                  : l10n.transactionTitle));
 
     final subtitleParts = <String>[
       if (account != null && account!.name.isNotEmpty) account!.name,
-      AppDateUtils.formatRelativeDateWithTime(transaction.dateUtc),
+      AppDateUtils.formatRelativeDateWithTime(
+        transaction.dateUtc,
+        locale: locale,
+        todayLabel: l10n.todayLabel,
+        yesterdayLabel: l10n.yesterdayLabel,
+      ),
       if (category != null && transaction.payee.isNotEmpty) category!.name,
       if (transaction.note.isNotEmpty) transaction.note,
     ];
 
     return Material(
-      color: selected
-          ? scheme.surfaceContainerHigh
-          : scheme.surfaceContainerLow,
+      color: selected ? scheme.surfaceContainerHigh : scheme.surface,
       child: InkWell(
         onTap: onTap,
         onLongPress: onLongPress,

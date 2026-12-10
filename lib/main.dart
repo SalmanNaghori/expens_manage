@@ -12,6 +12,7 @@ import 'package:expens_manage/features/settings/presentation/controller/currency
 import 'package:expens_manage/features/settings/presentation/controller/settings_cubit.dart';
 import 'package:expens_manage/features/settings/presentation/controller/settings_state.dart';
 import 'package:expens_manage/l10n/app_localizations.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -24,6 +25,12 @@ Future<void> main() async {
 
   TalkerSetup.runGuarded(talker, () async {
     WidgetsFlutterBinding.ensureInitialized();
+    LicenseRegistry.addLicense(() async* {
+      final license = await rootBundle.loadString(
+        'assets/licenses/MANROPE_OFL.txt',
+      );
+      yield LicenseEntryWithLineBreaks(<String>['Manrope'], license);
+    });
     await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
     try {
       await _bootstrap(talker);

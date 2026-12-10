@@ -1,22 +1,20 @@
-import 'package:expens_manage/core/di/injection.dart';
-import 'package:expens_manage/core/l10n/app_strings.dart';
-import 'package:expens_manage/core/router/app_router.dart';
-import 'package:expens_manage/core/theme/app_dimens.dart';
-import 'package:expens_manage/core/theme/app_spacing.dart';
-import 'package:expens_manage/core/utils/currency_formatter.dart';
-import 'package:expens_manage/core/utils/date_utils.dart';
-import 'package:expens_manage/core/utils/money_utils.dart';
+import 'package:expens_manage/core/basic_import.dart';
 import 'package:expens_manage/features/accounts/domain/entities/account.dart';
+import 'package:expens_manage/features/accounts/domain/repositories/account_repository.dart';
 import 'package:expens_manage/features/categories/domain/entities/category.dart';
 import 'package:expens_manage/features/categories/domain/repositories/category_repository.dart';
 import 'package:expens_manage/features/loans/domain/entities/loan.dart';
 import 'package:expens_manage/features/loans/domain/usecases/amortization_calculator.dart';
 import 'package:expens_manage/features/loans/presentation/controller/loans_cubit.dart';
+import 'package:expens_manage/features/loans/presentation/widgets/loan_form_details_section.dart';
+import 'package:expens_manage/features/loans/presentation/widgets/loan_form_mode_section.dart';
+import 'package:expens_manage/features/loans/presentation/widgets/loan_form_payment_section.dart';
+import 'package:expens_manage/features/loans/presentation/widgets/loan_form_summary_section.dart';
+import 'package:expens_manage/features/loans/presentation/widgets/loan_form_terms_section.dart';
 import 'package:expens_manage/features/settings/presentation/controller/currency_cubit.dart';
 import 'package:expens_manage/shared/widgets/app_bottom_sheet.dart';
 import 'package:expens_manage/shared/widgets/app_card.dart';
 import 'package:expens_manage/shared/widgets/app_date_picker_sheet.dart';
-import 'package:expens_manage/shared/widgets/category_selector.dart';
 import 'package:expens_manage/shared/widgets/options_picker_sheet.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -129,6 +127,7 @@ class _AddLoanScreenState extends State<AddLoanScreen> {
             (active.isNotEmpty ? active.first.uid : ''),
         autoRecord: loan?.autoRecord ?? false,
         interestCategoryUid: loan?.interestCategoryUid ?? '',
+        accounts: widget.accounts,
       ),
     );
     _summaryListenable = Listenable.merge(<Listenable>[
@@ -140,6 +139,35 @@ class _AddLoanScreenState extends State<AddLoanScreen> {
       _formNotifier,
     ]);
     _loadCategories();
+  }
+
+  Future<void> _loadAccounts() async {
+    if (!sl.isRegistered<AccountRepository>()) {
+      return;
+    }
+    try {
+      final fetched = await sl<AccountRepository>().getAll();
+      if (!mounted) {
+        return;
+      }
+      final current = _formNotifier.value;
+      final previousUids = current.accounts.map((Account a) => a.uid).toSet();
+      final active = fetched.where((Account a) => !a.isArchived).toList();
+      final newlyCreated = active.where(
+        (Account a) => !previousUids.contains(a.uid),
+      );
+      final nextAccountUid = newlyCreated.isNotEmpty
+          ? newlyCreated.last.uid
+          : (current.accountUid.isNotEmpty
+                ? current.accountUid
+                : (active.isNotEmpty ? active.first.uid : ''));
+      _formNotifier.value = current.copyWith(
+        accounts: fetched,
+        accountUid: nextAccountUid,
+      );
+    } catch (_) {
+      // Optional accounts refresh; keep form usable even if unavailable.
+    }
   }
 
   Future<void> _loadCategories() async {
@@ -208,42 +236,13 @@ class _AddLoanScreenState extends State<AddLoanScreen> {
     return parsed.clamp(0, tenure > 0 ? tenure : 999);
   }
 
-  int _elapsedInstallmentsSince(DateTime startDateUtc, int tenure) {
-    final now = AppDateUtils.startOfDayUtc(AppDateUtils.nowUtc());
-    final start = AppDateUtils.startOfDayUtc(startDateUtc);
-    if (!start.isBefore(now)) {
-      return 0;
-    }
-    var months = (now.year - start.year) * 12 + (now.month - start.month);
-    if (now.day >= start.day) {
-      months++;
-    }
-    return months.clamp(0, tenure > 0 ? tenure : 999);
-  }
-
-  DateTime _calculateEndDateUtc(DateTime startDateUtc, int tenureMonths) {
-    if (tenureMonths <= 0) {
-      return startDateUtc;
-    }
-    final targetMonth = startDateUtc.month + tenureMonths;
-    final yearOffset = (targetMonth - 1) ~/ 12;
-    final month = ((targetMonth - 1) % 12) + 1;
-    final lastDay = DateTime.utc(
-      startDateUtc.year + yearOffset,
-      month + 1,
-      0,
-    ).day;
-    final day = startDateUtc.day.clamp(1, lastDay);
-    return DateTime.utc(startDateUtc.year + yearOffset, month, day);
-  }
-
   Future<void> _pickFirstInstallmentDate(_AddLoanFormData form) async {
     final picked = await AppDatePickerSheet.showSingle(
       context,
       initialDate: form.startDateUtc.toLocal(),
       firstDate: DateTime(2000),
       lastDate: DateTime(2100),
-      title: AppStrings.dateLabel,
+      title: context.l10n.selectDateLabel,
     );
     if (picked == null || !mounted) {
       return;
@@ -251,12 +250,13 @@ class _AddLoanScreenState extends State<AddLoanScreen> {
     final nextDate = DateTime.utc(picked.year, picked.month, picked.day);
     _formNotifier.value = form.copyWith(startDateUtc: nextDate);
     if (form.isAlreadyPaying && !isEditing) {
-      final suggested = _elapsedInstallmentsSince(nextDate, _tryParseTenure());
+      final suggested = elapsedInstallmentsSince(nextDate, _tryParseTenure());
       _paidInstallmentsController.text = suggested.toString();
     }
   }
 
   Future<void> _pickInterestMethod(_AddLoanFormData form) async {
+    final l10n = context.l10n;
     final chosen = await showModalBottomSheet<LoanInterestMethod>(
       context: context,
       useSafeArea: true,
@@ -265,7 +265,7 @@ class _AddLoanScreenState extends State<AddLoanScreen> {
         final scheme = Theme.of(sheetCtx).colorScheme;
         final textTheme = Theme.of(sheetCtx).textTheme;
         return AppBottomSheet(
-          title: 'Interest type',
+          title: l10n.interestTypeLabel,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: LoanInterestMethod.values.map((
@@ -273,11 +273,11 @@ class _AddLoanScreenState extends State<AddLoanScreen> {
             ) {
               final selected = form.interestMethod == method;
               final title = method == LoanInterestMethod.reducing
-                  ? 'Reducing balance'
-                  : 'Flat rate';
+                  ? l10n.reducingBalanceLabel
+                  : l10n.flatRateLabel;
               final subtitle = method == LoanInterestMethod.reducing
-                  ? 'Interest calculated on remaining principal each month'
-                  : 'Interest calculated on original principal for the full term';
+                  ? l10n.reducingBalanceSubtitle
+                  : l10n.flatRateSubtitle;
               return Padding(
                 padding: const EdgeInsets.only(bottom: AppSpacing.sm),
                 child: AppCard(
@@ -334,36 +334,41 @@ class _AddLoanScreenState extends State<AddLoanScreen> {
   }
 
   Future<void> _submit() async {
+    final l10n = context.l10n;
     final form = _formNotifier.value;
     final baseName = _nameController.text.trim();
     if (baseName.isEmpty) {
-      _formNotifier.value = form.copyWith(errorText: 'Loan name is required.');
+      _formNotifier.value = form.copyWith(
+        errorText: l10n.loanNameRequiredError,
+      );
       return;
     }
     final principalMinor = _tryParsePrincipalMinor();
     if (principalMinor <= 0) {
-      _formNotifier.value = form.copyWith(
-        errorText: 'Enter a valid loan amount.',
-      );
+      _formNotifier.value = form.copyWith(errorText: l10n.validLoanAmountError);
       return;
     }
-    final rate = double.tryParse(_rateController.text.trim()) ?? -1;
+    final customEmi = _tryParseCustomEmiMinor();
+    final rawRate = _rateController.text.trim();
+    final rate = rawRate.isEmpty && customEmi != null
+        ? 0.0
+        : (double.tryParse(rawRate) ?? -1);
     if (rate < 0) {
       _formNotifier.value = form.copyWith(
-        errorText: 'Enter a valid annual interest rate (%).',
+        errorText: l10n.validInterestRateError,
       );
       return;
     }
     final tenure = _tryParseTenure();
     if (tenure <= 0) {
       _formNotifier.value = form.copyWith(
-        errorText: 'Enter a valid tenure in months.',
+        errorText: l10n.validTenureMonthsError,
       );
       return;
     }
     if (form.accountUid.isEmpty) {
       _formNotifier.value = form.copyWith(
-        errorText: AppStrings.createAccountFirst,
+        errorText: l10n.createAccountFirstError,
       );
       return;
     }
@@ -371,7 +376,6 @@ class _AddLoanScreenState extends State<AddLoanScreen> {
     _formNotifier.value = form.copyWith(clearError: true, submitting: true);
 
     final rateBps = _tryParseRateBps();
-    final customEmi = _tryParseCustomEmiMinor();
     final lender = _lenderController.text.trim();
     final description = _descriptionController.text.trim();
 
@@ -433,25 +437,109 @@ class _AddLoanScreenState extends State<AddLoanScreen> {
     } else {
       _formNotifier.value = _formNotifier.value.copyWith(
         submitting: false,
-        errorText: 'Could not save loan. Please check your entries.',
+        errorText: l10n.couldNotSaveLoanError,
       );
     }
   }
 
+  void _onModeChanged(Set<bool> selection, _AddLoanFormData form) {
+    final alreadyPaying = selection.first;
+    if (alreadyPaying) {
+      final suggested = elapsedInstallmentsSince(
+        form.startDateUtc,
+        _tryParseTenure(),
+      );
+      _paidInstallmentsController.text = suggested.toString();
+    } else {
+      _paidInstallmentsController.text = '0';
+    }
+    _formNotifier.value = form.copyWith(isAlreadyPaying: alreadyPaying);
+  }
+
+  void _onDirectionChanged(
+    Set<LoanDirection> selection,
+    _AddLoanFormData form,
+  ) {
+    _formNotifier.value = form.copyWith(direction: selection.first);
+  }
+
+  void _onSelectAccount(String accountUid, _AddLoanFormData form) {
+    _formNotifier.value = form.copyWith(accountUid: accountUid);
+  }
+
+  Future<void> _onAddAccount() async {
+    if (GoRouter.maybeOf(context) != null) {
+      await context.push<bool>(AppRoutes.accountForm);
+      await _loadAccounts();
+    }
+  }
+
+  void _onSelectInterestCategory(String uid, _AddLoanFormData form) {
+    _formNotifier.value = form.copyWith(interestCategoryUid: uid);
+  }
+
+  Future<void> _onAddCategory() async {
+    if (GoRouter.maybeOf(context) != null) {
+      await context.push<bool>(AppRoutes.categoryForm);
+      await _loadCategories();
+    }
+  }
+
+  Future<void> _pickReminderDays(_AddLoanFormData form) async {
+    final l10n = context.l10n;
+    final chosen = await OptionsPickerSheet.show<int>(
+      context: context,
+      title: l10n.reminderLabel,
+      selectedValue: form.reminderDays,
+      options: <PickerOption<int>>[
+        PickerOption<int>(
+          value: 1,
+          label: l10n.reminderDaysBeforeLabel(1),
+          icon: Icons.notifications_none_rounded,
+        ),
+        PickerOption<int>(
+          value: 3,
+          label: l10n.reminderDaysBeforeLabel(3),
+          icon: Icons.notifications_none_rounded,
+        ),
+        PickerOption<int>(
+          value: 7,
+          label: l10n.reminderDaysBeforeLabel(7),
+          icon: Icons.notifications_none_rounded,
+        ),
+      ],
+    );
+    if (chosen != null && mounted) {
+      _formNotifier.value = _formNotifier.value.copyWith(reminderDays: chosen);
+    }
+  }
+
+  void _onAutoRecordChanged(bool val, _AddLoanFormData form) {
+    _formNotifier.value = form.copyWith(autoRecord: val);
+  }
+
+  void _onAddAmountToAccountChanged(bool val, _AddLoanFormData form) {
+    _formNotifier.value = form.copyWith(addAmountToAccount: val);
+  }
+
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final currency = context.watch<CurrencyCubit>().state.defaultCurrency;
     final scheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
-    final accounts = _activeAccounts;
-
     return ValueListenableBuilder<_AddLoanFormData>(
       valueListenable: _formNotifier,
       builder: (BuildContext context, _AddLoanFormData form, _) {
+        final accounts = form.accounts
+            .where((Account a) => !a.isArchived)
+            .toList();
         return PopScope(
           canPop: !form.submitting,
           child: Scaffold(
-            appBar: AppBar(title: Text(isEditing ? 'Edit loan' : 'Add loan')),
+            appBar: AppBar(
+              title: Text(isEditing ? l10n.editLoanTitle : l10n.addLoanTitle),
+            ),
             bottomNavigationBar: SafeArea(
               top: false,
               child: Padding(
@@ -466,8 +554,10 @@ class _AddLoanScreenState extends State<AddLoanScreen> {
                   icon: const Icon(Icons.save_outlined),
                   label: Text(
                     form.submitting
-                        ? 'Saving...'
-                        : (isEditing ? 'Save changes' : 'Save loan'),
+                        ? l10n.savingLabel
+                        : (isEditing
+                              ? l10n.saveChangesLabel
+                              : l10n.saveLoanLabel),
                   ),
                 ),
               ),
@@ -481,621 +571,81 @@ class _AddLoanScreenState extends State<AddLoanScreen> {
                   AppSpacing.lg,
                 ),
                 children: <Widget>[
-                  if (!isEditing) ...<Widget>[
-                    SegmentedButton<bool>(
-                      showSelectedIcon: false,
-                      segments: const <ButtonSegment<bool>>[
-                        ButtonSegment<bool>(
-                          value: false,
-                          label: Text('New loan'),
-                        ),
-                        ButtonSegment<bool>(
-                          value: true,
-                          label: Text('Already paying'),
-                        ),
-                      ],
-                      selected: <bool>{form.isAlreadyPaying},
-                      onSelectionChanged: (Set<bool> selection) {
-                        final alreadyPaying = selection.first;
-                        if (alreadyPaying) {
-                          final suggested = _elapsedInstallmentsSince(
-                            form.startDateUtc,
-                            _tryParseTenure(),
-                          );
-                          _paidInstallmentsController.text = suggested
-                              .toString();
-                        } else {
-                          _paidInstallmentsController.text = '0';
-                        }
-                        _formNotifier.value = form.copyWith(
-                          isAlreadyPaying: alreadyPaying,
-                        );
-                      },
+                  if (!isEditing)
+                    LoanFormModeSection(
+                      isAlreadyPaying: form.isAlreadyPaying,
+                      direction: form.direction,
+                      onSelectionChanged: (Set<bool> selection) =>
+                          _onModeChanged(selection, form),
                     ),
-                    const SizedBox(height: AppSpacing.sm),
-                    Text(
-                      form.isAlreadyPaying
-                          ? 'Started earlier. Instalments paid before today are counted, and no transactions are created for them.'
-                          : (form.direction == LoanDirection.borrowed
-                                ? 'Starts now. You can add the money you received to an account.'
-                                : 'Starts now. You can deduct the money you lent from an account.'),
-                      style: textTheme.bodySmall?.copyWith(
-                        color: scheme.onSurfaceVariant,
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-                  ],
-
-                  // Live Summary 2x2 Grid
-                  Text(
-                    'Summary',
-                    style: textTheme.titleSmall?.copyWith(
-                      color: scheme.primary,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  ListenableBuilder(
-                    listenable: _summaryListenable,
-                    builder: (BuildContext context, _) {
-                      final principalMinor = _tryParsePrincipalMinor();
-                      final rateBps = _tryParseRateBps();
-                      final tenure = _tryParseTenure();
-                      final customEmi = _tryParseCustomEmiMinor();
-                      final hasInputs = principalMinor > 0 && tenure > 0;
-
-                      final computedEmi = hasInputs
-                          ? AmortizationCalculator.calculateEmiMinor(
-                              principalMinor: principalMinor,
-                              interestRateBps: rateBps,
-                              tenureMonths: tenure,
-                              method: form.interestMethod,
-                            )
-                          : 0;
-                      final monthlyEmi = customEmi ?? computedEmi;
-                      final totalRepay = hasInputs ? monthlyEmi * tenure : 0;
-                      final totalInterest = hasInputs
-                          ? (totalRepay - principalMinor).clamp(0, totalRepay)
-                          : 0;
-                      final endDate = hasInputs
-                          ? _calculateEndDateUtc(form.startDateUtc, tenure)
-                          : null;
-
-                      return AppCard(
-                        padding: const EdgeInsets.all(AppSpacing.md),
-                        child: Column(
-                          children: <Widget>[
-                            Row(
-                              children: <Widget>[
-                                Expanded(
-                                  child: _SummaryCell(
-                                    label: 'Monthly instalment',
-                                    value: hasInputs
-                                        ? CurrencyFormatter.format(
-                                            monthlyEmi,
-                                            currencyCode: currency,
-                                          )
-                                        : '—',
-                                  ),
-                                ),
-                                const SizedBox(width: AppSpacing.md),
-                                Expanded(
-                                  child: _SummaryCell(
-                                    label: 'Total interest',
-                                    value: hasInputs
-                                        ? CurrencyFormatter.format(
-                                            totalInterest,
-                                            currencyCode: currency,
-                                          )
-                                        : '—',
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const Divider(height: AppSpacing.lg),
-                            Row(
-                              children: <Widget>[
-                                Expanded(
-                                  child: _SummaryCell(
-                                    label: 'Total to repay',
-                                    value: hasInputs
-                                        ? CurrencyFormatter.format(
-                                            totalRepay,
-                                            currencyCode: currency,
-                                          )
-                                        : '—',
-                                  ),
-                                ),
-                                const SizedBox(width: AppSpacing.md),
-                                Expanded(
-                                  child: _SummaryCell(
-                                    label: 'Ends',
-                                    value: endDate != null
-                                        ? AppDateUtils.formatMonthYear(endDate)
-                                        : '—',
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      );
-                    },
+                  LoanFormSummarySection(
+                    summaryListenable: _summaryListenable,
+                    currency: currency,
+                    interestMethod: form.interestMethod,
+                    startDateUtc: form.startDateUtc,
+                    readPrincipalMinor: _tryParsePrincipalMinor,
+                    readRateBps: _tryParseRateBps,
+                    readTenureMonths: _tryParseTenure,
+                    readCustomEmiMinor: _tryParseCustomEmiMinor,
+                    calculateEndDateUtc: calculateLoanEndDateUtc,
                   ),
                   const SizedBox(height: AppSpacing.lg),
-
-                  // Loan Section
-                  Text(
-                    'Loan',
-                    style: textTheme.titleSmall?.copyWith(
-                      color: scheme.primary,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  TextField(
-                    controller: _nameController,
-                    textInputAction: TextInputAction.next,
-                    decoration: const InputDecoration(
-                      labelText: 'Loan name, e.g. Home loan',
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  TextField(
-                    controller: _lenderController,
-                    textInputAction: TextInputAction.next,
-                    decoration: InputDecoration(
-                      labelText: form.direction == LoanDirection.borrowed
-                          ? 'Bank or lender (optional)'
-                          : 'Borrower name (optional)',
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  TextField(
-                    controller: _descriptionController,
-                    textInputAction: TextInputAction.next,
-                    decoration: const InputDecoration(
-                      labelText: 'Description (optional)',
-                    ),
+                  LoanFormDetailsSection(
+                    nameController: _nameController,
+                    lenderController: _lenderController,
+                    descriptionController: _descriptionController,
+                    direction: form.direction,
                   ),
                   const SizedBox(height: AppSpacing.lg),
-
-                  // Terms Section
-                  Text(
-                    'Terms from your lender',
-                    style: textTheme.titleSmall?.copyWith(
-                      color: scheme.primary,
-                      fontWeight: FontWeight.w700,
-                    ),
+                  LoanFormTermsSection(
+                    principalController: _principalController,
+                    rateController: _rateController,
+                    tenureController: _tenureController,
+                    customEmiController: _customEmiController,
+                    paidInstallmentsController: _paidInstallmentsController,
+                    summaryListenable: _summaryListenable,
+                    currency: currency,
+                    direction: form.direction,
+                    interestMethod: form.interestMethod,
+                    startDateUtc: form.startDateUtc,
+                    isAlreadyPaying: form.isAlreadyPaying,
+                    isEditing: isEditing,
+                    onPickFirstInstallmentDate: () =>
+                        _pickFirstInstallmentDate(form),
+                    readPrincipalMinor: _tryParsePrincipalMinor,
+                    readRateBps: _tryParseRateBps,
+                    readTenureMonths: _tryParseTenure,
+                    readCustomEmiMinor: _tryParseCustomEmiMinor,
+                    readPaidInstallments: _tryParsePaidInstallments,
                   ),
-                  const SizedBox(height: AppSpacing.sm),
-                  TextField(
-                    controller: _principalController,
-                    keyboardType: const TextInputType.numberWithOptions(
-                      decimal: true,
-                    ),
-                    decoration: InputDecoration(
-                      labelText: form.direction == LoanDirection.borrowed
-                          ? 'Amount borrowed'
-                          : 'Amount lent',
-                      prefixIcon: const Icon(Icons.account_balance_outlined),
-                      prefixText: '${CurrencyFormatter.symbolFor(currency)} ',
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  Row(
-                    children: <Widget>[
-                      Expanded(
-                        child: TextField(
-                          controller: _rateController,
-                          keyboardType: const TextInputType.numberWithOptions(
-                            decimal: true,
-                          ),
-                          decoration: const InputDecoration(
-                            labelText: 'Rate (% a year)',
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: AppSpacing.sm),
-                      Expanded(
-                        child: TextField(
-                          controller: _tenureController,
-                          keyboardType: TextInputType.number,
-                          decoration: const InputDecoration(
-                            labelText: 'Term (months)',
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  TextField(
-                    controller: _customEmiController,
-                    keyboardType: const TextInputType.numberWithOptions(
-                      decimal: true,
-                    ),
-                    decoration: InputDecoration(
-                      labelText: 'Monthly instalment (optional)',
-                      hintText: 'Auto-calculated if left blank',
-                      prefixIcon: const Icon(Icons.calculate_outlined),
-                      prefixText: '${CurrencyFormatter.symbolFor(currency)} ',
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  AppCard(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.md,
-                      vertical: AppSpacing.ms,
-                    ),
-                    onTap: () => _pickFirstInstallmentDate(form),
-                    child: Row(
-                      children: <Widget>[
-                        const Icon(
-                          Icons.calendar_today_rounded,
-                          size: AppDimens.iconSm,
-                        ),
-                        const SizedBox(width: AppSpacing.sm),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: <Widget>[
-                              Text(
-                                'First instalment',
-                                style: textTheme.labelSmall?.copyWith(
-                                  color: scheme.onSurfaceVariant,
-                                ),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                AppDateUtils.formatShortDate(form.startDateUtc),
-                                style: textTheme.titleSmall,
-                              ),
-                            ],
-                          ),
-                        ),
-                        Text(
-                          'Change',
-                          style: textTheme.labelLarge?.copyWith(
-                            color: scheme.primary,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  if (form.isAlreadyPaying && !isEditing) ...<Widget>[
-                    const SizedBox(height: AppSpacing.sm),
-                    ListenableBuilder(
-                      listenable: _summaryListenable,
-                      builder: (BuildContext context, _) {
-                        final principalMinor = _tryParsePrincipalMinor();
-                        final rateBps = _tryParseRateBps();
-                        final tenure = _tryParseTenure();
-                        final customEmi = _tryParseCustomEmiMinor();
-                        final paidCount = _tryParsePaidInstallments(tenure);
-                        final remainingCount = (tenure - paidCount).clamp(
-                          0,
-                          tenure,
-                        );
-                        final emi =
-                            customEmi ??
-                            (principalMinor > 0 && tenure > 0
-                                ? AmortizationCalculator.calculateEmiMinor(
-                                    principalMinor: principalMinor,
-                                    interestRateBps: rateBps,
-                                    tenureMonths: tenure,
-                                    method: form.interestMethod,
-                                  )
-                                : 0);
-                        final stillOwedMinor = remainingCount * emi;
-
-                        return Row(
-                          children: <Widget>[
-                            Expanded(
-                              child: TextField(
-                                controller: _paidInstallmentsController,
-                                keyboardType: TextInputType.number,
-                                decoration: const InputDecoration(
-                                  labelText: 'Instalments paid',
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: AppSpacing.sm),
-                            Expanded(
-                              child: AppCard(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: AppSpacing.md,
-                                  vertical: AppSpacing.ms,
-                                ),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: <Widget>[
-                                    Text(
-                                      'Still owed (w/ int.)',
-                                      style: textTheme.labelSmall?.copyWith(
-                                        color: scheme.onSurfaceVariant,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 2),
-                                    Text(
-                                      principalMinor > 0 && tenure > 0
-                                          ? CurrencyFormatter.format(
-                                              stillOwedMinor,
-                                              currencyCode: currency,
-                                            )
-                                          : '—',
-                                      style: textTheme.titleSmall?.copyWith(
-                                        fontWeight: FontWeight.w700,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ],
-                        );
-                      },
-                    ),
-                  ],
                   const SizedBox(height: AppSpacing.lg),
-
-                  // Type & Payment Section
-                  Text(
-                    'Type and payment',
-                    style: textTheme.titleSmall?.copyWith(
-                      color: scheme.primary,
-                      fontWeight: FontWeight.w700,
-                    ),
+                  LoanFormPaymentSection(
+                    direction: form.direction,
+                    interestMethod: form.interestMethod,
+                    accounts: accounts,
+                    selectedAccountUid: form.accountUid,
+                    categories: form.categories,
+                    selectedCategoryUid: form.interestCategoryUid,
+                    reminderDays: form.reminderDays,
+                    autoRecord: form.autoRecord,
+                    addAmountToAccount: form.addAmountToAccount,
+                    isEditing: isEditing,
+                    isAlreadyPaying: form.isAlreadyPaying,
+                    onDirectionChanged: (Set<LoanDirection> selection) =>
+                        _onDirectionChanged(selection, form),
+                    onPickInterestMethod: () => _pickInterestMethod(form),
+                    onAccountSelected: (String uid) =>
+                        _onSelectAccount(uid, form),
+                    onAddAccount: _onAddAccount,
+                    onCategorySelected: (String uid) =>
+                        _onSelectInterestCategory(uid, form),
+                    onAddCategory: _onAddCategory,
+                    onPickReminderDays: () => _pickReminderDays(form),
+                    onAutoRecordChanged: (bool val) =>
+                        _onAutoRecordChanged(val, form),
+                    onAddAmountToAccountChanged: (bool val) =>
+                        _onAddAmountToAccountChanged(val, form),
                   ),
-                  const SizedBox(height: AppSpacing.sm),
-                  SegmentedButton<LoanDirection>(
-                    segments: const <ButtonSegment<LoanDirection>>[
-                      ButtonSegment<LoanDirection>(
-                        value: LoanDirection.borrowed,
-                        label: Text('Borrowed'),
-                        icon: Icon(Icons.arrow_downward_rounded),
-                      ),
-                      ButtonSegment<LoanDirection>(
-                        value: LoanDirection.lent,
-                        label: Text('Lent'),
-                        icon: Icon(Icons.arrow_upward_rounded),
-                      ),
-                    ],
-                    selected: <LoanDirection>{form.direction},
-                    onSelectionChanged: (Set<LoanDirection> s) {
-                      _formNotifier.value = form.copyWith(direction: s.first);
-                    },
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  AppCard(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.md,
-                      vertical: AppSpacing.ms,
-                    ),
-                    onTap: () => _pickInterestMethod(form),
-                    child: Row(
-                      children: <Widget>[
-                        const Icon(
-                          Icons.percent_rounded,
-                          size: AppDimens.iconSm,
-                        ),
-                        const SizedBox(width: AppSpacing.sm),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: <Widget>[
-                              Text(
-                                'Interest type',
-                                style: textTheme.titleSmall,
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                form.interestMethod ==
-                                        LoanInterestMethod.reducing
-                                    ? 'Reducing balance'
-                                    : 'Flat rate',
-                                style: textTheme.bodySmall?.copyWith(
-                                  color: scheme.onSurfaceVariant,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        Icon(
-                          Icons.chevron_right_rounded,
-                          color: scheme.onSurfaceVariant,
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  AppCard(
-                    padding: const EdgeInsets.all(AppSpacing.md),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        Row(
-                          children: <Widget>[
-                            const Icon(
-                              Icons.account_balance_wallet_outlined,
-                              size: AppDimens.iconSm,
-                            ),
-                            const SizedBox(width: AppSpacing.sm),
-                            Text(
-                              form.direction == LoanDirection.borrowed
-                                  ? 'Pay from'
-                                  : 'Receive into',
-                              style: textTheme.titleSmall,
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: AppSpacing.sm),
-                        Wrap(
-                          spacing: AppSpacing.xs,
-                          runSpacing: AppSpacing.xs,
-                          children: <Widget>[
-                            ...accounts.map((Account a) {
-                              return ChoiceChip(
-                                label: Text(a.name),
-                                selected: form.accountUid == a.uid,
-                                onSelected: (_) {
-                                  _formNotifier.value = form.copyWith(
-                                    accountUid: a.uid,
-                                  );
-                                },
-                              );
-                            }),
-                            ActionChip(
-                              avatar: const Icon(
-                                Icons.add_rounded,
-                                size: AppDimens.iconSm,
-                              ),
-                              label: const Text('Add'),
-                              onPressed: () {
-                                if (GoRouter.maybeOf(context) != null) {
-                                  context.push(AppRoutes.accounts);
-                                }
-                              },
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                  if (form.categories.isNotEmpty) ...<Widget>[
-                    const SizedBox(height: AppSpacing.sm),
-                    AppCard(
-                      padding: const EdgeInsets.all(AppSpacing.md),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: <Widget>[
-                          Row(
-                            children: <Widget>[
-                              const Icon(
-                                Icons.category_outlined,
-                                size: AppDimens.iconSm,
-                              ),
-                              const SizedBox(width: AppSpacing.sm),
-                              Text(
-                                'Interest category',
-                                style: textTheme.titleSmall,
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: AppSpacing.sm),
-                          CategorySelector(
-                            categories: form.categories
-                                .where(
-                                  (Category c) =>
-                                      c.type ==
-                                      (form.direction == LoanDirection.borrowed
-                                          ? CategoryType.expense
-                                          : CategoryType.income),
-                                )
-                                .toList(),
-                            selectedCategoryUid: form.interestCategoryUid,
-                            isWrap: true,
-                            onCategorySelected: (String uid) {
-                              _formNotifier.value = form.copyWith(
-                                interestCategoryUid: uid,
-                              );
-                            },
-                            onAddCategory: () async {
-                              if (GoRouter.maybeOf(context) != null) {
-                                await context.push<bool>(
-                                  AppRoutes.categoryForm,
-                                );
-                                await _loadCategories();
-                              }
-                            },
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                  const SizedBox(height: AppSpacing.sm),
-                  InkWell(
-                    onTap: () async {
-                      final chosen = await OptionsPickerSheet.show<int>(
-                        context: context,
-                        title: 'Reminder',
-                        selectedValue: form.reminderDays,
-                        options: const <PickerOption<int>>[
-                          PickerOption<int>(
-                            value: 1,
-                            label: '1 day before',
-                            icon: Icons.notifications_none_rounded,
-                          ),
-                          PickerOption<int>(
-                            value: 3,
-                            label: '3 days before',
-                            icon: Icons.notifications_none_rounded,
-                          ),
-                          PickerOption<int>(
-                            value: 7,
-                            label: '7 days before',
-                            icon: Icons.notifications_none_rounded,
-                          ),
-                        ],
-                      );
-                      if (chosen != null) {
-                        _formNotifier.value = form.copyWith(
-                          reminderDays: chosen,
-                        );
-                      }
-                    },
-                    child: InputDecorator(
-                      decoration: const InputDecoration(
-                        labelText: 'Reminder',
-                        prefixIcon: Icon(Icons.notifications_none_rounded),
-                        suffixIcon: Icon(Icons.arrow_drop_down_rounded),
-                      ),
-                      child: Text('${form.reminderDays} day(s) before'),
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  AppCard(
-                    padding: EdgeInsets.zero,
-                    child: SwitchListTile(
-                      secondary: const Icon(Icons.event_repeat_rounded),
-                      title: const Text('Record automatically'),
-                      subtitle: const Text(
-                        'Each instalment on its due date, from the account it is paid from, when app opens',
-                      ),
-                      value: form.autoRecord,
-                      onChanged: (bool val) {
-                        _formNotifier.value = form.copyWith(autoRecord: val);
-                      },
-                    ),
-                  ),
-                  if (!isEditing && !form.isAlreadyPaying) ...<Widget>[
-                    const SizedBox(height: AppSpacing.sm),
-                    AppCard(
-                      padding: EdgeInsets.zero,
-                      child: SwitchListTile(
-                        secondary: Icon(
-                          form.direction == LoanDirection.borrowed
-                              ? Icons.south_west_rounded
-                              : Icons.north_east_rounded,
-                        ),
-                        title: Text(
-                          form.direction == LoanDirection.borrowed
-                              ? 'Add the amount to this account'
-                              : 'Deduct the amount from this account',
-                        ),
-                        subtitle: Text(
-                          form.direction == LoanDirection.borrowed
-                              ? 'Records the money you received into the selected account.'
-                              : 'Records the money you lent from the selected account.',
-                        ),
-                        value: form.addAmountToAccount,
-                        onChanged: (bool val) {
-                          _formNotifier.value = form.copyWith(
-                            addAmountToAccount: val,
-                          );
-                        },
-                      ),
-                    ),
-                  ],
                   if (form.errorText != null) ...<Widget>[
                     const SizedBox(height: AppSpacing.md),
                     Text(
@@ -1113,34 +663,6 @@ class _AddLoanScreenState extends State<AddLoanScreen> {
   }
 }
 
-class _SummaryCell extends StatelessWidget {
-  const _SummaryCell({required this.label, required this.value});
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        Text(
-          label,
-          style: textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
-        ),
-        const SizedBox(height: 2),
-        Text(
-          value,
-          style: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
-        ),
-      ],
-    );
-  }
-}
-
 class _AddLoanFormData {
   const _AddLoanFormData({
     required this.direction,
@@ -1152,6 +674,7 @@ class _AddLoanFormData {
     this.autoRecord = false,
     this.addAmountToAccount = false,
     this.interestCategoryUid = '',
+    this.accounts = const <Account>[],
     this.categories = const <Category>[],
     this.errorText,
     this.submitting = false,
@@ -1166,6 +689,7 @@ class _AddLoanFormData {
   final bool autoRecord;
   final bool addAmountToAccount;
   final String interestCategoryUid;
+  final List<Account> accounts;
   final List<Category> categories;
   final String? errorText;
   final bool submitting;
@@ -1180,6 +704,7 @@ class _AddLoanFormData {
     bool? autoRecord,
     bool? addAmountToAccount,
     String? interestCategoryUid,
+    List<Account>? accounts,
     List<Category>? categories,
     String? errorText,
     bool clearError = false,
@@ -1195,6 +720,7 @@ class _AddLoanFormData {
       autoRecord: autoRecord ?? this.autoRecord,
       addAmountToAccount: addAmountToAccount ?? this.addAmountToAccount,
       interestCategoryUid: interestCategoryUid ?? this.interestCategoryUid,
+      accounts: accounts ?? this.accounts,
       categories: categories ?? this.categories,
       errorText: clearError ? null : (errorText ?? this.errorText),
       submitting: submitting ?? this.submitting,

@@ -1,8 +1,5 @@
 import 'package:animations/animations.dart';
-import 'package:expens_manage/core/di/injection.dart';
-import 'package:expens_manage/core/l10n/app_strings.dart';
-import 'package:expens_manage/core/theme/app_durations.dart';
-import 'package:expens_manage/core/theme/app_spacing.dart';
+import 'package:expens_manage/core/basic_import.dart';
 import 'package:expens_manage/features/budgets/presentation/controller/budgets_cubit.dart';
 import 'package:expens_manage/features/budgets/presentation/controller/budgets_state.dart';
 import 'package:expens_manage/features/budgets/presentation/screens/budgets_screen.dart';
