@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:animations/animations.dart';
 import 'package:expens_manage/core/bootstrap/app_initializer.dart';
 import 'package:expens_manage/core/di/injection.dart';
@@ -313,8 +315,8 @@ abstract final class AppRouter {
             final existing = state.extra as Account?;
             return _sharedAxisPage(
               state: state,
-              child: BlocProvider<AccountsCubit>.value(
-                value: sl<AccountsCubit>(),
+              child: BlocProvider<AccountsCubit>(
+                create: (_) => sl<AccountsCubit>(),
                 child: AccountFormScreen(existing: existing),
               ),
             );
@@ -717,20 +719,26 @@ class _AppShellScaffold extends StatelessWidget {
 
   final StatefulNavigationShell navigationShell;
 
-  void _onFabTap(BuildContext context, int index) {
-    HapticFeedback.lightImpact();
+  Future<void> _onFabTap(BuildContext context, int index) async {
+    unawaited(HapticFeedback.lightImpact());
     switch (index) {
       case 0:
-        context.push<bool>(AppRoutes.addTransaction);
+        final saved = await context.push<bool>(AppRoutes.addTransaction);
+        if (saved == true && context.mounted) {
+          await context.read<TransactionsCubit>().load();
+        }
         break;
       case 1:
-        context.push<bool>(AppRoutes.accountForm);
+        final saved = await context.push<bool>(AppRoutes.accountForm);
+        if (saved == true && context.mounted) {
+          unawaited(context.read<AccountsCubit>().load());
+        }
         break;
       case 2:
-        ReportFilterSheet.show(context);
+        unawaited(ReportFilterSheet.show(context));
         break;
       case 3:
-        TransactionFilterSheet.show(context);
+        unawaited(TransactionFilterSheet.show(context));
         break;
     }
   }
@@ -801,7 +809,7 @@ class _AppShellScaffold extends StatelessWidget {
                   message: _fabTooltip(currentIndex),
                   child: InkWell(
                     customBorder: const CircleBorder(),
-                    onTap: () => _onFabTap(context, currentIndex),
+                    onTap: () => unawaited(_onFabTap(context, currentIndex)),
                     child: Container(
                       width: AppSpacing.centerFabSize,
                       height: AppSpacing.centerFabSize,

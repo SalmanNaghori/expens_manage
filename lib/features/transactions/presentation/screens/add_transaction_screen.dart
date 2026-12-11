@@ -1,5 +1,6 @@
 import 'package:expens_manage/core/basic_import.dart';
 import 'package:expens_manage/features/accounts/domain/entities/account.dart';
+import 'package:expens_manage/features/accounts/domain/repositories/account_repository.dart';
 import 'package:expens_manage/features/categories/domain/entities/category.dart';
 import 'package:expens_manage/features/categories/presentation/controller/categories_cubit.dart';
 import 'package:expens_manage/features/categories/presentation/screens/category_form_screen.dart';
@@ -165,17 +166,19 @@ class AddTransactionScreen extends StatefulWidget {
 class _AddTransactionScreenState extends State<AddTransactionScreen> {
   static const List<String> _operators = <String>['÷', '×', '−', '+'];
 
+  late List<Account> _accounts;
   late final ValueNotifier<_AddTxFormState> _formNotifier;
   late final TextEditingController _keyboardAmountController;
   late final TextEditingController _payeeController;
   late final TextEditingController _noteController;
 
   List<Account> get _activeAccounts =>
-      widget.accounts.where((Account a) => !a.isArchived).toList();
+      _accounts.where((Account a) => !a.isArchived).toList();
 
   @override
   void initState() {
     super.initState();
+    _accounts = List<Account>.from(widget.accounts);
     final existing = widget.existing;
     final activeAccounts = _activeAccounts;
     final initialExpr = existing == null
@@ -319,6 +322,26 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
       accountUid: currentTo,
       toAccountUid: form.accountUid,
     );
+  }
+
+  Future<void> _addNewAccount() async {
+    final saved = await context.push<bool>(AppRoutes.accountForm);
+    if (saved == true && mounted) {
+      final freshAccounts = await sl<AccountRepository>().getAll();
+      setState(() {
+        _accounts = freshAccounts;
+      });
+      final active = _activeAccounts;
+      if (active.isNotEmpty) {
+        final newestUid = active.last.uid;
+        _formNotifier.value = _formNotifier.value.copyWith(
+          accountUid: _formNotifier.value.accountUid.isEmpty
+              ? newestUid
+              : _formNotifier.value.accountUid,
+          clearError: true,
+        );
+      }
+    }
   }
 
   void _popRoute(bool result) {
@@ -811,12 +834,7 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                                       const SizedBox(height: AppSpacing.sm),
                                       if (activeAccounts.isEmpty)
                                         OutlinedButton.icon(
-                                          onPressed: () {
-                                            _popRoute(false);
-                                            context.push<bool>(
-                                              AppRoutes.accountForm,
-                                            );
-                                          },
+                                          onPressed: _addNewAccount,
                                           icon: const Icon(
                                             Icons
                                                 .account_balance_wallet_outlined,
@@ -829,12 +847,7 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                                           accounts: activeAccounts,
                                           selectedUid: form.accountUid,
                                           isWrap: true,
-                                          onAddAccount: () {
-                                            _popRoute(false);
-                                            context.push<bool>(
-                                              AppRoutes.accountForm,
-                                            );
-                                          },
+                                          onAddAccount: _addNewAccount,
                                           onSelected: (String uid) {
                                             HapticFeedback.selectionClick();
                                             String? nextTo = form.toAccountUid;

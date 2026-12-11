@@ -97,7 +97,14 @@ class AccountsScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: AppSpacing.md),
                     FilledButton.icon(
-                      onPressed: () => context.push(AppRoutes.accountForm),
+                      onPressed: () async {
+                        final saved = await context.push<bool>(
+                          AppRoutes.accountForm,
+                        );
+                        if (saved == true && context.mounted) {
+                          await context.read<AccountsCubit>().load();
+                        }
+                      },
                       icon: const Icon(Icons.add),
                       label: const Text(AppStrings.addAccount),
                     ),
